@@ -6,7 +6,7 @@ const obtenerIniciales = (nombreCompleto) => {
   return `${nombre[0]}${primerApellido[0]}`.toUpperCase();
 };
 
-const cargarResumenPTIS = () => {
+const cargarResumenPTIS = (PTIS) => {
   const resumen = document.querySelector('.centro__resumen');
   if (PTIS.length === 0) {
     resumen.textContent = 'No hay PTIS';
@@ -189,9 +189,11 @@ const crearFichaPtis = (ptis) => {
 
 const cargarPtis = (PTIS) => {
   const lista = document.querySelector('.lista-ptis');
-
   if (!lista) return;
-  cargarResumenPTIS();
+  while (lista.firstChild) {
+    lista.firstChild.remove();
+  }
+  cargarResumenPTIS(PTIS);
   const fragmento = document.createDocumentFragment();
 
   PTIS.forEach((ptis) => {
@@ -199,7 +201,6 @@ const cargarPtis = (PTIS) => {
   });
 
   lista.append(fragmento);
-  
 };
 
 const ID_TITULO_HORARIO = 'titulo-horario';
@@ -351,9 +352,15 @@ document.addEventListener('click', (e) => {
 
   mostrarHorario(ficha);
 });
+const procesarBusqueda = (e) => {
+  const buscador = e.target.closest('.buscador__campo');
+  if (!buscador) return;
+  const valor = e.target.value.trim().toLocaleLowerCase().normalize('NFD');
+  return valor === ''
+    ? PTIS
+    : PTIS.filter((it) =>
+        it.nombre.toLocaleLowerCase().normalize('NFD').startsWith(valor),
+      );
+};
 
-const buscador = document.querySelector(".buscador__campo")
-buscador.addEventListener("input", (e) => {
-  const valor = e.target.value
-  cargarPtis(PTIS.filter((it) => it.nombre.startsWith(valor)))
-})
+document.addEventListener('input', (e) => cargarPtis(procesarBusqueda(e)));
