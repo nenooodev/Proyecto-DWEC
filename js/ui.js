@@ -1,9 +1,72 @@
-import { PTIS, solicitudes } from './datos.js';
+import { PTIS, solicitudes, urgentes } from './datos.js';
 
 const obtenerIniciales = (nombreCompleto) => {
   const [nombre, primerApellido] = nombreCompleto.trim().split(/\s+/);
 
   return `${nombre[0]}${primerApellido[0]}`.toUpperCase();
+};
+
+const cargarResumenPTIS = (PTIS) => {
+  const resumen = document.querySelector('.centro__resumen');
+  if (PTIS.length === 0) {
+    resumen.textContent = 'No hay PTIS';
+  } else {
+    const disponibles = PTIS.filter((it) => it.disponibilidad === true).length;
+    resumen.textContent = `${PTIS.length} profesionales - ${disponibles} en el centro`;
+  }
+};
+
+const crearSolicitudUrgente = (urgente) => {
+  const enlace = document.createElement('a');
+  enlace.className = 'solicitud-urgente';
+
+  const cabecera = document.createElement('div');
+  cabecera.className = 'solicitud-urgente__cabecera';
+
+  const etiqueta = document.createElement('span');
+  etiqueta.className = 'solicitud-urgente__etiqueta';
+
+  const icono = document.createElement('img');
+  icono.src = 'assets/icons/punto-urgente.svg';
+  icono.alt = '';
+
+  etiqueta.append(icono, 'Urgente');
+
+  const tiempo = document.createElement('span');
+  tiempo.className = 'solicitud-urgente__tiempo';
+  tiempo.textContent = 'hace 2 min';
+
+  const persona = document.createElement('div');
+  persona.className = 'solicitud-urgente__persona';
+
+  const avatar = document.createElement('span');
+  avatar.className = 'solicitud-urgente__avatar';
+  avatar.ariaHidden = 'true';
+  avatar.textContent = obtenerIniciales(urgente.alumno.nombre);
+
+  const nombre = document.createElement('p');
+  nombre.className = 'solicitud-urgente__nombre';
+  nombre.textContent = urgente.alumno.nombre;
+
+  cabecera.append(etiqueta, tiempo);
+  persona.append(avatar, nombre);
+  enlace.append(cabecera, persona);
+
+  return enlace;
+};
+
+const cargarSolicitudesUrgentes = () => {
+  const contenedor = document.querySelector('.solicitudes__urgentes');
+
+  if (!contenedor) return;
+
+  const fragmento = document.createDocumentFragment();
+
+  urgentes.forEach((urgente) => {
+    fragmento.append(crearSolicitudUrgente(urgente));
+  });
+
+  contenedor.append(fragmento);
 };
 
 const crearFichaSolicitud = (solicitud) => {
@@ -73,6 +136,7 @@ const crearFichaPtis = (ptis) => {
   item.className = 'ficha-ptis';
 
   const enlace = document.createElement('a');
+  enlace.className = 'ficha-ptis__enlace';
 
   const persona = document.createElement('div');
   persona.className = 'ficha-ptis__persona';
@@ -123,11 +187,13 @@ const crearFichaPtis = (ptis) => {
   return item;
 };
 
-const cargarPtis = () => {
+const cargarPtis = (PTIS) => {
   const lista = document.querySelector('.lista-ptis');
-
   if (!lista) return;
-
+  while (lista.firstChild) {
+    lista.firstChild.remove();
+  }
+  cargarResumenPTIS(PTIS);
   const fragmento = document.createDocumentFragment();
 
   PTIS.forEach((ptis) => {
@@ -270,8 +336,9 @@ const mostrarHorario = (ficha) => {
   document.body.append(modalHorario);
 };
 
+cargarSolicitudesUrgentes();
 cargarSolicitudes();
-cargarPtis();
+cargarPtis(PTIS);
 
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-accion="cerrar"]')) {
@@ -285,3 +352,15 @@ document.addEventListener('click', (e) => {
 
   mostrarHorario(ficha);
 });
+const procesarBusqueda = (e) => {
+  const buscador = e.target.closest('.buscador__campo');
+  if (!buscador) return;
+  const valor = e.target.value.trim().toLocaleLowerCase().normalize('NFD');
+  return valor === ''
+    ? PTIS
+    : PTIS.filter((it) =>
+        it.nombre.toLocaleLowerCase().normalize('NFD').startsWith(valor),
+      );
+};
+
+document.addEventListener('input', (e) => cargarPtis(procesarBusqueda(e)));

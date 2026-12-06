@@ -590,17 +590,25 @@ input:focus-visible {
 .ficha-ptis {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 74px;
+  min-height: 88px;
   padding: 12px;
   border: 1px solid var(--color-borde);
   border-radius: 16px;
   background: var(--color-superficie);
-  box-shadow: var(--sombra-tarjeta);
+  box-shadow: var(--sombra-suave);
+  cursor: pointer;
   transition:
     border-color 0.18s ease,
     box-shadow 0.18s ease;
+}
+
+.ficha-ptis__enlace {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
 }
 
 .ficha-ptis:hover {
@@ -1017,13 +1025,21 @@ input:focus-visible {
   line-height: 20px;
 }
 
+.solicitudes__urgentes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-top: 28px;
+}
+
 .solicitud-urgente {
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: 342px;
   max-width: calc(100% - 32px);
-  margin-top: 28px;
   padding: 8px 15px;
   border: 1px solid var(--color-alerta-borde);
   border-radius: 18px;
