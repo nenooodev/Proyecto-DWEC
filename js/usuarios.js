@@ -1,18 +1,18 @@
 /**
  * Gestión de usuarios (usuarios.html)
- * Listado de usuarios registrados en localStorage con acciones de edición y
- * borrado. El mismo formulario sirve para crear y editar: al editar, se
- * rellena con los datos del usuario. La contraseña no se guarda nunca, así
+ * Listado de usuarios registrados en la API (json-server) con acciones de
+ * edición y borrado. El mismo formulario sirve para crear y editar: al editar,
+ * se rellena con los datos del usuario. La contraseña no se guarda nunca, así
  * que en modo edición esos campos se ocultan (no hay nada que rellenar).
  */
 
-import { obtenerTodos, obtenerPorId, crear, actualizar, borrar } from './almacen.js';
+import { actualizar, borrar, crear, obtenerPorId, obtenerTodos } from './almacen.js';
 import {
-  esCampoValidable,
   aplicarEstado,
-  validarYMostrar,
-  validarTocados,
+  esCampoValidable,
   limpiar,
+  validarTocados,
+  validarYMostrar,
 } from './formularios.js';
 const COLECCION = 'usuarios';
 
@@ -91,12 +91,24 @@ function crearFicha(usuario) {
   return ficha;
 }
 
-function renderizarLista() {
-  const usuarios = obtenerTodos(COLECCION);
-  lista.innerHTML = '';
-  usuarios.forEach((usuario) => lista.appendChild(crearFicha(usuario)));
-  avisoVacio.hidden = usuarios.length > 0;
-}
+const renderizarLista = async () => {
+  const cargando = true;
+  try {
+    if (cargando) {
+      const cargaMsg = document.createElement('p');
+      cargaMsg.textContent = 'Cargando...';
+      cargaMsg.classList = 'loading';
+      lista.append(cargaMsg);
+    }
+
+    const usuarios = await obtenerTodos(COLECCION);
+    lista.innerHTML = '';
+    usuarios.forEach((usuario) => lista.appendChild(crearFicha(usuario)));
+    avisoVacio.hidden = usuarios.length > 0;
+  } finally {
+    document.querySelector('.loading')?.remove();
+  }
+};
 
 // ---------------------------------------------------------------------------
 // Formulario: crear / editar
@@ -134,7 +146,7 @@ camposFormulario.forEach((campo) => {
   });
 });
 
-formulario.addEventListener('submit', (evento) => {
+formulario.addEventListener('submit', async (evento) => {
   evento.preventDefault();
 
   const campos = camposActivos();
@@ -154,27 +166,51 @@ formulario.addEventListener('submit', (evento) => {
   const correo = datos.get('correo').trim().toLowerCase();
   const fechaNacimiento = datos.get('fecha_nacimiento');
 
-  // Duplicados por nombre o correo (ignorando al usuario que se está editando).
-  const duplicado = obtenerTodos(COLECCION).some(
-    (u) =>
-      u.id !== idEnEdicion &&
-      (u.usuario.toLowerCase() === usuario.toLowerCase() || u.correo === correo),
-  );
+  const cargando = true;
+  try {
+    if (cargando) {
+      const cargaMsg = document.createElement('p');
+      cargaMsg.textContent = 'Cargando...';
+      cargaMsg.classList = 'loading';
+      formulario.append(cargaMsg);
+    }
 
-  if (duplicado) {
-    aplicarEstado(
-      formulario.elements.usuario,
-      'Ya existe otro usuario con ese nombre o correo.',
+    // Duplicados por nombre o correo (ignorando al usuario que se está editando).
+    const duplicado = (await obtenerTodos(COLECCION)).some(
+      (u) =>
+        u.id !== idEnEdicion &&
+        (u.usuario.toLowerCase() === usuario.toLowerCase() || u.correo === correo),
     );
-    formulario.elements.usuario.focus();
-    return;
-  }
 
-  if (idEnEdicion === null) {
-    crear(COLECCION, { id: Date.now(), usuario, correo, fechaNacimiento });
-  } else {
-    // No incluimos `condiciones`: al actualizar se conserva el valor guardado.
-    actualizar(COLECCION, idEnEdicion, { usuario, correo, fechaNacimiento });
+    if (duplicado) {
+      aplicarEstado(
+        formulario.elements.usuario,
+        'Ya existe otro usuario con ese nombre o correo.',
+      );
+      formulario.elements.usuario.focus();
+      return;
+    }
+
+    if (idEnEdicion === null) {
+      // json-server genera el id automáticamente al hacer el POST.
+      await crear(COLECCION, {
+        usuario,
+        correo,
+        fechaNacimiento,
+      });
+    } else {
+      // No incluimos `condiciones`: al actualizar se conserva el valor guardado.
+      await actualizar(COLECCION, idEnEdicion, { usuario, correo, fechaNacimiento });
+    }
+  } catch (error) {
+    if (document.querySelector('.server-error')) return;
+    const errorMsg = document.createElement('p');
+    errorMsg.classList = 'server-error';
+    errorMsg.textContent = error;
+    formulario.append(errorMsg);
+    setTimeout(() => document.querySelector('.server-error').remove(), 5000);
+  } finally {
+    document.querySelector('.loading').remove();
   }
 
   resetearFormulario();
@@ -188,13 +224,13 @@ botonCancelar.addEventListener('click', () => {
 // ---------------------------------------------------------------------------
 // Acciones del listado (delegación de eventos)
 // ---------------------------------------------------------------------------
-lista.addEventListener('click', (evento) => {
+lista.addEventListener('click', async (evento) => {
   const boton = evento.target.closest('button[data-accion]');
   if (!boton) return;
 
   const ficha = boton.closest('.usuario-ficha');
   const id = Number(ficha.dataset.id);
-  const usuario = obtenerPorId(COLECCION, id);
+  const usuario = await obtenerPorId(COLECCION, id);
   if (!usuario) return;
 
   if (boton.dataset.accion === 'editar') {
@@ -211,7 +247,28 @@ lista.addEventListener('click', (evento) => {
   if (boton.dataset.accion === 'eliminar') {
     const confirmado = window.confirm(`¿Eliminar a ${usuario.usuario}?`);
     if (!confirmado) return;
-    borrar(COLECCION, id);
+
+    const cargando = true;
+    try {
+      if (cargando) {
+        const cargaMsg = document.createElement('p');
+        cargaMsg.textContent = 'Cargando...';
+        cargaMsg.classList = 'loading';
+        lista.append(cargaMsg);
+      }
+
+      await borrar(COLECCION, id);
+    } catch (error) {
+      if (document.querySelector('.server-error')) return;
+      const errorMsg = document.createElement('p');
+      errorMsg.classList = 'server-error';
+      errorMsg.textContent = error;
+      lista.append(errorMsg);
+      setTimeout(() => document.querySelector('.server-error').remove(), 5000);
+    } finally {
+      document.querySelector('.loading').remove();
+    }
+
     if (idEnEdicion === id) resetearFormulario();
     renderizarLista();
   }

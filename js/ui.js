@@ -1,4 +1,6 @@
-import { PTIS, solicitudes } from './datos.js';
+import { obtenerTodos } from './almacen.js';
+
+let ptis = [];
 
 const obtenerIniciales = (nombreCompleto) => {
   const [nombre, primerApellido] = nombreCompleto.trim().split(/\s+/);
@@ -53,23 +55,38 @@ const crearFichaSolicitud = (solicitud) => {
   return item;
 };
 
-const cargarSolicitudes = () => {
+const cargarSolicitudes = async () => {
   const lista = document.querySelector('.solicitudes__lista');
 
   if (!lista) return;
 
-  const fragmento = document.createDocumentFragment();
+  const cargando = true;
+  try {
+    if (cargando) {
+      const cargaMsg = document.createElement('p');
+      cargaMsg.textContent = 'Cargando...';
+      cargaMsg.classList = 'loading';
+      lista.append(cargaMsg);
+    }
 
-  solicitudes.forEach((solicitud) => {
-    fragmento.append(crearFichaSolicitud(solicitud));
-  });
+    const solicitudes = await obtenerTodos('solicitudes');
 
-  lista.append(fragmento);
+    lista.innerHTML = '';
+    const fragmento = document.createDocumentFragment();
+
+    solicitudes.forEach((solicitud) => {
+      fragmento.append(crearFichaSolicitud(solicitud));
+    });
+
+    lista.append(fragmento);
+  } finally {
+    document.querySelector('.loading')?.remove();
+  }
 };
 
-const crearFichaPtis = (ptis) => {
+const crearFichaPtis = (ptisItem) => {
   const item = document.createElement('li');
-  item.dataset.id = ptis.id;
+  item.dataset.id = ptisItem.id;
   item.className = 'ficha-ptis';
 
   const enlace = document.createElement('a');
@@ -80,30 +97,33 @@ const crearFichaPtis = (ptis) => {
   const avatar = document.createElement('span');
   avatar.className = 'ficha-ptis__avatar';
   avatar.ariaHidden = 'true';
-  avatar.textContent = obtenerIniciales(ptis.nombre);
+  avatar.textContent = obtenerIniciales(ptisItem.nombre);
 
   const datos = document.createElement('div');
   datos.className = 'ficha-ptis__datos';
 
   const nombre = document.createElement('p');
   nombre.className = 'ficha-ptis__nombre';
-  nombre.textContent = ptis.nombre;
+  nombre.textContent = ptisItem.nombre;
 
   const acciones = document.createElement('div');
   acciones.className = 'ficha-ptis__acciones';
 
   const estado = document.createElement('span');
-  estado.className = ptis.disponibilidad
+  estado.className = ptisItem.disponibilidad
     ? 'estado estado--dentro'
     : 'estado estado--fuera';
 
   const iconoEstado = document.createElement('img');
-  iconoEstado.src = ptis.disponibilidad
+  iconoEstado.src = ptisItem.disponibilidad
     ? 'assets/icons/punto-verde.svg'
     : 'assets/icons/punto-gris.svg';
   iconoEstado.alt = '';
 
-  estado.append(iconoEstado, ptis.disponibilidad ? 'En el centro' : 'Fuera del centro');
+  estado.append(
+    iconoEstado,
+    ptisItem.disponibilidad ? 'En el centro' : 'Fuera del centro',
+  );
 
   const flecha = document.createElement('span');
   flecha.className = 'ficha-ptis__flecha';
@@ -123,31 +143,48 @@ const crearFichaPtis = (ptis) => {
   return item;
 };
 
-const cargarPtis = () => {
+const cargarPtis = async () => {
   const lista = document.querySelector('.lista-ptis');
 
   if (!lista) return;
 
-  const fragmento = document.createDocumentFragment();
+  const cargando = true;
+  try {
+    if (cargando) {
+      const cargaMsg = document.createElement('p');
+      cargaMsg.textContent = 'Cargando...';
+      cargaMsg.classList = 'loading';
+      lista.append(cargaMsg);
+    }
 
-  PTIS.forEach((ptis) => {
-    fragmento.append(crearFichaPtis(ptis));
-  });
+    const todos = await obtenerTodos('ptis');
+    ptis = todos;
+    while (lista.firstChild) {
+      lista.firstChild.remove();
+    }
+    const fragmento = document.createDocumentFragment();
 
-  lista.append(fragmento);
+    todos.forEach((ptisItem) => {
+      fragmento.append(crearFichaPtis(ptisItem));
+    });
+
+    lista.append(fragmento);
+  } finally {
+    document.querySelector('.loading')?.remove();
+  }
 };
 
 const ID_TITULO_HORARIO = 'titulo-horario';
 
 const obtenerDiaActual = (dias) => dias[new Date().getDay()];
 
-const crearHorario = (ptis) => {
+const crearHorario = (ptisItem) => {
   const horario = document.createElement('table');
   horario.className = 'tabla-horario';
 
   const leyenda = document.createElement('caption');
   leyenda.className = 'visualmente-oculto';
-  leyenda.textContent = `Horario semanal de ${ptis.nombre}`;
+  leyenda.textContent = `Horario semanal de ${ptisItem.nombre}`;
   horario.append(leyenda);
 
   const horarioHead = document.createElement('thead');
@@ -156,7 +193,7 @@ const crearHorario = (ptis) => {
   const horarioBody = document.createElement('tbody');
   horarioBody.className = 'tabla-horario__cuerpo';
 
-  const dias = Object.keys(ptis.horario);
+  const dias = Object.keys(ptisItem.horario);
   const diaActual = obtenerDiaActual(dias);
   const filaHead = document.createElement('tr');
   filaHead.className = 'tabla-horario__fila';
@@ -178,7 +215,7 @@ const crearHorario = (ptis) => {
   horarioHead.append(filaHead);
   horario.append(horarioHead);
 
-  const horas = Object.keys(ptis.horario[dias[0]]);
+  const horas = Object.keys(ptisItem.horario[dias[0]]);
   horas.forEach((hora) => {
     const fila = document.createElement('tr');
     fila.className = 'tabla-horario__fila';
@@ -190,7 +227,7 @@ const crearHorario = (ptis) => {
     dias.forEach((dia) => {
       const celda = document.createElement('td');
       celda.className = 'tabla-horario__celda';
-      celda.textContent = ptis.horario[dia][hora];
+      celda.textContent = ptisItem.horario[dia][hora];
       fila.append(celda);
     });
 
@@ -218,7 +255,7 @@ const crearBotonCerrar = () => {
   return boton;
 };
 
-const crearModal = (ptis) => {
+const crearModal = (ptisItem) => {
   const modal = document.createElement('article');
   modal.className = 'modal';
   modal.setAttribute('role', 'dialog');
@@ -238,11 +275,11 @@ const crearModal = (ptis) => {
   const titulo = document.createElement('h2');
   titulo.className = 'modal__titulo';
   titulo.id = ID_TITULO_HORARIO;
-  titulo.textContent = `Horario de ${ptis.nombre}`;
+  titulo.textContent = `Horario de ${ptisItem.nombre}`;
 
   const cuerpo = document.createElement('div');
   cuerpo.className = 'modal__cuerpo';
-  cuerpo.append(crearHorario(ptis));
+  cuerpo.append(crearHorario(ptisItem));
 
   cabecera.append(titulo, crearBotonCerrar());
   caja.append(cabecera, cuerpo);
@@ -261,12 +298,12 @@ const cerrarHorario = () => {
 };
 
 const mostrarHorario = (ficha) => {
-  const ptis = PTIS.find((it) => String(it.id) === ficha.dataset.id);
+  const ptisItem = ptis.find((it) => String(it.id) === ficha.dataset.id);
 
-  if (!ptis) return;
+  if (!ptisItem) return;
 
   cerrarHorario();
-  modalHorario = crearModal(ptis);
+  modalHorario = crearModal(ptisItem);
   document.body.append(modalHorario);
 };
 

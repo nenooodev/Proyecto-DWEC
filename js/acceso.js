@@ -72,7 +72,7 @@ export const configurarAcceso = (formulario) => {
     });
   });
 
-  formulario.addEventListener('submit', (evento) => {
+  formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     ocultarError();
 
@@ -97,28 +97,47 @@ export const configurarAcceso = (formulario) => {
     const correo = datos.get('correo').trim().toLowerCase();
     const fechaNacimiento = datos.get('fecha_nacimiento');
 
-    // Evitamos duplicados por nombre o correo.
-    const usuarios = obtenerTodos('usuarios');
-    const yaRegistrado = usuarios.some(
-      (u) => u.usuario.toLowerCase() === usuario.toLowerCase() || u.correo === correo,
-    );
+    const cargando = true;
+    try {
+      if (cargando) {
+        const cargaMsg = document.createElement('p');
+        cargaMsg.textContent = 'Cargando...';
+        cargaMsg.classList = 'loading';
+        formulario.append(cargaMsg);
+      }
 
-    if (yaRegistrado) {
-      mostrarError(
-        'Ya existe un usuario con ese nombre o correo. Puedes gestionarlo en la vista de usuarios.',
+      // Evitamos duplicados por nombre o correo.
+      const usuarios = await obtenerTodos('usuarios');
+      const yaRegistrado = usuarios.some(
+        (u) => u.usuario.toLowerCase() === usuario.toLowerCase() || u.correo === correo,
       );
-      formulario.elements.usuario.focus();
-      return;
-    }
 
-    // Guardamos el usuario SIN contraseña: solo los datos del perfil.
-    crear('usuarios', {
-      id: Date.now(),
-      usuario,
-      correo,
-      fechaNacimiento,
-      condiciones: true,
-    });
+      if (yaRegistrado) {
+        mostrarError(
+          'Ya existe un usuario con ese nombre o correo. Puedes gestionarlo en la vista de usuarios.',
+        );
+        formulario.elements.usuario.focus();
+        return;
+      }
+
+      // Guardamos el usuario SIN contraseña: solo los datos del perfil.
+      // json-server genera el id automáticamente al hacer el POST.
+      await crear('usuarios', {
+        usuario,
+        correo,
+        fechaNacimiento,
+        condiciones: true,
+      });
+    } catch (error) {
+      if (document.querySelector('.server-error')) return;
+      const errorMsg = document.createElement('p');
+      errorMsg.classList = 'server-error';
+      errorMsg.textContent = error;
+      formulario.append(errorMsg);
+      setTimeout(() => document.querySelector('.server-error').remove(), 5000);
+    } finally {
+      document.querySelector('.loading').remove();
+    }
 
     limpiar(campos);
     formulario.reset();

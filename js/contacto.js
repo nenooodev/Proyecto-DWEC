@@ -1,14 +1,14 @@
-import { crear, obtenerTodos, borrar } from './almacen.js';
+import { borrar, crear, obtenerTodos } from './almacen.js';
 import {
-  esCampoValidable,
   aplicarEstado,
-  validarYMostrar,
-  validarTocados,
-  limpiar,
   configurarContador,
+  esCampoValidable,
+  limpiar,
+  validarTocados,
+  validarYMostrar,
 } from './formularios.js';
 
-export const COLECCION_CONTACTOS = 'contactos';
+export const COLECCION_MENSAJES = 'mensajes';
 
 const COOKIE_NOMBRE_CAMPO = 'contacto_nombre';
 const COOKIE_CORREO_CAMPO = 'contacto_correo';
@@ -108,30 +108,43 @@ export const crearFichaContacto = (contacto) => {
   return item;
 };
 
-export const cargarContactos = () => {
+export const cargarContactos = async () => {
   const lista = document.querySelector('#lista-contactos');
 
   if (!lista) return;
 
-  while (lista.firstChild) {
-    lista.firstChild.remove();
-  }
+  const cargando = true;
+  try {
+    if (cargando) {
+      const cargaMsg = document.createElement('p');
+      cargaMsg.textContent = 'Cargando...';
+      cargaMsg.classList = 'loading';
+      lista.append(cargaMsg);
+    }
 
-  const contactos = obtenerTodos(COLECCION_CONTACTOS);
-  const vacio = document.querySelector('#contactos-vacio');
-  const fragmento = document.createDocumentFragment();
+    const mensajes = await obtenerTodos(COLECCION_MENSAJES);
 
-  contactos.forEach((contacto) => fragmento.append(crearFichaContacto(contacto)));
-  lista.append(fragmento);
+    while (lista.firstChild) {
+      lista.firstChild.remove();
+    }
 
-  if (vacio) {
-    vacio.hidden = contactos.length > 0;
+    const vacio = document.querySelector('#contactos-vacio');
+    const fragmento = document.createDocumentFragment();
+
+    mensajes.forEach((contacto) => fragmento.append(crearFichaContacto(contacto)));
+    lista.append(fragmento);
+
+    if (vacio) {
+      vacio.hidden = mensajes.length > 0;
+    }
+  } finally {
+    document.querySelector('.loading')?.remove();
   }
 };
 
 const listaContactos = document.querySelector('#lista-contactos');
 if (listaContactos) {
-  listaContactos.addEventListener('click', (evento) => {
+  listaContactos.addEventListener('click', async (evento) => {
     const boton = evento.target.closest('button[data-accion]');
     if (!boton) return;
 
@@ -142,8 +155,29 @@ if (listaContactos) {
     if (boton.dataset.accion === 'eliminar') {
       const confirmado = window.confirm('¿Eliminar este mensaje de contacto?');
       if (!confirmado) return;
-      borrar(COLECCION_CONTACTOS, id);
-      cargarContactos();
+
+      const cargando = true;
+      try {
+        if (cargando) {
+          const cargaMsg = document.createElement('p');
+          cargaMsg.textContent = 'Cargando...';
+          cargaMsg.classList = 'loading';
+          listaContactos.append(cargaMsg);
+        }
+
+        await borrar(COLECCION_MENSAJES, id);
+      } catch (error) {
+        if (document.querySelector('.server-error')) return;
+        const errorMsg = document.createElement('p');
+        errorMsg.classList = 'server-error';
+        errorMsg.textContent = error;
+        listaContactos.append(errorMsg);
+        setTimeout(() => document.querySelector('.server-error').remove(), 5000);
+      } finally {
+        document.querySelector('.loading').remove();
+      }
+
+      await cargarContactos();
     }
   });
 }
@@ -151,9 +185,9 @@ if (listaContactos) {
 export const configurarContacto = (formulario) => {
   const mensajeExito = document.querySelector('#contacto-exito');
   const campos = [...formulario.elements].filter(esCampoValidable);
-  const telefono = formulario.elements.telefono;
+  const { telefono } = formulario.elements;
   const prefieroLlamada = formulario.elements.prefiero_llamada;
-  const mensaje = formulario.elements.mensaje;
+  const { mensaje } = formulario.elements;
   const actualizarContador = mensaje ? configurarContador(mensaje) : () => {};
 
   const actualizarTelefonoObligatorio = () => {
@@ -184,7 +218,7 @@ export const configurarContacto = (formulario) => {
     });
   });
 
-  formulario.addEventListener('submit', (evento) => {
+  formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     mensajeExito.hidden = true;
 
@@ -200,29 +234,46 @@ export const configurarContacto = (formulario) => {
 
     const datos = new FormData(formulario);
 
-    crear(COLECCION_CONTACTOS, {
-      id: Date.now(),
-      nombre: datos.get('nombre').trim(),
-      correo: datos.get('correo').trim().toLowerCase(),
-      telefono: datos.get('telefono').trim() || null,
-      prefiereLlamada: prefieroLlamada.checked,
-      tipoMotivo: datos.get('tipo_motivo').trim(),
-      motivo: datos.get('mensaje').trim(),
-      fecha: new Date().toISOString(),
-    });
+    const cargando = true;
+    try {
+      if (cargando) {
+        const cargaMsg = document.createElement('p');
+        cargaMsg.textContent = 'Cargando...';
+        cargaMsg.classList = 'loading';
+        formulario.append(cargaMsg);
+      }
+      await crear(COLECCION_MENSAJES, {
+        nombre: datos.get('nombre').trim(),
+        correo: datos.get('correo').trim().toLowerCase(),
+        telefono: datos.get('telefono').trim() || null,
+        prefiereLlamada: prefieroLlamada.checked,
+        tipoMotivo: datos.get('tipo_motivo').trim(),
+        motivo: datos.get('mensaje').trim(),
+        fecha: new Date().toISOString(),
+      });
 
-    guardarRecordatorio(
-      datos.get('nombre').trim(),
-      datos.get('correo').trim().toLowerCase(),
-    );
+      guardarRecordatorio(
+        datos.get('nombre').trim(),
+        datos.get('correo').trim().toLowerCase(),
+      );
 
-    formulario.reset();
-    actualizarTelefonoObligatorio();
-    actualizarContador();
-    limpiar(campos);
-    mensajeExito.textContent =
-      'Hemos recibido tu motivo de contacto. Te responderemos lo antes posible.';
-    mensajeExito.hidden = false;
+      formulario.reset();
+      actualizarTelefonoObligatorio();
+      actualizarContador();
+      limpiar(campos);
+      mensajeExito.textContent =
+        'Hemos recibido tu motivo de contacto. Te responderemos lo antes posible.';
+      mensajeExito.hidden = false;
+    } catch (error) {
+      if (document.querySelector('.server-error')) return;
+      const errorMsg = document.createElement('p');
+      errorMsg.classList = 'server-error';
+      errorMsg.textContent = error;
+      formulario.append(errorMsg);
+      setTimeout(() => document.querySelector('.server-error').remove(), 5000);
+    } finally {
+      document.querySelector('.loading').remove();
+    }
   });
 
   formulario.addEventListener('input', () => {

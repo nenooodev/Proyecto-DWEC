@@ -1,5 +1,18 @@
 # Proyecto-DWEC
 
+## Puesta en marcha
+
+1. `npm install` — instala las dependencias (incluido `json-server`).
+2. `npm run api` — arranca `json-server` en la terminal, que sirve la API en `http://localhost:3000` a partir del `db.json` (con `--watch` recarga los cambios en caliente).
+3. En otra terminal, abre la web con Live Server (o con cualquier servidor estático) y sirve la página.
+
+El flujo de datos es: la web (HTML/JS) → `js/almacen.js` → API de `json-server` (`db.json`).
+
+### Datos
+
+- El fichero `db.json` define las colecciones de la aplicación: `ptis`, `solicitudes`, `usuarios` y `mensajes`.
+- Cada clave es una colección y json-server crea su ruta: `/ptis`, `/ptis/1`, `/solicitudes`, `/solicitudes/1`, etc.
+
 ## Backlog
 
 - [ ] Inicialmente 2 roles: PTIS y alumno (podría valorar incluir profesor a futuro)
@@ -32,11 +45,11 @@
 - [x] Mensaje con longitud mínima y máxima y contador de caracteres
 - [x] Cookie con el nombre y el correo del último envío, con caducidad de 7 días
 - [x] Vista «Mensajes enviados» con borrado individual y confirmación
-- [x] Persistencia en `localStorage` y actualización de las vistas sin recargar
+- [x] Persistencia en `db.json` (json-server) y actualización de las vistas sin recargar
 
 ## Hito 2
 
-Formularios de registro, gestión de usuarios y contacto, con validación propia en JavaScript (sin validación nativa del navegador) y persistencia en `localStorage`.
+Formularios de registro, gestión de usuarios y contacto, con validación propia en JavaScript (sin validación nativa del navegador) y persistencia en `db.json` mediante `json-server`.
 
 ### Mapa de validación
 
@@ -76,7 +89,7 @@ Formularios de registro, gestión de usuarios y contacto, con validación propia
 
 - **Registro / Login**: formulario con nombre de usuario, correo, contraseña, repetición de contraseña, fecha de nacimiento y casilla de aceptación de condiciones.
 - **Validación del registro**: reglas propias en JavaScript con `novalidate`, leyendo `required`, `type`, `min`, `max`, `minlength` y `maxlength` del HTML.
-- **Seguridad**: la contraseña se usa solo para validar el formulario y nunca se guarda; en `localStorage` se almacenan únicamente los datos del perfil.
+- **Seguridad**: la contraseña se usa solo para validar el formulario y nunca se guarda; en `db.json` se almacenan únicamente los datos del perfil.
 - **Duplicados**: comprobación de usuario y correo ya registrados, con mensaje específico.
 - **Vista Usuarios**: listado con iniciales, nombre y correo de cada usuario registrado.
 - **Crear y editar con el mismo formulario**: al editar se rellenan los campos, se ocultan las contraseñas y se conserva el resto de datos.
@@ -88,7 +101,7 @@ Formularios de registro, gestión de usuarios y contacto, con validación propia
 - **Mensaje**: longitud mínima de 20 y máxima de 500 caracteres, con contador que se actualiza mientras se escribe.
 - **Cookie de recordatorio**: se guardan el nombre y el correo del último envío con caducidad de 7 días y se rellenan automáticamente en la siguiente visita.
 - **Vista Mensajes enviados**: listado de los mensajes guardados con fecha formateada y botón de borrado individual con confirmación.
-- **Persistencia**: usuarios y mensajes se guardan en `localStorage` mediante `js/almacen.js`, por lo que siguen ahí al recargar.
+- **Persistencia**: usuarios y mensajes se guardan en `db.json` mediante `json-server` (a través de `js/almacen.js`), por lo que siguen ahí al recargar.
 - **Conversión de tipos**: las casillas se guardan como booleanos y las fechas en formato ISO.
 - **Validación accesible**: errores junto a cada campo, `aria-invalid` y `aria-describedby` en los tres formularios, foco en el primer campo con error y ningún `alert`.
 - **Código compartido**: reglas en `js/validacion.js` y utilidades de formulario (estado «tocado», errores, contador) en `js/formularios.js`.
@@ -99,7 +112,7 @@ Nada. El Hito 2 está completo.
 
 ### Qué me ha costado más
 
-La parte más laboriosa ha sido el debuggeo una vez que el grueso de la app ya estaba implementado. Con la funcionalidad principal terminada, localizar los fallos que rompían los flujos fue más costoso que escribir el código nuevo: estados de error que no se limpiaban, el foco tras validar, los campos ocultos de contraseña al editar y los ids de las fichas de contacto que no coincidían con los registros de `localStorage`...
+La parte más laboriosa ha sido el debuggeo una vez que el grueso de la app ya estaba implementado. Con la funcionalidad principal terminada, localizar los fallos que rompían los flujos fue más costoso que escribir el código nuevo: estados de error que no se limpiaban, el foco tras validar, los campos ocultos de contraseña al editar y los ids de las fichas de contacto que no coincidían con los registros de `db.json`...
 
 ## Sitemap
 
@@ -107,7 +120,7 @@ La parte más laboriosa ha sido el debuggeo una vez que el grueso de la app ya e
 
 | Pantalla     | Datos                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Login**    | Formulario para introducir credenciales iPasen/iSéneca (usuario y contraseña); rol detectado tras autenticar (alumno o PTIS) y redirección al inicio correspondiente. Al enviarlo, el usuario queda registrado en `localStorage` (la contraseña nunca se guarda). Incluye un checkbox obligatorio de aceptación de condiciones, que se guarda como booleano (`condiciones`) junto al usuario en `localStorage` y no se muestra en la gestión de usuarios. |
+| **Login**    | Formulario para introducir credenciales iPasen/iSéneca (usuario y contraseña); rol detectado tras autenticar (alumno o PTIS) y redirección al inicio correspondiente. Al enviarlo, el usuario queda registrado en `db.json` (la contraseña nunca se guarda). Incluye un checkbox obligatorio de aceptación de condiciones, que se guarda como booleano (`condiciones`) junto al usuario en `db.json` y no se muestra en la gestión de usuarios. |
 | **Usuarios** | Listado de usuarios registrados con acciones de editar y eliminar; un único formulario para crear y editar (al editar, se rellena con los datos del usuario); la contraseña solo se pide al crear.                                                                                                                                                                                                                                                        |
 
 ### Sitemap -- Alumno
