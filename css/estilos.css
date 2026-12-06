@@ -1590,6 +1590,14 @@ input:focus-visible {
   padding: 16px;
 }
 
+/* Variante del modal para editar un mensaje de contacto */
+.modal__caja--contacto {
+  max-width: 340px;
+  max-height: 100%;
+  gap: 16px;
+  padding: 16px;
+}
+
 .modal__cabecera {
   display: flex;
   align-items: flex-start;
@@ -1773,7 +1781,626 @@ input:focus-visible {
 }
 
 /* --------------------------------------------------------------------------
-   20. Adaptación a pantallas estrechas
+   20. Formularios reutilizables (bloques campo y boton)
+   -------------------------------------------------------------------------- */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.campo__etiqueta {
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* Fila superior del campo con la etiqueta y, si aplica, el contador */
+.campo__cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.campo__contador {
+  color: var(--color-tinta-suave);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.campo__error {
+  color: var(--color-alerta);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+/* Contenedor relativo para poder anclar el icono dentro del campo */
+.campo__caja {
+  position: relative;
+}
+
+.campo__entrada {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: 13px;
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.campo__entrada[aria-invalid='true'] {
+  border-color: var(--color-alerta);
+  background: var(--color-alerta-suave);
+}
+
+.campo__entrada::placeholder {
+  color: var(--color-tinta-suave);
+  opacity: 1;
+}
+
+/* Modificador: campo de texto multilinea (mensaje) */
+.campo__entrada--area {
+  height: auto;
+  min-height: 96px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+/* Modificador: selector desplegable */
+.campo__entrada--select {
+  padding-right: 40px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Modificador: reserva espacio a la derecha para el icono anclado */
+.campo__entrada--icono {
+  padding-right: 44px;
+}
+
+.campo__boton-ojo {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.boton--primario {
+  background: var(--color-verde);
+  color: var(--color-blanco);
+}
+
+.boton--primario:hover {
+  background: var(--color-verde-oscuro);
+}
+
+/* --------------------------------------------------------------------------
+   21. Contacto con soporte (bloque soporte)
+   -------------------------------------------------------------------------- */
+.soporte {
+  gap: 24px;
+  padding: 32px;
+}
+
+.soporte__cabecera {
+  display: flex;
+  flex-direction: column;
+}
+
+.soporte__titulo {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+}
+
+.soporte__texto {
+  color: var(--color-tinta-suave);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.soporte__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--color-superficie);
+}
+
+.soporte__encabezado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Chip circular con el icono, mismo lenguaje visual que acceso__icono */
+.soporte__icono {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--color-menta);
+}
+
+.soporte__icono img {
+  width: 20px;
+  height: 20px;
+}
+
+.soporte__titulo-tarjeta {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.soporte__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.soporte__preferencia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.soporte__preferencia-casilla {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-verde-oscuro);
+  cursor: pointer;
+}
+
+.soporte__preferencia-texto {
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.soporte__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-tinta-suave);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.soporte__enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.soporte__volver:hover {
+  color: var(--color-verde-oscuro);
+}
+
+/* --------------------------------------------------------------------------
+   22. Acceso (bloque login)
+   -------------------------------------------------------------------------- */
+.login {
+  position: relative;
+  z-index: 0;
+  gap: 32px;
+  padding: 96px 32px 56px;
+}
+
+/* Círculos decorativos de Figma, por detrás del contenido y recortados por .app */
+.login__decoracion {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.login__decoracion--superior {
+  top: -16px;
+  right: -128px;
+  width: 430px;
+  height: 430px;
+}
+
+.login__decoracion--inferior {
+  bottom: -72px;
+  left: -96px;
+  width: 300px;
+  height: 300px;
+}
+
+.login__cabecera {
+  display: flex;
+  flex-direction: column;
+}
+
+.login__titulo {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 40px;
+}
+
+.login__texto {
+  color: var(--color-tinta-suave);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.login__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--color-superficie);
+}
+
+.login__titulo-tarjeta {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.login__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login__recordar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login__casilla {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-verde-oscuro);
+  cursor: pointer;
+}
+
+.login__recordar-texto {
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.login__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-tinta-suave);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.login__volver:hover {
+  color: var(--color-verde-oscuro);
+}
+
+/* --------------------------------------------------------------------------
+   23. Gestión de usuarios (bloques usuarios, usuario-ficha y aviso-error)
+   -------------------------------------------------------------------------- */
+.usuarios__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 8px 12px 0;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--color-superficie);
+}
+
+.usuarios__encabezado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Chip circular con el icono, mismo lenguaje visual que acceso__icono */
+.usuarios__icono {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--color-menta);
+}
+
+.usuarios__icono img {
+  width: 20px;
+  height: 20px;
+}
+
+.usuarios__titulo-tarjeta {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.usuarios__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Agrupa los campos de contraseña para poder ocultarlos al editar */
+.usuarios__campos-contrasena {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.usuarios__titulo-lista {
+  padding: 20px 16px 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.lista-usuarios {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.usuario-ficha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 74px;
+  padding: 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.usuario-ficha__avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--color-menta);
+  color: var(--color-verde-oscuro);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.usuario-ficha__datos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.usuario-ficha__nombre {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.usuario-ficha__correo {
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.usuario-ficha__acciones {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.usuarios__vacio {
+  padding: 0 16px 24px;
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   24. Mensajes de contacto (contactos.html)
+   -------------------------------------------------------------------------- */
+.contactos {
+  padding-bottom: 24px;
+}
+
+.contactos__titulo {
+  padding: 20px 16px 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.contactos__lista {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.contacto-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.contacto-ficha__cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.contacto-ficha__nombre {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.contacto-ficha__fecha {
+  flex-shrink: 0;
+  color: var(--color-tinta-suave);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.contacto-ficha__datos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.contacto-ficha__preferencia {
+  color: var(--color-verde-oscuro);
+  font-weight: 700;
+}
+
+.contacto-ficha__motivo {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.contacto-ficha__acciones {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.contactos__vacio {
+  padding: 0 16px 24px;
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Mensaje de error reutilizable en formularios */
+.aviso-error {
+  color: var(--color-alerta);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* Confirmación de envío correcto */
+.aviso-exito {
+  color: var(--color-verde-oscuro);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* Variantes de botón para acciones secundarias y destructivas */
+.boton--secundario {
+  background: var(--color-superficie);
+  color: var(--color-verde-oscuro);
+  border: 1px solid var(--color-borde-fuerte);
+}
+
+.boton--secundario:hover {
+  background: var(--color-niebla);
+}
+
+.boton--peligro {
+  background: var(--color-alerta-suave);
+  color: var(--color-alerta);
+  border: 1px solid var(--color-alerta-borde);
+}
+
+.boton--peligro:hover {
+  background: var(--color-alerta);
+  color: var(--color-blanco);
+}
+
+/* Botón compacto para las acciones de cada ficha */
+.boton--compacto {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Enlaces bajo la tarjeta de acceso */
+.login__enlaces {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   24. Adaptación a pantallas estrechas
    -------------------------------------------------------------------------- */
 @media (max-width: 430px) {
   .pagina {
