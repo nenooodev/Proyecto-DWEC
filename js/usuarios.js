@@ -2,11 +2,10 @@
  * Gestión de usuarios (usuarios.html)
  * Listado de usuarios registrados en la API (json-server) con acciones de
  * edición y borrado. El mismo formulario sirve para crear y editar: al editar,
- * se rellena con los datos del usuario. La contraseña no se guarda nunca, así
- * que en modo edición esos campos se ocultan (no hay nada que rellenar).
+ * se rellena con los datos del usuario.
  */
 
-import { actualizar, borrar, crear, obtenerPorId, obtenerTodos } from './almacen.js';
+import { actualizar, borrar, crear, obtenerTodos } from './almacen.js';
 import {
   aplicarEstado,
   esCampoValidable,
@@ -22,20 +21,9 @@ const avisoVacio = document.querySelector('#usuarios-vacio');
 const tituloTarjeta = document.querySelector('#titulo-formulario-usuario');
 const botonEnviar = document.querySelector('#boton-enviar-usuario');
 const botonCancelar = document.querySelector('#boton-cancelar-edicion');
-const camposContrasena = document.querySelector('#campos-contrasena');
 
 const camposFormulario = [...formulario.elements].filter(esCampoValidable);
 
-// Campos que se validan en cada momento: al editar, la contraseña está oculta
-// y no debe intervenir en la validación.
-const camposActivos = () =>
-  camposFormulario.filter(
-    (campo) => !camposContrasena.contains(campo) || !camposContrasena.hidden,
-  );
-
-// ---------------------------------------------------------------------------
-// Estado de edición: null = creando, id numérico = editando ese usuario.
-// ---------------------------------------------------------------------------
 let idEnEdicion = null;
 
 function iniciales(nombreUsuario) {
@@ -44,10 +32,6 @@ function iniciales(nombreUsuario) {
     .slice(0, 2)
     .toUpperCase();
 }
-
-// ---------------------------------------------------------------------------
-// Listado
-// ---------------------------------------------------------------------------
 function crearFicha(usuario) {
   const ficha = document.createElement('li');
   ficha.className = 'usuario-ficha';
@@ -67,7 +51,7 @@ function crearFicha(usuario) {
 
   const correo = document.createElement('p');
   correo.className = 'usuario-ficha__correo';
-  correo.textContent = usuario.correo;
+  correo.textContent = [usuario.correo, usuario.rol].filter(Boolean).join(' · ');
 
   datos.append(nombre, correo);
 
@@ -115,7 +99,6 @@ const renderizarLista = async () => {
 // ---------------------------------------------------------------------------
 function aplicarModoEdicion() {
   const enEdicion = idEnEdicion !== null;
-  camposContrasena.hidden = enEdicion;
   botonCancelar.hidden = !enEdicion;
   tituloTarjeta.textContent = enEdicion ? 'Editar usuario' : 'Nuevo usuario';
   botonEnviar.textContent = enEdicion ? 'Guardar cambios' : 'Crear usuario';
@@ -136,12 +119,12 @@ camposFormulario.forEach((campo) => {
 
   campo.addEventListener('blur', () => {
     campo.dataset.tocado = 'true';
-    validarTocados(camposActivos());
+    validarTocados(camposFormulario);
   });
 
   campo.addEventListener('input', () => {
     if (campo.dataset.tocado === 'true') {
-      validarTocados(camposActivos());
+      validarTocados(camposFormulario);
     }
   });
 });
@@ -149,7 +132,7 @@ camposFormulario.forEach((campo) => {
 formulario.addEventListener('submit', async (evento) => {
   evento.preventDefault();
 
-  const campos = camposActivos();
+  const campos = camposFormulario;
   campos.forEach((campo) => {
     campo.dataset.tocado = 'true';
   });
@@ -165,6 +148,7 @@ formulario.addEventListener('submit', async (evento) => {
   const usuario = datos.get('usuario').trim();
   const correo = datos.get('correo').trim().toLowerCase();
   const fechaNacimiento = datos.get('fecha_nacimiento');
+  const rol = datos.get('rol');
 
   const cargando = true;
   try {
@@ -197,10 +181,11 @@ formulario.addEventListener('submit', async (evento) => {
         usuario,
         correo,
         fechaNacimiento,
+        rol,
       });
     } else {
       // No incluimos `condiciones`: al actualizar se conserva el valor guardado.
-      await actualizar(COLECCION, idEnEdicion, { usuario, correo, fechaNacimiento });
+      await actualizar(COLECCION, idEnEdicion, { usuario, correo, fechaNacimiento, rol });
     }
   } catch (error) {
     if (document.querySelector('.server-error')) return;
@@ -240,6 +225,7 @@ lista.addEventListener('click', async (evento) => {
     formulario.querySelector('[name="correo"]').value = usuario.correo;
     formulario.querySelector('[name="fecha_nacimiento"]').value =
       usuario.fechaNacimiento ?? '';
+    formulario.querySelector('[name="rol"]').value = usuario.rol ?? '';
     aplicarModoEdicion();
     formulario.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

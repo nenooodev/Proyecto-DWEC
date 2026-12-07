@@ -235,6 +235,24 @@ input:focus-visible {
   line-height: 20px;
 }
 
+.cabecera-perfil__sesion {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-superficie);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.cabecera-perfil__sesion:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 /* Variante PTIS: la cabecera comparte bloque con el aviso urgente */
 .cabecera-perfil--ptis {
   margin-bottom: 0;
@@ -2195,13 +2213,6 @@ input:focus-visible {
   gap: 14px;
 }
 
-/* Agrupa los campos de contraseña para poder ocultarlos al editar */
-.usuarios__campos-contrasena {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .usuarios__titulo-lista {
   padding: 20px 16px 0;
   font-size: 18px;
@@ -2456,4 +2467,47 @@ input:focus-visible {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   25. Acceso restringido para invitados (dialog)
+   -------------------------------------------------------------------------- */
+.modal-sesion {
+  width: min(340px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.modal-sesion::backdrop {
+  background: rgba(11, 46, 35, 0.55);
+}
+
+.modal-sesion__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.modal-sesion__titulo {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.modal-sesion__texto {
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.modal-sesion__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
 }

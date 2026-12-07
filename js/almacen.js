@@ -24,24 +24,24 @@ export const obtenerTodos = async (coleccion, parametros = null) => {
     });
   }
   const filtrado =
-    parametros !== null && (parametros.has('available') || parametros.has('q'));
+    parametros !== null &&
+    (parametros.has('available') || parametros.has('q') || parametros.has('match'));
   if (!filtrado) return datos;
 
   return datos.filter((it) => {
-    if (parametros.has('q') && parametros.has('available'))
-      return (
-        it.nombre
-          .toLocaleLowerCase()
-          .startsWith(parametros.get('q').toLocaleLowerCase()) &&
-        it.disponibilidad === (parametros.get('available') === 'true')
-      );
-    if (parametros.has('q'))
-      return it.nombre
-        .toLocaleLowerCase()
-        .startsWith(parametros.get('q').toLocaleLowerCase());
-    if (parametros.has('available'))
-      return it.disponibilidad === (parametros.get('available') === 'true');
-    return false;
+    const nombre = it.nombre ?? it.usuario;
+
+    const coincideTexto =
+      !parametros.has('q') ||
+      nombre.toLocaleLowerCase().startsWith(parametros.get('q').toLocaleLowerCase());
+
+    const coincideDisponibilidad =
+      !parametros.has('available') ||
+      it.disponibilidad === (parametros.get('available') === 'true');
+
+    const coincideMatch = !parametros.has('match') || nombre === parametros.get('match');
+
+    return coincideTexto && coincideDisponibilidad && coincideMatch;
   });
 };
 

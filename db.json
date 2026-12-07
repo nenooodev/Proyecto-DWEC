@@ -327,17 +327,19 @@
   "usuarios": [
     {
       "id": 1,
-      "usuario": "ana",
+      "usuario": "anaa",
       "correo": "ana@ejemplo.com",
       "fechaNacimiento": "2004-03-12",
-      "condiciones": true
+      "condiciones": true,
+      "rol": "alumno"
     },
     {
       "id": 2,
       "usuario": "javier",
       "correo": "javier@ejemplo.com",
       "fechaNacimiento": "1999-05-23",
-      "condiciones": true
+      "condiciones": true,
+      "rol": "PTIS"
     }
   ],
   "mensajes": [

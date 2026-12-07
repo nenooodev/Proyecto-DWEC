@@ -363,28 +363,22 @@ const cargarFiltro = async (e) => {
 
   const parametros = new URLSearchParams();
 
-  if (filtroDisponibles.ariaPressed === 'true') parametros.set('available', 'true');
   if (filtroNombreAsc.ariaPressed === 'true') parametros.set('orden', 'AZ');
   if (filtroNombreDesc.ariaPressed === 'true') parametros.set('orden', 'ZA');
 
   if (e.target.closest('#filtro-disponibles')) {
-    const filtroDisponibles = e.target.closest('#filtro-disponibles');
     filtroDisponibles.ariaPressed = `${String(filtroDisponibles.getAttribute('aria-pressed') !== 'true')}`;
     if (filtroDisponibles.ariaPressed === 'true') parametros.set('available', 'true');
   } else if (e.target.closest('#filtro-nombre-asc')) {
-    const filtroNombreAsc = e.target.closest('#filtro-nombre-asc');
     filtroNombreAsc.ariaPressed = `${String(filtroNombreAsc.getAttribute('aria-pressed') !== 'true')}`;
-    const filtroNombreDesc = document.querySelector('#filtro-nombre-desc');
     filtroNombreDesc.ariaPressed = 'false';
     parametros.set('orden', 'AZ');
   } else if (e.target.closest('#filtro-nombre-desc')) {
-    const filtroNombreDesc = e.target.closest('#filtro-nombre-desc');
     filtroNombreDesc.ariaPressed = `${String(filtroNombreDesc.getAttribute('aria-pressed') !== 'true')}`;
-    const filtroNombreAsc = document.querySelector('#filtro-nombre-asc');
     filtroNombreAsc.ariaPressed = 'false';
     parametros.set('orden', 'ZA');
   }
-  console.log(parametros);
+  if (filtroDisponibles.ariaPressed === 'true') parametros.set('available', 'true');
   return cargarURL('ptis', parametros);
 };
 document.addEventListener('input', async (e) => cargarPtis(await procesarBusqueda(e)));
