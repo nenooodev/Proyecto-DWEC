@@ -75,6 +75,11 @@
             <p class="acceso__titulo">Rutinas</p>
           </a>
         </nav>
+
+        <button class="inicio-ptis__ayuda" type="button" data-accion="abrir-ayuda">
+          <img src="assets/icons/nav-ayuda.svg" alt="" />
+          ¿Qué son las solicitudes?
+        </button>
       </main>
 
       <footer class="app__footer">
@@ -120,6 +125,26 @@
         </nav>
       </footer>
     </div>
+
+    <dialog class="modal-ayuda" id="dialogo-ayuda" aria-labelledby="titulo-ayuda">
+      <div class="modal-ayuda__contenido">
+        <header class="modal-ayuda__cabecera">
+          <h2 class="modal-ayuda__titulo" id="titulo-ayuda">¿Qué son las solicitudes?</h2>
+          <button
+            class="modal__cerrar"
+            type="button"
+            data-accion="cerrar-ayuda"
+            aria-label="Cerrar la explicación"
+          >
+            <img class="modal__icono-cerrar" src="assets/icons/cerrar.svg" alt="" />
+          </button>
+        </header>
+
+        <div class="modal-ayuda__texto" id="texto-ayuda">Cargando la explicación…</div>
+      </div>
+    </dialog>
+
     <script type="module" src="js/sesion.js"></script>
+    <script type="module" src="js/ui.js"></script>
   </body>
 </html>

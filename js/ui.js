@@ -386,3 +386,49 @@ document.addEventListener('click', async (e) => {
   const parametros = await cargarFiltro(e);
   if (parametros) cargarPtis(parametros);
 });
+
+const RUTA_AYUDA = 'ayuda.txt';
+
+const configurarAyuda = () => {
+  const dialogo = document.getElementById('dialogo-ayuda');
+  const texto = document.getElementById('texto-ayuda');
+
+  if (!dialogo || !texto) return;
+
+  const cargarTextoAyuda = async () => {
+    try {
+      const respuesta = await fetch(RUTA_AYUDA);
+
+      if (!respuesta.ok) {
+        throw new Error(`No se pudo cargar la ayuda (${respuesta.status})`);
+      }
+
+      texto.textContent = await respuesta.text();
+    } catch (error) {
+      console.error(error);
+      texto.textContent =
+        'No se ha podido cargar la explicación. Inténtalo de nuevo más tarde.';
+    }
+  };
+
+  document.addEventListener('click', (evento) => {
+    if (evento.target.closest('[data-accion="abrir-ayuda"]')) {
+      dialogo.showModal();
+      return;
+    }
+
+    if (evento.target.closest('[data-accion="cerrar-ayuda"]')) {
+      dialogo.close();
+    }
+  });
+
+  dialogo.addEventListener('click', (evento) => {
+    if (evento.target === dialogo) {
+      dialogo.close();
+    }
+  });
+
+  cargarTextoAyuda();
+};
+
+configurarAyuda();

@@ -1049,6 +1049,37 @@ input:focus-visible {
   line-height: 20px;
 }
 
+/* Botón que abre la explicación de las solicitudes */
+.inicio-ptis__ayuda {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: 14px;
+  background: var(--color-superficie);
+  color: var(--color-verde-oscuro);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.inicio-ptis__ayuda:hover {
+  border-color: var(--color-verde);
+  background: var(--color-niebla);
+}
+
+.inicio-ptis__ayuda img {
+  width: 18px;
+  height: 18px;
+}
+
 /* --------------------------------------------------------------------------
    15. Solicitudes recibidas (bloques solicitudes, solicitud-urgente y ficha-solicitud)
    -------------------------------------------------------------------------- */
@@ -2510,4 +2541,55 @@ input:focus-visible {
   flex-direction: column;
   gap: 8px;
   margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   26. Explicación de las solicitudes (dialog)
+   -------------------------------------------------------------------------- */
+.modal-ayuda {
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.modal-ayuda::backdrop {
+  background: rgba(11, 46, 35, 0.55);
+}
+
+.modal-ayuda__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.modal-ayuda__cabecera {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.modal-ayuda__titulo {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.modal-ayuda__texto {
+  max-height: 60vh;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--color-borde);
+  border-radius: 14px;
+  background: var(--color-lienzo);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: pre-line;
+  overscroll-behavior: contain;
 }
