@@ -551,6 +551,51 @@ input:focus-visible {
   outline: none;
 }
 
+/* Botones de filtrado del listado (maqueta, sin funcionalidad) */
+.filtros {
+  display: flex;
+  gap: 8px;
+  padding: 16px 24px 0;
+}
+
+.filtros__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  background: var(--color-superficie);
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.filtros__boton:hover {
+  border-color: var(--color-borde-fuerte);
+  background: var(--color-niebla);
+  color: var(--color-verde-oscuro);
+}
+
+.filtros__boton[aria-pressed='true'] {
+  border-color: var(--color-verde-oscuro);
+  background: var(--color-verde-oscuro);
+  color: var(--color-blanco);
+}
+
+.filtros__boton[aria-pressed='true']:hover {
+  border-color: var(--color-verde);
+  background: var(--color-verde);
+  color: var(--color-blanco);
+}
+
 /* --------------------------------------------------------------------------
    10. Estado de disponibilidad (bloque estado)
    -------------------------------------------------------------------------- */

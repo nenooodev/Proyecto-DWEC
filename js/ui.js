@@ -1,11 +1,19 @@
 import { obtenerTodos } from './almacen.js';
-
 let ptis = [];
-
 const obtenerIniciales = (nombreCompleto) => {
   const [nombre, primerApellido] = nombreCompleto.trim().split(/\s+/);
 
   return `${nombre[0]}${primerApellido[0]}`.toUpperCase();
+};
+
+const cargarResumenPTIS = (PTIS) => {
+  const resumen = document.querySelector('.centro__resumen');
+  if (PTIS.length === 0) {
+    resumen.textContent = 'No hay PTIS';
+  } else {
+    const disponibles = PTIS.filter((it) => it.disponibilidad === true).length;
+    resumen.textContent = `${PTIS.length} profesionales - ${disponibles} en el centro`;
+  }
 };
 
 const crearFichaSolicitud = (solicitud) => {
@@ -143,28 +151,27 @@ const crearFichaPtis = (ptisItem) => {
   return item;
 };
 
-const cargarPtis = async () => {
+const cargarPtis = async (parametros = null) => {
   const lista = document.querySelector('.lista-ptis');
 
   if (!lista) return;
 
-  const cargando = true;
   try {
-    if (cargando) {
-      const cargaMsg = document.createElement('p');
-      cargaMsg.textContent = 'Cargando...';
-      cargaMsg.classList = 'loading';
-      lista.append(cargaMsg);
-    }
+    const cargaMsg = document.createElement('p');
+    cargaMsg.textContent = 'Cargando...';
+    cargaMsg.classList = 'loading';
+    lista.append(cargaMsg);
 
-    const todos = await obtenerTodos('ptis');
-    ptis = todos;
-    while (lista.firstChild) {
-      lista.firstChild.remove();
-    }
+    const listaPtis = Array.isArray(parametros)
+      ? parametros
+      : await obtenerTodos('ptis', parametros);
+
+    ptis = listaPtis;
+    cargarResumenPTIS(listaPtis);
+    lista.replaceChildren();
+
     const fragmento = document.createDocumentFragment();
-
-    todos.forEach((ptisItem) => {
+    listaPtis.forEach((ptisItem) => {
       fragmento.append(crearFichaPtis(ptisItem));
     });
 
@@ -321,4 +328,67 @@ document.addEventListener('click', (e) => {
   if (!ficha) return;
 
   mostrarHorario(ficha);
+});
+
+const cargarURL = async (coleccion, parametros) => {
+  const url = `${window.location.pathname}?${parametros}`;
+  window.history.replaceState({}, '', url);
+  return obtenerTodos(coleccion, parametros);
+};
+const procesarBusqueda = async (e) => {
+  const buscador = e.target.closest('#buscador-ptis');
+  if (!buscador) return;
+  const filtroDisponibles = document.querySelector('#filtro-disponibles');
+  const filtroNombreAsc = document.querySelector('#filtro-nombre-asc');
+  const filtroNombreDesc = document.querySelector('#filtro-nombre-desc');
+  const parametros = new URLSearchParams();
+
+  const valor = e.target.value.trim().toLocaleLowerCase().normalize('NFD');
+  if (valor) parametros.set('q', valor);
+  if (filtroDisponibles.ariaPressed === 'true') parametros.set('available', 'true');
+  if (filtroNombreAsc.ariaPressed === 'true') parametros.set('orden', 'AZ');
+  if (filtroNombreDesc.ariaPressed === 'true') parametros.set('orden', 'ZA');
+  return cargarURL('ptis', parametros);
+};
+const cargarFiltro = async (e) => {
+  const filtro = e.target.closest(
+    '#filtro-disponibles, #filtro-nombre-asc, #filtro-nombre-desc',
+  );
+
+  if (!filtro) return;
+
+  const filtroDisponibles = document.querySelector('#filtro-disponibles');
+  const filtroNombreAsc = document.querySelector('#filtro-nombre-asc');
+  const filtroNombreDesc = document.querySelector('#filtro-nombre-desc');
+
+  const parametros = new URLSearchParams();
+
+  if (filtroDisponibles.ariaPressed === 'true') parametros.set('available', 'true');
+  if (filtroNombreAsc.ariaPressed === 'true') parametros.set('orden', 'AZ');
+  if (filtroNombreDesc.ariaPressed === 'true') parametros.set('orden', 'ZA');
+
+  if (e.target.closest('#filtro-disponibles')) {
+    const filtroDisponibles = e.target.closest('#filtro-disponibles');
+    filtroDisponibles.ariaPressed = `${String(filtroDisponibles.getAttribute('aria-pressed') !== 'true')}`;
+    if (filtroDisponibles.ariaPressed === 'true') parametros.set('available', 'true');
+  } else if (e.target.closest('#filtro-nombre-asc')) {
+    const filtroNombreAsc = e.target.closest('#filtro-nombre-asc');
+    filtroNombreAsc.ariaPressed = `${String(filtroNombreAsc.getAttribute('aria-pressed') !== 'true')}`;
+    const filtroNombreDesc = document.querySelector('#filtro-nombre-desc');
+    filtroNombreDesc.ariaPressed = 'false';
+    parametros.set('orden', 'AZ');
+  } else if (e.target.closest('#filtro-nombre-desc')) {
+    const filtroNombreDesc = e.target.closest('#filtro-nombre-desc');
+    filtroNombreDesc.ariaPressed = `${String(filtroNombreDesc.getAttribute('aria-pressed') !== 'true')}`;
+    const filtroNombreAsc = document.querySelector('#filtro-nombre-asc');
+    filtroNombreAsc.ariaPressed = 'false';
+    parametros.set('orden', 'ZA');
+  }
+  console.log(parametros);
+  return cargarURL('ptis', parametros);
+};
+document.addEventListener('input', async (e) => cargarPtis(await procesarBusqueda(e)));
+document.addEventListener('click', async (e) => {
+  const parametros = await cargarFiltro(e);
+  if (parametros) cargarPtis(parametros);
 });
