@@ -87,6 +87,12 @@ const cargarSolicitudes = async () => {
     });
 
     lista.append(fragmento);
+
+    const haySolicitudes = solicitudes.length > 0;
+    document.querySelector('.solicitudes__resumen').hidden = !haySolicitudes;
+    document.querySelector('.solicitud-urgente').hidden = !haySolicitudes;
+    document.querySelector('.solicitudes__otras').hidden = !haySolicitudes;
+    document.querySelector('#solicitudes-vacio').hidden = haySolicitudes;
   } finally {
     document.querySelector('.loading')?.remove();
   }
