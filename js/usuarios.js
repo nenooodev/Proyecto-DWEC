@@ -5,7 +5,7 @@
  * se rellena con los datos del usuario.
  */
 
-import { actualizar, borrar, crear, obtenerTodos } from './almacen.js';
+import { actualizar, borrar, crear, leer, obtenerTodos } from './almacen.js';
 import {
   aplicarEstado,
   esCampoValidable,
@@ -94,9 +94,6 @@ const renderizarLista = async () => {
   }
 };
 
-// ---------------------------------------------------------------------------
-// Formulario: crear / editar
-// ---------------------------------------------------------------------------
 function aplicarModoEdicion() {
   const enEdicion = idEnEdicion !== null;
   botonCancelar.hidden = !enEdicion;
@@ -111,8 +108,6 @@ function resetearFormulario() {
   aplicarModoEdicion();
 }
 
-// Validación al salir del campo (blur) y al escribir, pero solo una vez que el
-// campo ha sido tocado, igual que en el formulario de acceso.
 camposFormulario.forEach((campo) => {
   campo.dataset.tocado = 'false';
   aplicarEstado(campo, null);
@@ -159,7 +154,6 @@ formulario.addEventListener('submit', async (evento) => {
       formulario.append(cargaMsg);
     }
 
-    // Duplicados por nombre o correo (ignorando al usuario que se está editando).
     const duplicado = (await obtenerTodos(COLECCION)).some(
       (u) =>
         u.id !== idEnEdicion &&
@@ -176,7 +170,6 @@ formulario.addEventListener('submit', async (evento) => {
     }
 
     if (idEnEdicion === null) {
-      // json-server genera el id automáticamente al hacer el POST.
       await crear(COLECCION, {
         usuario,
         correo,
@@ -184,7 +177,6 @@ formulario.addEventListener('submit', async (evento) => {
         rol,
       });
     } else {
-      // No incluimos `condiciones`: al actualizar se conserva el valor guardado.
       await actualizar(COLECCION, idEnEdicion, { usuario, correo, fechaNacimiento, rol });
     }
   } catch (error) {
@@ -206,16 +198,13 @@ botonCancelar.addEventListener('click', () => {
   resetearFormulario();
 });
 
-// ---------------------------------------------------------------------------
-// Acciones del listado (delegación de eventos)
-// ---------------------------------------------------------------------------
 lista.addEventListener('click', async (evento) => {
   const boton = evento.target.closest('button[data-accion]');
   if (!boton) return;
 
   const ficha = boton.closest('.usuario-ficha');
   const id = Number(ficha.dataset.id);
-  const usuario = await obtenerPorId(COLECCION, id);
+  const usuario = await leer(COLECCION, id);
   if (!usuario) return;
 
   if (boton.dataset.accion === 'editar') {
@@ -260,8 +249,5 @@ lista.addEventListener('click', async (evento) => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// Arranque
-// ---------------------------------------------------------------------------
 aplicarModoEdicion();
 renderizarLista();
