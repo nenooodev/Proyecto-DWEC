@@ -9,6 +9,7 @@ const leer = async (coleccion, id = null) => {
     );
   return res.json();
 };
+export const obtenerPorId = async (coleccion, id) => leer(coleccion, id);
 
 export const obtenerTodos = async (coleccion, parametros = null) => {
   const ordenado = parametros !== null && parametros.has('orden');

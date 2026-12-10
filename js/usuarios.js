@@ -5,7 +5,7 @@
  * se rellena con los datos del usuario.
  */
 
-import { actualizar, borrar, crear, leer, obtenerTodos } from './almacen.js';
+import { actualizar, borrar, crear, obtenerPorId, obtenerTodos } from './almacen.js';
 import {
   aplicarEstado,
   esCampoValidable,
@@ -204,7 +204,7 @@ lista.addEventListener('click', async (evento) => {
 
   const ficha = boton.closest('.usuario-ficha');
   const id = Number(ficha.dataset.id);
-  const usuario = await leer(COLECCION, id);
+  const usuario = await obtenerPorId(COLECCION, id);
   if (!usuario) return;
 
   if (boton.dataset.accion === 'editar') {
