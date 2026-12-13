@@ -1,5 +1,10 @@
 import iconoVolver from '../../assets/icons/volver.svg';
-import { crear, obtenerTodos } from '../almacen.js';
+import { crear } from '../almacen.js';
+import {
+  UBICACIONES_GENERICAS,
+  miAulaDe,
+  resolverUbicacion,
+} from '../ubicaciones.js';
 
 const CASOS = [
   'Ir al baño',
@@ -118,17 +123,19 @@ export const crearVistaSolicitar = async (usuario) => {
     : 'Selecciona una ubicación';
   selectorUbicacion.append(opcionDefecto);
 
-  let aulas;
-  try {
-    aulas = await obtenerTodos('aulas');
-  } catch {
-    aulas = [];
+  const miAula = miAulaDe(usuario);
+
+  if (miAula) {
+    const opcionMiAula = document.createElement('option');
+    opcionMiAula.value = 'Mi aula';
+    opcionMiAula.textContent = `Mi aula (${miAula})`;
+    selectorUbicacion.append(opcionMiAula);
   }
 
-  for (const aula of aulas) {
+  for (const ubicacion of UBICACIONES_GENERICAS) {
     const opcion = document.createElement('option');
-    opcion.value = aula.nombre;
-    opcion.textContent = aula.nombre;
+    opcion.value = ubicacion;
+    opcion.textContent = ubicacion;
     selectorUbicacion.append(opcion);
   }
 
@@ -175,8 +182,10 @@ export const crearVistaSolicitar = async (usuario) => {
     errorCaso.hidden = true;
     errorUbicacion.hidden = true;
 
-    const localizacion =
-      selectorUbicacion.value.trim() || (usuario.ubicacionUsual ?? '').trim();
+    const localizacion = resolverUbicacion(
+      selectorUbicacion.value,
+      usuario,
+    );
 
     let valido = true;
 

@@ -218,26 +218,16 @@ describe('vista de perfil', () => {
   });
 
   it('el alumnado edita su ubicación usual y se refresca la sesión', async () => {
-    const fetchMock = vi.fn(async (url) =>
-      url.includes('/aulas')
-        ? {
-            ok: true,
-            json: async () => [
-              { id: 1, nombre: 'Aula 2ºB' },
-              { id: 2, nombre: 'Biblioteca' },
-            ],
-          }
-        : {
-            ok: true,
-            json: async () => ({
-              id: 1,
-              usuario: 'anaa',
-              correo: 'ana@ejemplo.com',
-              rol: 'alumno',
-              ubicacionUsual: 'Biblioteca',
-            }),
-          },
-    );
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        id: 1,
+        usuario: 'anaa',
+        correo: 'ana@ejemplo.com',
+        rol: 'alumno',
+        ubicacionUsual: 'Biblioteca',
+      }),
+    }));
     vi.stubGlobal('fetch', fetchMock);
     sessionStorage.setItem(
       'usuario',
@@ -245,7 +235,8 @@ describe('vista de perfil', () => {
         id: 1,
         usuario: 'anaa',
         rol: 'alumno',
-        ubicacionUsual: 'Aula 2ºB',
+        grupo: '2ºDAW',
+        ubicacionUsual: 'Aula 2ºDAW',
       }),
     );
     const { crearVistaPerfil } = await import('../js/views/perfil.js');
@@ -254,13 +245,12 @@ describe('vista de perfil', () => {
       usuario: 'anaa',
       correo: 'ana@ejemplo.com',
       rol: 'alumno',
-      ubicacionUsual: 'Aula 2ºB',
+      grupo: '2ºDAW',
+      ubicacionUsual: 'Aula 2ºDAW',
     });
     document.body.append(vista);
 
-    expect(vista.querySelector('#ubicacion-usual').value).toBe(
-      'Aula 2ºB',
-    );
+    expect(vista.querySelector('#ubicacion-usual').value).toBe('Mi aula');
 
     vista.querySelector('#ubicacion-usual').value = 'Biblioteca';
     vista
@@ -379,6 +369,7 @@ describe('vista de solicitar asistencia', () => {
     usuario: 'anaa',
     correo: 'ana@ejemplo.com',
     rol: 'alumno',
+    grupo: '2ºDAW',
     ubicacionUsual: 'Aula 2ºB',
   };
 
@@ -443,6 +434,7 @@ describe('vista de solicitar asistencia', () => {
     ].map((opcion) => opcion.textContent);
 
     expect(opciones).toContain('Biblioteca');
+    expect(opciones).toContain('Sala de usos múltiples');
     expect(opciones[0]).toContain('Aula 2ºB');
   });
 
@@ -481,6 +473,19 @@ describe('vista de solicitar asistencia', () => {
       expect(enviosPost.length).toBe(1);
     });
     expect(enviosPost[0].localizacion).toBe('Biblioteca');
+  });
+
+  it('«Mi aula» se envía resuelta al aula del grupo', async () => {
+    await enviar(USUARIA, {
+      caso: 'Ayuda en desplazamiento',
+      ubicacion: 'Mi aula',
+      observacion: '',
+    });
+
+    await vi.waitFor(() => {
+      expect(enviosPost.length).toBe(1);
+    });
+    expect(enviosPost[0].localizacion).toBe('Aula 2ºDAW');
   });
 
   it('sin ubicación elegida ni usual muestra error y no envía', async () => {

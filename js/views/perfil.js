@@ -1,4 +1,9 @@
-import { actualizar, obtenerTodos } from '../almacen.js';
+import { actualizar } from '../almacen.js';
+import {
+  UBICACIONES_GENERICAS,
+  miAulaDe,
+  resolverUbicacion,
+} from '../ubicaciones.js';
 
 const obtenerIniciales = (usuario) =>
   usuario
@@ -35,24 +40,29 @@ const crearFormularioUbicacion = async (usuario) => {
 
   const opcionVacia = document.createElement('option');
   opcionVacia.value = '';
-  opcionVacia.textContent = 'Selecciona un aula';
+  opcionVacia.textContent = 'Selecciona una ubicación';
   entrada.append(opcionVacia);
 
-  let aulas;
-  try {
-    aulas = await obtenerTodos('aulas');
-  } catch {
-    aulas = [];
+  const miAula = miAulaDe(usuario);
+
+  if (miAula) {
+    const opcionMiAula = document.createElement('option');
+    opcionMiAula.value = 'Mi aula';
+    opcionMiAula.textContent = `Mi aula (${miAula})`;
+    entrada.append(opcionMiAula);
   }
 
-  for (const aula of aulas) {
+  for (const ubicacion of UBICACIONES_GENERICAS) {
     const opcion = document.createElement('option');
-    opcion.value = aula.nombre;
-    opcion.textContent = aula.nombre;
+    opcion.value = ubicacion;
+    opcion.textContent = ubicacion;
     entrada.append(opcion);
   }
 
-  entrada.value = usuario.ubicacionUsual ?? '';
+  entrada.value =
+    usuario.ubicacionUsual === miAula
+      ? 'Mi aula'
+      : (usuario.ubicacionUsual ?? '');
 
   const error = document.createElement('p');
   error.className = 'campo__error';
@@ -72,7 +82,7 @@ const crearFormularioUbicacion = async (usuario) => {
 
     try {
       const actualizado = await actualizar('usuarios', usuario.id, {
-        ubicacionUsual: entrada.value.trim(),
+        ubicacionUsual: resolverUbicacion(entrada.value, usuario),
       });
       refrescarSesion(actualizado);
     } catch {
