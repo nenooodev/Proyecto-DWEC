@@ -153,6 +153,10 @@ export const crearVistaInicioPtis = async (usuario) => {
     ptisItem = null;
   }
 
+  if (ptisItem && !ptisItem.disponibilidad) {
+    return { redireccion: '#/checkin' };
+  }
+
   const errorCheckin = document.createElement('p');
   errorCheckin.className = 'aviso-error';
   errorCheckin.id = 'checkin-error';

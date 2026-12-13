@@ -68,6 +68,10 @@ Ayuda de la IA: lo fijó con tests en rojo usando un `AudioContext` falso y veri
 Eligió que el estado de presencia del PTIS sea el campo `disponibilidad` de su ficha, conmutado con un `PATCH` desde el botón del inicio: la lista del alumnado ya lo lee, así que no hace falta ninguna estructura nueva de jornada.
 Ayuda de la IA: fijó el pintado por estado, el body del PATCH y los errores con tests en rojo, y verificó el ciclo completo en el navegador (check-out visible como «Fuera del centro» para el alumnado y check-in de vuelta).
 
+2026-12-13 · Trozo 7a · Pantalla de check-in previa al inicio
+Eligió que un PTIS sin check-in no vea su inicio: al entrar se le muestra la pantalla completa de check-in del frame 07 de Figma (`#/checkin`, fondo oscuro «No estás en el centro» con botón redondo), y solo tras hacer check-in pasa al inicio. En sentido contrario, quien ya está dentro y entra en `#/checkin` rebota al inicio.
+Ayuda de la IA: contrastó el frame 07 descargado del canvas `8:2`, fijó las redirecciones cruzadas con tests en rojo y verificó el ciclo fuera→dentro en el navegador.
+
 2026-12-13 · Plan · Integración con iPasén como fase del MVP
 Eligió reflejar en `ESTADO.md` la integración real con iPasén como fase propia dentro del MVP, antes del cierre: la API pública de Séneca exige credenciales y 2FA reales, así que cualquier conexión pasa por un proxy backend que guarde el token en servidor y exponga solo los datos necesarios (p. ej. grupo/curso del alumno), sin credenciales en el navegador.
 Ayuda de la IA: comprobó en el repo `boraita/ipasen_mcp` que no hay endpoint de aulas y que `school_info` sí expone curso y grupo por alumno.

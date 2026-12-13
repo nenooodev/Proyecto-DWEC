@@ -757,21 +757,14 @@ describe('check-in del PTIS', () => {
     ]);
   });
 
-  it('sin check-in el botón ofrece hacerlo y al pulsar queda activo', async () => {
+  it('sin check-in el inicio no se muestra: redirige a la pantalla de check-in', async () => {
     enCentro = false;
     const { crearVistaInicioPtis } = await import('../js/views/inicio.js');
-    const vista = await crearVistaInicioPtis(USUARIO_PTIS);
-    document.body.append(vista);
-    const boton = vista.querySelector('.dia');
 
-    expect(boton.textContent).toContain('Check-in');
+    const resultado = await crearVistaInicioPtis(USUARIO_PTIS);
 
-    boton.click();
-
-    await vi.waitFor(() => {
-      expect(boton.getAttribute('aria-label')).toContain('Check-in activo');
-    });
-    expect(parches[0].cuerpo).toEqual({ disponibilidad: true });
+    expect(resultado.redireccion).toBe('#/checkin');
+    expect(parches.length).toBe(0);
   });
 
   it('si la ficha no carga el botón queda deshabilitado con error visible', async () => {
@@ -805,5 +798,82 @@ describe('check-in del PTIS', () => {
     });
     expect(boton.getAttribute('aria-label')).toContain('Check-in activo');
     expect(boton.disabled).toBe(false);
+  });
+});
+
+describe('pantalla de check-in', () => {
+  const USUARIO_PTIS = { id: 2, usuario: 'javier', rol: 'PTIS' };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+    window.location.hash = '';
+  });
+
+  it('fuera del centro muestra su pantalla y al pulsar entra al inicio', async () => {
+    const fetchMock = vi.fn(async (url, opciones) => {
+      if (opciones?.method === 'PATCH') {
+        return {
+          ok: true,
+          json: async () => ({ id: 2, disponibilidad: true }),
+        };
+      }
+      return {
+        ok: true,
+        json: async () => ({ id: 2, disponibilidad: false }),
+      };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { crearVistaCheckin } = await import('../js/views/checkin.js');
+
+    const resultado = await crearVistaCheckin(USUARIO_PTIS);
+    document.body.append(resultado.elemento);
+    const boton = resultado.elemento.querySelector('.checkin__boton');
+
+    expect(resultado.elemento.textContent).toContain('No estás en el centro');
+    expect(boton.textContent).toContain('Check-in');
+
+    boton.click();
+
+    await vi.waitFor(() => {
+      expect(window.location.hash).toBe('#/inicio-ptis');
+    });
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:3000/ptis/2', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ disponibilidad: true }),
+    });
+  });
+
+  it('ya con check-in redirige al inicio sin mostrar la pantalla', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ id: 2, disponibilidad: true }),
+      })),
+    );
+    const { crearVistaCheckin } = await import('../js/views/checkin.js');
+
+    const resultado = await crearVistaCheckin(USUARIO_PTIS);
+
+    expect(resultado.redireccion).toBe('#/inicio-ptis');
+  });
+
+  it('si la ficha no carga el botón queda deshabilitado con error visible', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500 })),
+    );
+    const { crearVistaCheckin } = await import('../js/views/checkin.js');
+
+    const resultado = await crearVistaCheckin(USUARIO_PTIS);
+
+    expect(resultado.elemento.querySelector('.checkin__boton').disabled).toBe(
+      true,
+    );
+    expect(resultado.elemento.querySelector('#checkin-error').hidden).toBe(
+      false,
+    );
   });
 });

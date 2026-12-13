@@ -7,6 +7,7 @@ import {
   crearVistaInicioPtis,
   crearVistaNoEncontrada,
 } from './views/inicio.js';
+import { crearVistaCheckin } from './views/checkin.js';
 import { crearVistaContacto } from './views/contacto.js';
 import { crearVistaDetalleSolicitud } from './views/detalle-solicitud.js';
 import { crearVistaLogin } from './views/login.js';
@@ -85,12 +86,20 @@ const renderizar = async (ruta) => {
     return { redireccion: '#/inicio-ptis' };
   }
 
+  if (ruta.nombre === 'checkin' && usuario.rol !== 'PTIS') {
+    return { redireccion: '#/' };
+  }
+
   if (ruta.nombre === 'inicio') {
     return { elemento: crearVistaInicioAlumno(usuario) };
   }
 
   if (ruta.nombre === 'inicio-ptis') {
-    return { elemento: await crearVistaInicioPtis(usuario) };
+    return crearVistaInicioPtis(usuario);
+  }
+
+  if (ruta.nombre === 'checkin') {
+    return crearVistaCheckin(usuario);
   }
 
   if (ruta.nombre === 'lista-ptis') {

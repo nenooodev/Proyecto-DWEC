@@ -344,6 +344,135 @@ input:focus-visible {
   margin-top: var(--espacio-2xl);
 }
 
+/* Pantalla de check-in del PTIS (bloque checkin) */
+.checkin {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-l);
+  overflow: hidden;
+  margin-top: -3rem;
+  padding: var(--espacio-2xl);
+  background: var(--color-bosque);
+  color: var(--color-superficie);
+  text-align: center;
+}
+
+.checkin::before {
+  content: '';
+  position: absolute;
+  top: -8rem;
+  right: -8rem;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.checkin::after {
+  content: '';
+  position: absolute;
+  bottom: -6rem;
+  left: -6rem;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.checkin__fecha {
+  align-self: flex-start;
+  margin: 0;
+  color: var(--color-menta);
+  font-size: var(--texto-s);
+}
+
+.checkin__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: var(--color-menta);
+  color: var(--color-verde-oscuro);
+  font-size: var(--texto-2xl);
+  font-weight: 700;
+}
+
+.checkin__nombre {
+  margin: 0;
+  font-size: var(--texto-2xl);
+}
+
+.checkin__rol {
+  margin: 0;
+  color: var(--color-menta);
+}
+
+.checkin__tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-m);
+  width: 100%;
+  padding: var(--espacio-2xl);
+  border-radius: 1.5rem;
+  background: var(--color-verde);
+}
+
+.checkin__titulo {
+  margin: 0;
+  font-size: var(--texto-xl);
+}
+
+.checkin__texto {
+  margin: 0;
+  color: var(--color-menta);
+}
+
+.checkin__boton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-xs);
+  width: 6.5rem;
+  height: 6.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-superficie);
+  color: var(--color-verde-oscuro);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkin__boton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.checkin__boton-icono {
+  font-size: var(--texto-2xl);
+  line-height: 1;
+}
+
+.checkin__nota {
+  margin: 0;
+  color: var(--color-menta);
+  font-size: var(--texto-s);
+}
+
+.checkin__error {
+  margin: 0;
+  color: var(--color-alerta-suave);
+  font-weight: 700;
+}
+
 /* Vista de solicitud de asistencia (bloque solicitar) */
 .solicitar {
   display: flex;
