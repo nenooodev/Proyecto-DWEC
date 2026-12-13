@@ -64,8 +64,8 @@ Ayuda de la IA: reprodujo el diseño con capturas del canvas `8:2`, fijó cancel
 Eligió que la cuenta atrás emita un pitido (`AudioContext`, 880 Hz) y una vibración (`navigator.vibrate(200)`) cada segundo, para evitar envíos por despiste mientras la modal está abierta y dejar claro que se está enviando una alerta urgente. El pitido se crea tras el gesto de abrir la modal, sin sonidos si el entorno no lo soporta.
 Ayuda de la IA: lo fijó con tests en rojo usando un `AudioContext` falso y verificó en el navegador que pitidos/vibraciones paran al cancelar y que no se crea ninguna solicitud.
 
-2026-12-13 · Plan · Integración con iPasén como fase futura
-Eligió reflejar en `ESTADO.md` una Fase 6 de integración real con iPasén (fuera del MVP simulado): la API pública de Séneca exige credenciales y 2FA reales, así que cualquier conexión pasa por un proxy backend que guarde el token en servidor y exponga solo los datos necesarios (p. ej. grupo/curso del alumno), sin credenciales en el navegador.
+2026-12-13 · Plan · Integración con iPasén como fase del MVP
+Eligió reflejar en `ESTADO.md` la integración real con iPasén como fase propia dentro del MVP, antes del cierre: la API pública de Séneca exige credenciales y 2FA reales, así que cualquier conexión pasa por un proxy backend que guarde el token en servidor y exponga solo los datos necesarios (p. ej. grupo/curso del alumno), sin credenciales en el navegador.
 Ayuda de la IA: comprobó en el repo `boraita/ipasen_mcp` que no hay endpoint de aulas y que `school_info` sí expone curso y grupo por alumno.
 
 2026-12-13 · Corrección 6c · Ubicaciones «Mi aula» + genéricas

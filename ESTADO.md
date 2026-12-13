@@ -50,17 +50,17 @@
 | 9 | Horario editable del PTIS (misma fuente que ve el alumnado) | ⏳ Pendiente |
 | 10 | Rutinas: CRUD, visibilidad en el horario del alumnado y emisión programada | ⏳ Pendiente |
 
-## Fase 5 ⏳ — Cierre del MVP
+## Fase 5 ⏳ — Integración con iPasén (dentro del MVP)
 
 | Trozo | Contenido | Estado |
 |---|---|---|
-| 11 | Limpieza final (placeholders restantes, perfiles completos), README del hito, verificación completa (tests, lint, build, E2E) y revisión de accesibilidad | ⏳ Pendiente |
+| 11 | Proxy backend hacia la API pública de Séneca/iPasén (login con credenciales y 2FA solo en servidor, token nunca en el navegador) para traer grupo/curso del alumnado; sustitución progresiva del seed `usuarios` | ⏳ Pendiente |
 
-## Fase 6 ⏳ — Integración con iPasén real (fuera del MVP simulado)
+## Fase 6 ⏳ — Cierre del MVP
 
 | Trozo | Contenido | Estado |
 |---|---|---|
-| 12 | Proxy backend hacia la API pública de Séneca/iPasén (login con credenciales y 2FA solo en servidor, token nunca en el navegador) para traer grupo/curso del alumno y, si el endpoint lo permite, sus espacios; sustitución progresiva del seed `usuarios` | ⏳ Pendiente |
+| 12 | Limpieza final (placeholders restantes, perfiles completos), README del hito, verificación completa (tests, lint, build, E2E) y revisión de accesibilidad | ⏳ Pendiente |
 
 Actualiza este fichero al cerrar o desviar cada trozo. Al empezar una línea de
 trabajo fuera de la fase en curso, crea su fase nueva aquí antes de planificarla.
