@@ -118,7 +118,7 @@ export const cargarContactos = async () => {
     if (cargando) {
       const cargaMsg = document.createElement('p');
       cargaMsg.textContent = 'Cargando...';
-      cargaMsg.classList = 'loading';
+      cargaMsg.classList = 'estado-carga';
       lista.append(cargaMsg);
     }
 
@@ -138,7 +138,7 @@ export const cargarContactos = async () => {
       vacio.hidden = mensajes.length > 0;
     }
   } finally {
-    document.querySelector('.loading')?.remove();
+    document.querySelector('.estado-carga')?.remove();
   }
 };
 
@@ -161,20 +161,20 @@ if (listaContactos) {
         if (cargando) {
           const cargaMsg = document.createElement('p');
           cargaMsg.textContent = 'Cargando...';
-          cargaMsg.classList = 'loading';
+          cargaMsg.classList = 'estado-carga';
           listaContactos.append(cargaMsg);
         }
 
         await borrar(COLECCION_MENSAJES, id);
       } catch (error) {
-        if (document.querySelector('.server-error')) return;
+        if (document.querySelector('.aviso-error--servidor')) return;
         const errorMsg = document.createElement('p');
-        errorMsg.classList = 'server-error';
+        errorMsg.classList = 'aviso-error--servidor';
         errorMsg.textContent = error;
         listaContactos.append(errorMsg);
-        setTimeout(() => document.querySelector('.server-error').remove(), 5000);
+        setTimeout(() => document.querySelector('.aviso-error--servidor').remove(), 5000);
       } finally {
-        document.querySelector('.loading').remove();
+        document.querySelector('.estado-carga').remove();
       }
 
       await cargarContactos();
@@ -239,7 +239,7 @@ export const configurarContacto = (formulario) => {
       if (cargando) {
         const cargaMsg = document.createElement('p');
         cargaMsg.textContent = 'Cargando...';
-        cargaMsg.classList = 'loading';
+        cargaMsg.classList = 'estado-carga';
         formulario.append(cargaMsg);
       }
       await crear(COLECCION_MENSAJES, {
@@ -265,14 +265,14 @@ export const configurarContacto = (formulario) => {
         'Hemos recibido tu motivo de contacto. Te responderemos lo antes posible.';
       mensajeExito.hidden = false;
     } catch (error) {
-      if (document.querySelector('.server-error')) return;
+      if (document.querySelector('.aviso-error--servidor')) return;
       const errorMsg = document.createElement('p');
-      errorMsg.classList = 'server-error';
+      errorMsg.classList = 'aviso-error--servidor';
       errorMsg.textContent = error;
       formulario.append(errorMsg);
-      setTimeout(() => document.querySelector('.server-error').remove(), 5000);
+      setTimeout(() => document.querySelector('.aviso-error--servidor').remove(), 5000);
     } finally {
-      document.querySelector('.loading').remove();
+      document.querySelector('.estado-carga').remove();
     }
   });
 
