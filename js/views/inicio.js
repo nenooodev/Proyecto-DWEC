@@ -1,7 +1,17 @@
+import { actualizar, obtenerUno } from '../almacen.js';
+
 const iconoAlerta = new URL('../../assets/icons/alerta.svg', import.meta.url).href;
 const iconoAsistencia = new URL('../../assets/icons/asistencia.svg', import.meta.url).href;
 const iconoHorario = new URL('../../assets/icons/horario.svg', import.meta.url).href;
 const iconoRutinas = new URL('../../assets/icons/rutinas.svg', import.meta.url).href;
+const iconoPuntoGris = new URL(
+  '../../assets/icons/punto-gris.svg',
+  import.meta.url,
+).href;
+const iconoPuntoVerdeGrande = new URL(
+  '../../assets/icons/punto-verde-grande.svg',
+  import.meta.url,
+).href;
 const iconoSolicitudes = new URL('../../assets/icons/solicitudes.svg', import.meta.url).href;
 const iconoUsuarios = new URL('../../assets/icons/usuarios.svg', import.meta.url).href;
 
@@ -129,11 +139,88 @@ export const crearVistaInicioAlumno = (usuario) => {
   return elemento;
 };
 
-export const crearVistaInicioPtis = (usuario) => {
+export const crearVistaInicioPtis = async (usuario) => {
   const elemento = document.createElement('div');
 
   const contenido = document.createElement('div');
   contenido.className = 'inicio-ptis';
+
+  let ptisItem = null;
+
+  try {
+    ptisItem = await obtenerUno('ptis', usuario.id);
+  } catch {
+    ptisItem = null;
+  }
+
+  const errorCheckin = document.createElement('p');
+  errorCheckin.className = 'aviso-error';
+  errorCheckin.id = 'checkin-error';
+  errorCheckin.setAttribute('role', 'alert');
+  errorCheckin.hidden = ptisItem !== null;
+
+  if (!ptisItem) {
+    errorCheckin.textContent = 'No se pudo cargar tu jornada.';
+  }
+
+  const botonDia = document.createElement('button');
+  botonDia.type = 'button';
+  botonDia.className = 'dia';
+
+  const estadoSpan = document.createElement('span');
+  estadoSpan.className = 'dia__estado';
+
+  const iconoEstado = document.createElement('img');
+  iconoEstado.alt = '';
+
+  const textoEstado = document.createTextNode('');
+  estadoSpan.append(iconoEstado, textoEstado);
+
+  const accionSpan = document.createElement('span');
+  accionSpan.className = 'dia__accion';
+
+  botonDia.append(estadoSpan, accionSpan);
+
+  let enCentro = ptisItem?.disponibilidad ?? false;
+
+  const pintarCheckin = (centro) => {
+    iconoEstado.src = centro ? iconoPuntoVerdeGrande : iconoPuntoGris;
+    textoEstado.textContent = centro ? 'Check-in activo' : 'Sin check-in';
+    accionSpan.textContent = centro ? 'Check-out' : 'Check-in';
+    botonDia.setAttribute(
+      'aria-label',
+      centro
+        ? 'Check-in activo. Pulsa para hacer check-out'
+        : 'Sin check-in. Pulsa para hacer check-in',
+    );
+  };
+
+  if (ptisItem) {
+    pintarCheckin(enCentro);
+
+    botonDia.addEventListener('click', async () => {
+      botonDia.disabled = true;
+      errorCheckin.hidden = true;
+
+      try {
+        const actualizado = await actualizar('ptis', ptisItem.id, {
+          disponibilidad: !enCentro,
+        });
+        enCentro = actualizado.disponibilidad;
+        pintarCheckin(enCentro);
+      } catch {
+        errorCheckin.textContent =
+          'No se pudo actualizar tu check-in. Inténtalo de nuevo más tarde.';
+        errorCheckin.hidden = false;
+      } finally {
+        botonDia.disabled = false;
+      }
+    });
+  } else {
+    textoEstado.textContent = 'Sin datos de jornada';
+    botonDia.setAttribute('aria-label', 'Check-in no disponible');
+    botonDia.disabled = true;
+  }
 
   const titulo = document.createElement('h1');
   titulo.className = 'inicio-ptis__titulo';
@@ -164,7 +251,11 @@ export const crearVistaInicioPtis = (usuario) => {
     }),
   );
 
-  contenido.append(titulo, acciones);
+  const grupo = document.createElement('div');
+  grupo.className = 'inicio-ptis__grupo';
+  grupo.append(titulo, botonDia, errorCheckin);
+
+  contenido.append(grupo, acciones);
   elemento.append(
     crearCabeceraPerfil(usuario, 'cabecera-perfil--ptis'),
     contenido,

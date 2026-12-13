@@ -90,7 +90,7 @@ const renderizar = async (ruta) => {
   }
 
   if (ruta.nombre === 'inicio-ptis') {
-    return { elemento: crearVistaInicioPtis(usuario) };
+    return { elemento: await crearVistaInicioPtis(usuario) };
   }
 
   if (ruta.nombre === 'lista-ptis') {

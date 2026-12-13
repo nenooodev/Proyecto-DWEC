@@ -340,9 +340,20 @@ describe('cabecera de bienvenida en los inicios', () => {
   });
 
   it('el inicio PTIS la lleva con su clase propia y rol PTIS', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ id: 2, disponibilidad: true }),
+      })),
+    );
     const { crearVistaInicioPtis } = await import('../js/views/inicio.js');
 
-    const vista = crearVistaInicioPtis({ usuario: 'javier', rol: 'PTIS' });
+    const vista = await crearVistaInicioPtis({
+      id: 2,
+      usuario: 'javier',
+      rol: 'PTIS',
+    });
 
     expect(vista.querySelector('.cabecera-perfil--ptis')).not.toBeNull();
     expect(vista.querySelector('.cabecera-perfil__nombre').textContent).toBe(
@@ -681,5 +692,118 @@ describe('vista de asistencia urgente', () => {
 
     expect(elemento.querySelector('#urgente-error').hidden).toBe(false);
     expect(enviosPost.length).toBe(0);
+  });
+});
+
+describe('check-in del PTIS', () => {
+  const USUARIO_PTIS = { id: 2, usuario: 'javier', rol: 'PTIS' };
+
+  let enCentro;
+  let parches;
+  let fallarCarga;
+
+  beforeEach(() => {
+    enCentro = true;
+    parches = [];
+    fallarCarga = false;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        if (opciones?.method === 'PATCH') {
+          const cuerpo = JSON.parse(opciones.body);
+          parches.push({ url, cuerpo });
+          enCentro = cuerpo.disponibilidad;
+          return { ok: true, json: async () => ({ id: 2, disponibilidad: enCentro }) };
+        }
+        if (fallarCarga) {
+          return { ok: false, status: 500 };
+        }
+        return {
+          ok: true,
+          json: async () => ({ id: 2, disponibilidad: enCentro }),
+        };
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  it('con check-in activo el botón ofrece hacer check-out y al pulsar cambia', async () => {
+    const { crearVistaInicioPtis } = await import('../js/views/inicio.js');
+    const vista = await crearVistaInicioPtis(USUARIO_PTIS);
+    document.body.append(vista);
+    const boton = vista.querySelector('.dia');
+
+    expect(boton.getAttribute('aria-label')).toBe(
+      'Check-in activo. Pulsa para hacer check-out',
+    );
+    expect(boton.textContent).toContain('Check-out');
+
+    boton.click();
+
+    await vi.waitFor(() => {
+      expect(boton.getAttribute('aria-label')).toBe(
+        'Sin check-in. Pulsa para hacer check-in',
+      );
+    });
+    expect(parches).toEqual([
+      {
+        url: 'http://localhost:3000/ptis/2',
+        cuerpo: { disponibilidad: false },
+      },
+    ]);
+  });
+
+  it('sin check-in el botón ofrece hacerlo y al pulsar queda activo', async () => {
+    enCentro = false;
+    const { crearVistaInicioPtis } = await import('../js/views/inicio.js');
+    const vista = await crearVistaInicioPtis(USUARIO_PTIS);
+    document.body.append(vista);
+    const boton = vista.querySelector('.dia');
+
+    expect(boton.textContent).toContain('Check-in');
+
+    boton.click();
+
+    await vi.waitFor(() => {
+      expect(boton.getAttribute('aria-label')).toContain('Check-in activo');
+    });
+    expect(parches[0].cuerpo).toEqual({ disponibilidad: true });
+  });
+
+  it('si la ficha no carga el botón queda deshabilitado con error visible', async () => {
+    fallarCarga = true;
+    const { crearVistaInicioPtis } = await import('../js/views/inicio.js');
+    const vista = await crearVistaInicioPtis(USUARIO_PTIS);
+
+    expect(vista.querySelector('.dia').disabled).toBe(true);
+    expect(vista.querySelector('#checkin-error').hidden).toBe(false);
+  });
+
+  it('si el PATCH falla la etiqueta no cambia y se muestra el error', async () => {
+    const { crearVistaInicioPtis } = await import('../js/views/inicio.js');
+    const vista = await crearVistaInicioPtis(USUARIO_PTIS);
+    document.body.append(vista);
+    const boton = vista.querySelector('.dia');
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) =>
+        opciones?.method === 'PATCH'
+          ? { ok: false, status: 500 }
+          : { ok: true, json: async () => ({ id: 2, disponibilidad: true }) },
+      ),
+    );
+
+    boton.click();
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#checkin-error').hidden).toBe(false);
+    });
+    expect(boton.getAttribute('aria-label')).toContain('Check-in activo');
+    expect(boton.disabled).toBe(false);
   });
 });
