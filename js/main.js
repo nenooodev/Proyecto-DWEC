@@ -6,7 +6,7 @@
  */
 
 import { configurarAcceso } from './acceso.js';
-import { configurarContacto, cargarContactos } from './contacto.js';
+import { cargarContactos, configurarContacto } from './contacto.js';
 
 const formularioAcceso = document.querySelector('#formulario-acceso');
 if (formularioAcceso) {

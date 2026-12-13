@@ -43,14 +43,17 @@
           >
             <p class="aviso-error" id="acceso-error" role="alert" hidden></p>
             <div class="campo">
-              <label class="campo__etiqueta" for="usuario">Nombre de usuario</label>
+              <label class="campo__etiqueta" for="usuario">Usuario iPasen</label>
               <input
                 class="campo__entrada"
                 id="usuario"
                 name="usuario"
                 type="text"
-                placeholder="usuario.iPasen"
+                placeholder="marta.sanchez"
                 autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="next"
                 minlength="4"
                 maxlength="30"
                 aria-describedby="error-usuario"
@@ -58,23 +61,6 @@
                 required
               />
               <p class="campo__error" id="error-usuario" hidden></p>
-            </div>
-
-            <div class="campo">
-              <label class="campo__etiqueta" for="correo-login">Correo</label>
-              <input
-                class="campo__entrada"
-                id="correo-login"
-                name="correo"
-                type="email"
-                placeholder="correo@ies.com"
-                autocomplete="email"
-                maxlength="254"
-                aria-describedby="error-correo-login"
-                aria-invalid="false"
-                required
-              />
-              <p class="campo__error" id="error-correo-login" hidden></p>
             </div>
 
             <div class="campo">
@@ -86,6 +72,8 @@
                   name="contrasena"
                   type="password"
                   placeholder="••••••••"
+                  autocomplete="current-password"
+                  enterkeyhint="done"
                   minlength="8"
                   maxlength="64"
                   aria-describedby="error-contrasena"
@@ -96,58 +84,12 @@
                   class="campo__boton-ojo"
                   type="button"
                   aria-label="Mostrar u ocultar contraseña"
+                  aria-pressed="false"
                 >
                   <img src="assets/icons/ojo-contrasena.svg" alt="" />
                 </button>
               </div>
               <p class="campo__error" id="error-contrasena" hidden></p>
-            </div>
-
-            <div class="campo">
-              <label class="campo__etiqueta" for="repetir-contrasena"
-                >Repetir contraseña</label
-              >
-              <div class="campo__caja">
-                <input
-                  class="campo__entrada campo__entrada--icono"
-                  id="repetir-contrasena"
-                  name="repetir_contrasena"
-                  type="password"
-                  placeholder="••••••••"
-                  minlength="8"
-                  maxlength="64"
-                  aria-describedby="error-repetir-contrasena"
-                  aria-invalid="false"
-                  required
-                />
-                <button
-                  class="campo__boton-ojo"
-                  type="button"
-                  aria-label="Mostrar u ocultar contraseña"
-                >
-                  <img src="assets/icons/ojo-contrasena.svg" alt="" />
-                </button>
-              </div>
-              <p class="campo__error" id="error-repetir-contrasena" hidden></p>
-            </div>
-
-            <div class="campo">
-              <label class="campo__etiqueta" for="fecha-nacimiento"
-                >Fecha de nacimiento</label
-              >
-              <!-- Límites de edad (12-120 años): validarFecha los lee de aquí -->
-              <input
-                class="campo__entrada"
-                id="fecha-nacimiento"
-                name="fecha_nacimiento"
-                type="date"
-                min="1906-11-24"
-                max="2014-11-24"
-                aria-describedby="error-fecha-nacimiento"
-                aria-invalid="false"
-                required
-              />
-              <p class="campo__error" id="error-fecha-nacimiento" hidden></p>
             </div>
 
             <div class="login__recordar">
@@ -162,36 +104,9 @@
               >
             </div>
 
-            <div class="login__recordar">
-              <input
-                class="login__casilla"
-                id="aceptar-condiciones"
-                name="condiciones"
-                type="checkbox"
-                aria-describedby="error-aceptar-condiciones"
-                aria-invalid="false"
-                required
-              />
-              <label class="login__recordar-texto" for="aceptar-condiciones"
-                >Acepto las condiciones de la aplicación</label
-              >
-            </div>
-            <p class="campo__error" id="error-aceptar-condiciones" hidden></p>
-
             <button class="boton boton--primario" type="submit">Inicia sesión</button>
           </form>
         </section>
-
-        <div class="login__enlaces">
-          <a class="login__volver" href="usuarios.html">
-            <img src="assets/icons/usuarios.svg" alt="" />
-            Gestionar usuarios
-          </a>
-          <a class="login__volver" href="index.html">
-            <img src="assets/icons/volver.svg" alt="" />
-            Volver al inicio
-          </a>
-        </div>
       </main>
     </div>
 

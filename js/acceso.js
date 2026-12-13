@@ -1,47 +1,35 @@
 import { obtenerTodos } from './almacen.js';
 import {
-  esCampoValidable,
   aplicarEstado,
-  validarYMostrar,
-  validarTocados,
+  esCampoValidable,
   limpiar,
+  validarTocados,
+  validarYMostrar,
 } from './formularios.js';
-import {
-  validarConfirmacion,
-  validarContrasena,
-  validarEmail,
-  validarFecha,
-  validarUsuario,
-} from './validacion.js';
-
-/**
- * Configuración del formulario de acceso (login).
- */
 
 const toggleContrasena = (e) => {
-  if (e.target.closest('.campo__boton-ojo')) {
-    const ojo = e.target.closest('.campo__boton-ojo');
-    const input = ojo.parentElement.querySelector('input');
-    input.type === 'text' ? (input.type = 'password') : (input.type = 'text');
+  const ojo = e.target.closest('.campo__boton-ojo');
+
+  if (!ojo) {
+    return;
   }
+
+  const input = ojo.parentElement.querySelector('input');
+  const mostrar = input.type === 'password';
+  input.type = mostrar ? 'text' : 'password';
+  ojo.setAttribute('aria-pressed', String(mostrar));
 };
 
-export const checkUsuario = async (usuario, correo) => {
+export const checkUsuario = async (usuario) => {
   const parametros = new URLSearchParams();
   parametros.set('match', usuario);
 
-  const usuarios = await obtenerTodos('usuarios', parametros);
-
-  return usuarios.filter(
-    (u) => u.correo.toLocaleLowerCase() === correo.toLocaleLowerCase(),
-  );
+  return obtenerTodos('usuarios', parametros);
 };
 
 export const configurarAcceso = (formulario) => {
   const mensajeError = document.querySelector('#acceso-error');
   const campos = [...formulario.elements].filter(esCampoValidable);
-  const casillaCondiciones = formulario.elements.condiciones;
-  const errorCondiciones = document.querySelector('#error-aceptar-condiciones');
 
   const mostrarError = (mensaje) => {
     mensajeError.textContent = mensaje;
@@ -52,20 +40,6 @@ export const configurarAcceso = (formulario) => {
     mensajeError.textContent = '';
     mensajeError.hidden = true;
   };
-
-  const mostrarErrorCondiciones = (mensaje) => {
-    errorCondiciones.textContent = mensaje;
-    errorCondiciones.hidden = false;
-    casillaCondiciones.setAttribute('aria-invalid', 'true');
-  };
-
-  const ocultarErrorCondiciones = () => {
-    errorCondiciones.textContent = '';
-    errorCondiciones.hidden = true;
-    casillaCondiciones.setAttribute('aria-invalid', 'false');
-  };
-
-  casillaCondiciones.addEventListener('change', ocultarErrorCondiciones);
 
   campos.forEach((campo) => {
     campo.dataset.tocado = 'false';
@@ -97,49 +71,45 @@ export const configurarAcceso = (formulario) => {
       return;
     }
 
-    if (!casillaCondiciones.checked) {
-      mostrarErrorCondiciones('Debes aceptar las condiciones de la aplicación');
-      casillaCondiciones.focus();
-      return;
-    }
-
     const datos = new FormData(formulario);
     const usuario = datos.get('usuario').trim();
-    const correo = datos.get('correo').trim().toLowerCase();
+    const recordarme = datos.get('recordarme') === 'on';
 
     let usuarioSesion = null;
 
-    const cargando = true;
     try {
-      if (cargando) {
-        const cargaMsg = document.createElement('p');
-        cargaMsg.textContent = 'Cargando...';
-        cargaMsg.classList = 'loading';
-        formulario.append(cargaMsg);
-      }
+      const cargaMsg = document.createElement('p');
+      cargaMsg.textContent = 'Cargando...';
+      cargaMsg.classList = 'estado-carga';
+      formulario.append(cargaMsg);
 
-      const usuarios = await checkUsuario(usuario, correo);
+      const usuarios = await checkUsuario(usuario);
 
       if (usuarios.length === 0) {
-        mostrarError('El usuario o el correo no son correctos.');
+        mostrarError('El usuario o la contraseña no son correctos.');
         formulario.elements.usuario.focus();
         return;
       }
 
       usuarioSesion = usuarios[0];
-      sessionStorage.setItem('usuario', JSON.stringify(usuarioSesion));
+      const almacenamiento = recordarme ? localStorage : sessionStorage;
+      almacenamiento.setItem('usuario', JSON.stringify(usuarioSesion));
     } catch (error) {
-      if (document.querySelector('.server-error')) return;
+      if (document.querySelector('.aviso-error--servidor')) {
+        return;
+      }
       const errorMsg = document.createElement('p');
-      errorMsg.classList = 'server-error';
+      errorMsg.classList = 'aviso-error--servidor';
       errorMsg.textContent = error;
       formulario.append(errorMsg);
-      setTimeout(() => document.querySelector('.server-error').remove(), 5000);
+      setTimeout(() => document.querySelector('.aviso-error--servidor').remove(), 5000);
     } finally {
-      document.querySelector('.loading')?.remove();
+      document.querySelector('.estado-carga')?.remove();
     }
 
-    if (!usuarioSesion) return;
+    if (!usuarioSesion) {
+      return;
+    }
 
     limpiar(campos);
     formulario.reset();

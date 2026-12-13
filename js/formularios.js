@@ -1,8 +1,6 @@
 import {
-  validarConfirmacion,
   validarContrasena,
   validarEmail,
-  validarFecha,
   validarTelefono,
   validarUsuario,
 } from './validacion.js';
@@ -25,9 +23,6 @@ const SELECTOR_CAMPOS = 'input, textarea, select';
 const VALIDADORES = {
   usuario: validarUsuario,
   contrasena: validarContrasena,
-  repetir_contrasena: (campo) =>
-    validarConfirmacion(campo, campo.form.elements.contrasena),
-  fecha_nacimiento: validarFecha,
   correo: validarEmail,
   telefono: validarTelefono,
 };
