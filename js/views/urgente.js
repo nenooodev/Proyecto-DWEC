@@ -7,6 +7,7 @@ const iconoVolver = new URL(
   import.meta.url,
 ).href;
 import { crear } from '../almacen.js';
+import { emitirPitido, vibrar } from '../aviso-sonoro.js';
 import { resolverUbicacion } from '../ubicaciones.js';
 
 const SEGUNDOS_CUENTA_ATRAS = 5;
@@ -148,26 +149,9 @@ export const crearVistaUrgente = (usuario) => {
 
   let intervalo = null;
   let segundos = SEGUNDOS_CUENTA_ATRAS;
-  let contextoAudio = null;
-
-  const emitirPitido = () => {
-    try {
-      contextoAudio ??= new AudioContext();
-      const oscilador = contextoAudio.createOscillator();
-      const ganancia = contextoAudio.createGain();
-      oscilador.frequency.value = 880;
-      oscilador.connect(ganancia);
-      ganancia.connect(contextoAudio.destination);
-      oscilador.start();
-      oscilador.stop(contextoAudio.currentTime + 0.15);
-    } catch {
-      // Sin audio disponible, la cuenta atrás sigue igual.
-    }
-  };
-
   const emitirAviso = () => {
     emitirPitido();
-    navigator.vibrate?.(200);
+    vibrar(200);
   };
 
   const detenerCuenta = () => {

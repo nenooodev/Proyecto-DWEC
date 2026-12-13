@@ -85,7 +85,9 @@ export const cargarSolicitudes = async (raiz = document) => {
       lista.append(cargaMsg);
     }
 
-    const solicitudes = await obtenerTodos('solicitudes');
+    const solicitudes = (await obtenerTodos('solicitudes')).filter(
+      (solicitud) => solicitud.estado !== 'resuelta',
+    );
 
     lista.replaceChildren();
     const fragmento = document.createDocumentFragment();

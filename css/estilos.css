@@ -517,6 +517,39 @@ input:focus-visible {
   gap: var(--espacio-l);
 }
 
+/* Panel rojo persistente de urgencias para el PTIS (bloque panel-urgente) */
+.panel-urgente {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-m);
+  margin: 0 var(--espacio-m) var(--espacio-m);
+  padding: 0.875rem 1rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--color-alerta);
+  color: var(--color-blanco);
+  font-family: inherit;
+  font-size: var(--texto);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-urgente__icono {
+  display: flex;
+}
+
+.panel-urgente__icono img {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.detalle-solicitud__resuelta {
+  margin: 0 var(--espacio-2xl);
+  color: var(--color-verde-oscuro);
+  font-weight: 700;
+}
+
 /* Vista urgente y su modal de cuenta atrás (bloques urgente y modal-urgente) */
 .urgente {
   display: flex;

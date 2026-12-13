@@ -64,6 +64,10 @@ Ayuda de la IA: reprodujo el diseño con capturas del canvas `8:2`, fijó cancel
 Eligió que la cuenta atrás emita un pitido (`AudioContext`, 880 Hz) y una vibración (`navigator.vibrate(200)`) cada segundo, para evitar envíos por despiste mientras la modal está abierta y dejar claro que se está enviando una alerta urgente. El pitido se crea tras el gesto de abrir la modal, sin sonidos si el entorno no lo soporta.
 Ayuda de la IA: lo fijó con tests en rojo usando un `AudioContext` falso y verificó en el navegador que pitidos/vibraciones paran al cancelar y que no se crea ninguna solicitud.
 
+2026-12-13 · Trozo 8 · Bandeja en vivo con polling y panel persistente
+Eligió sondear la API cada 10 segundos mientras la bandeja o la sesión PTIS están activas, con un panel rojo persistente en la shell (conteo de urgentes pendientes, clicable a la bandeja) y un único pitido al llegar una urgencia nueva; el panel se oculta en la pantalla de check-in, coherente con no dar acceso a lo que pasa en el centro a quien está fuera. Marcar como resuelta hace `PATCH estado:'resuelta'` y la lista filtra las resueltas.
+Ayuda de la IA: fijó polling, limpieza, resolución y la guarda del panel con tests en rojo, y cazó en el E2E una carrera real (un `actualizarPanel` en vuelo repintaba el panel ya ocultado en `#/checkin`), corregida con la bandera `panelActivo`.
+
 2026-12-13 · Trozo 7a · Check-in/out sobre `disponibilidad`
 Eligió que el estado de presencia del PTIS sea el campo `disponibilidad` de su ficha, conmutado con un `PATCH` desde el botón del inicio: la lista del alumnado ya lo lee, así que no hace falta ninguna estructura nueva de jornada.
 Ayuda de la IA: fijó el pintado por estado, el body del PATCH y los errores con tests en rojo, y verificó el ciclo completo en el navegador (check-out visible como «Fuera del centro» para el alumnado y check-in de vuelta).

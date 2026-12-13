@@ -62,7 +62,7 @@ describe('vista de solicitudes recibidas', () => {
       '../js/views/solicitudes.js'
     );
 
-    const vista = await crearVistaSolicitudes();
+    const { elemento: vista, desmontar } = await crearVistaSolicitudes();
 
     expect(vista.querySelectorAll('.ficha-solicitud').length).toBe(3);
     expect(vista.textContent).toContain('anaa');
@@ -71,6 +71,41 @@ describe('vista de solicitudes recibidas', () => {
     );
     expect(vista.textContent).toContain('Marta Sánchez Ruiz');
     expect(vista.querySelector('#solicitudes-vacio').hidden).toBe(true);
+    desmontar();
+  });
+
+  it('refresca la lista al sonar el polling y para al desmontar', async () => {
+    vi.useFakeTimers();
+    let llamadas = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        llamadas += 1;
+        return {
+          ok: true,
+          json: async () =>
+            clon(llamadas > 1 ? [SOLICITUD_1, SOLICITUD_3] : [SOLICITUD_1]),
+        };
+      }),
+    );
+    const { crearVistaSolicitudes } = await import(
+      '../js/views/solicitudes.js'
+    );
+
+    const { elemento: vista, desmontar } = await crearVistaSolicitudes();
+    expect(vista.querySelectorAll('.ficha-solicitud').length).toBe(1);
+
+    await vi.advanceTimersByTimeAsync(10000);
+
+    expect(vista.querySelectorAll('.ficha-solicitud').length).toBe(2);
+    expect(vista.textContent).toContain('anaa');
+
+    desmontar();
+    const llamadasAlDesmontar = llamadas;
+    await vi.advanceTimersByTimeAsync(20000);
+
+    expect(llamadas).toBe(llamadasAlDesmontar);
+    vi.useRealTimers();
   });
 });
 
@@ -97,8 +132,53 @@ describe('vista de detalle de solicitud', () => {
     expect(
       vista.querySelector('.detalle-solicitud__recibida time').dateTime,
     ).toBe('10:14');
-    expect(vista.querySelector('.acciones-detalle')).toBeNull();
+    expect(vista.querySelector('#resolver-solicitud')).not.toBeNull();
     expect(vista.querySelector('.mapa')).toBeNull();
+  });
+
+  it('marcar como resuelta hace PATCH y vuelve a la bandeja', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ id: 1, estado: 'resuelta' }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    window.location.hash = '';
+    const { crearVistaDetalleSolicitud } = await import(
+      '../js/views/detalle-solicitud.js'
+    );
+    const vista = crearVistaDetalleSolicitud({
+      ...SOLICITUD_1,
+      estado: 'pendiente',
+    });
+    document.body.append(vista);
+
+    vista.querySelector('#resolver-solicitud').click();
+
+    await vi.waitFor(() => {
+      expect(window.location.hash).toBe('#/solicitudes');
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/solicitudes/1',
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estado: 'resuelta' }),
+      },
+    );
+  });
+
+  it('una solicitud ya resuelta se muestra como tal y sin botón', async () => {
+    const { crearVistaDetalleSolicitud } = await import(
+      '../js/views/detalle-solicitud.js'
+    );
+
+    const vista = crearVistaDetalleSolicitud({
+      ...SOLICITUD_1,
+      estado: 'resuelta',
+    });
+
+    expect(vista.querySelector('#resolver-solicitud')).toBeNull();
+    expect(vista.textContent).toContain('Solicitud resuelta.');
   });
 });
 

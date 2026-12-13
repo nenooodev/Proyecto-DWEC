@@ -1,4 +1,5 @@
-import { obtenerUno } from './almacen.js';
+import { obtenerTodos, obtenerUno } from './almacen.js';
+import { emitirPitido } from './aviso-sonoro.js';
 import { crearVistaDetalle, crearVistaError } from './detalle-ptis.js';
 import { crearRouter } from './router.js';
 import { obtenerUsuario } from './sesion.js';
@@ -23,6 +24,71 @@ const pie = document.querySelector('.app__footer');
 const navAlumno = document.querySelector('#nav-alumno');
 const navPtis = document.querySelector('#nav-ptis');
 const navCheckin = document.querySelector('#nav-checkin');
+const panelUrgente = document.querySelector('#panel-urgente');
+const textoPanelUrgente = panelUrgente.querySelector(
+  '.panel-urgente__texto',
+);
+
+let intervaloPanel = null;
+let urgentesConocidas = null;
+let panelActivo = false;
+
+const actualizarPanel = async () => {
+  let solicitudes;
+
+  try {
+    solicitudes = await obtenerTodos('solicitudes');
+  } catch {
+    return;
+  }
+
+  if (!panelActivo) {
+    return;
+  }
+
+  const pendientesUrgentes = solicitudes.filter(
+    (solicitud) => solicitud.urgente && solicitud.estado !== 'resuelta',
+  );
+  const ids = new Set(pendientesUrgentes.map((solicitud) => solicitud.id));
+
+  if (
+    urgentesConocidas !== null &&
+    [...ids].some((id) => !urgentesConocidas.has(id))
+  ) {
+    emitirPitido();
+  }
+
+  urgentesConocidas = ids;
+  panelUrgente.hidden = pendientesUrgentes.length === 0;
+  textoPanelUrgente.textContent =
+    pendientesUrgentes.length === 1
+      ? '1 solicitud urgente'
+      : `${pendientesUrgentes.length} solicitudes urgentes`;
+};
+
+const sincronizarPanel = (usuario, ruta) => {
+  if (usuario?.rol !== 'PTIS' || ruta?.nombre === 'checkin') {
+    panelActivo = false;
+    if (intervaloPanel !== null) {
+      clearInterval(intervaloPanel);
+      intervaloPanel = null;
+    }
+    urgentesConocidas = null;
+    panelUrgente.hidden = true;
+    return;
+  }
+
+  panelActivo = true;
+
+  if (intervaloPanel === null) {
+    actualizarPanel();
+    intervaloPanel = setInterval(actualizarPanel, 10000);
+  }
+};
+
+panelUrgente.addEventListener('click', () => {
+  window.location.hash = '#/solicitudes';
+});
 
 const actualizarNavs = (ruta, usuario) => {
   const esCheckin = ruta?.nombre === 'checkin';
@@ -58,6 +124,7 @@ const renderizar = async (ruta) => {
 
   if (ruta.nombre === 'login') {
     pie.hidden = true;
+    sincronizarPanel(null);
     return { elemento: crearVistaLogin() };
   }
 
@@ -66,6 +133,7 @@ const renderizar = async (ruta) => {
   const usuario = obtenerUsuario();
 
   actualizarNavs(ruta, usuario);
+  sincronizarPanel(usuario, ruta);
 
   if (!usuario) {
     return { redireccion: '#/login' };
@@ -115,7 +183,7 @@ const renderizar = async (ruta) => {
   }
 
   if (ruta.nombre === 'solicitudes') {
-    return { elemento: await crearVistaSolicitudes() };
+    return crearVistaSolicitudes();
   }
 
   if (ruta.nombre === 'detalle-solicitud') {

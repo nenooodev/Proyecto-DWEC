@@ -1,3 +1,5 @@
+import { actualizar } from '../almacen.js';
+
 const iconoMotivo = new URL('../../assets/icons/motivo.svg', import.meta.url).href;
 const iconoReloj = new URL('../../assets/icons/reloj.svg', import.meta.url).href;
 const iconoUbicacion = new URL('../../assets/icons/ubicacion.svg', import.meta.url).href;
@@ -131,5 +133,51 @@ export const crearVistaDetalleSolicitud = (solicitud) => {
   tarjetas.append(tarjetaUbicacion.tarjeta);
 
   elemento.append(barra, perfil, recibida, tarjetas);
+
+  if (solicitud.estado === 'resuelta') {
+    const resuelta = document.createElement('p');
+    resuelta.className = 'detalle-solicitud__resuelta';
+    resuelta.textContent = 'Solicitud resuelta.';
+    elemento.append(resuelta);
+  } else {
+    const acciones = document.createElement('div');
+    acciones.className = 'acciones-detalle';
+    acciones.setAttribute('role', 'group');
+    acciones.setAttribute('aria-label', 'Acciones de la solicitud');
+
+    const error = document.createElement('p');
+    error.className = 'aviso-error';
+    error.id = 'solicitud-error';
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+
+    const botonResolver = document.createElement('button');
+    botonResolver.type = 'button';
+    botonResolver.id = 'resolver-solicitud';
+    botonResolver.className =
+      'acciones-detalle__boton acciones-detalle__boton--primario';
+    botonResolver.textContent = 'Marcar como resuelta';
+
+    botonResolver.addEventListener('click', async () => {
+      botonResolver.disabled = true;
+      error.hidden = true;
+
+      try {
+        await actualizar('solicitudes', solicitud.id, {
+          estado: 'resuelta',
+        });
+        window.location.hash = '#/solicitudes';
+      } catch {
+        error.textContent =
+          'No se pudo marcar como resuelta. Inténtalo de nuevo más tarde.';
+        error.hidden = false;
+        botonResolver.disabled = false;
+      }
+    });
+
+    acciones.append(botonResolver);
+    elemento.append(acciones, error);
+  }
+
   return elemento;
 };

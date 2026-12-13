@@ -61,5 +61,14 @@ export const crearVistaSolicitudes = async () => {
   const { cargarSolicitudes } = await import('../ui.js');
   await cargarSolicitudes(elemento);
 
-  return elemento;
+  const intervalo = setInterval(() => {
+    cargarSolicitudes(elemento).catch(() => {});
+  }, 10000);
+
+  return {
+    elemento,
+    desmontar: () => {
+      clearInterval(intervalo);
+    },
+  };
 };
