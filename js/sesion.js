@@ -1,5 +1,5 @@
 const CLAVE_USUARIO = 'usuario';
-const PAGINA_LOGIN = 'login.html';
+const PAGINA_LOGIN = 'index.html';
 
 export const obtenerUsuario = () => {
   try {
@@ -15,7 +15,7 @@ export const obtenerUsuario = () => {
 
 const nombrePagina = () => window.location.pathname.split('/').pop();
 
-const esPaginaLogin = () => nombrePagina() === PAGINA_LOGIN;
+const esPaginaLogin = () => nombrePagina() === 'login.html';
 
 const obtenerIniciales = (nombre) => {
   const iniciales = nombre

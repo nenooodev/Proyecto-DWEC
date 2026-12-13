@@ -1,3 +1,5 @@
+import iconoRelojTenue from '../assets/icons/reloj-tenue.svg';
+import iconoSeparador from '../assets/icons/separador.svg';
 import { obtenerTodos } from './almacen.js';
 const obtenerIniciales = (nombreCompleto) => {
   const [nombre, primerApellido] = nombreCompleto.trim().split(/\s+/);
@@ -21,6 +23,7 @@ const crearFichaSolicitud = (solicitud) => {
 
   const enlace = document.createElement('a');
   enlace.className = 'ficha-solicitud';
+  enlace.href = `#/solicitudes/${solicitud.id}`;
 
   const avatar = document.createElement('span');
   avatar.className = 'ficha-solicitud__avatar';
@@ -42,7 +45,7 @@ const crearFichaSolicitud = (solicitud) => {
   meta.className = 'ficha-solicitud__meta';
 
   const iconoReloj = document.createElement('img');
-  iconoReloj.src = 'assets/icons/reloj-tenue.svg';
+  iconoReloj.src = iconoRelojTenue;
   iconoReloj.alt = '';
 
   const hora = document.createElement('time');
@@ -50,7 +53,7 @@ const crearFichaSolicitud = (solicitud) => {
   hora.textContent = solicitud.hora;
 
   const separador = document.createElement('img');
-  separador.src = 'assets/icons/separador.svg';
+  separador.src = iconoSeparador;
   separador.alt = '';
 
   meta.append(iconoReloj, hora, separador, solicitud.localizacion);
@@ -62,10 +65,12 @@ const crearFichaSolicitud = (solicitud) => {
   return item;
 };
 
-const cargarSolicitudes = async () => {
-  const lista = document.querySelector('.solicitudes__lista');
+export const cargarSolicitudes = async (raiz = document) => {
+  const lista = raiz.querySelector('.solicitudes__lista');
 
-  if (!lista) return;
+  if (!lista) {
+    return;
+  }
 
   const cargando = true;
   try {
@@ -78,7 +83,7 @@ const cargarSolicitudes = async () => {
 
     const solicitudes = await obtenerTodos('solicitudes');
 
-    lista.innerHTML = '';
+    lista.replaceChildren();
     const fragmento = document.createDocumentFragment();
 
     solicitudes.forEach((solicitud) => {
@@ -88,12 +93,24 @@ const cargarSolicitudes = async () => {
     lista.append(fragmento);
 
     const haySolicitudes = solicitudes.length > 0;
-    document.querySelector('.solicitudes__resumen').hidden = !haySolicitudes;
-    document.querySelector('.solicitud-urgente').hidden = !haySolicitudes;
-    document.querySelector('.solicitudes__otras').hidden = !haySolicitudes;
-    document.querySelector('#solicitudes-vacio').hidden = haySolicitudes;
+    const resumen = raiz.querySelector('.solicitudes__resumen');
+    if (resumen) {
+      resumen.hidden = !haySolicitudes;
+    }
+    const urgente = raiz.querySelector('.solicitud-urgente');
+    if (urgente) {
+      urgente.hidden = !haySolicitudes;
+    }
+    const otras = raiz.querySelector('.solicitudes__otras');
+    if (otras) {
+      otras.hidden = !haySolicitudes;
+    }
+    const vacio = raiz.querySelector('#solicitudes-vacio');
+    if (vacio) {
+      vacio.hidden = haySolicitudes;
+    }
   } finally {
-    document.querySelector('.estado-carga')?.remove();
+    raiz.querySelector('.estado-carga')?.remove();
   }
 };
 
@@ -250,48 +267,3 @@ document.addEventListener('click', async (e) => {
   if (parametros) cargarPtis(parametros);
 });
 
-const RUTA_AYUDA = 'ayuda.txt';
-
-const configurarAyuda = () => {
-  const dialogo = document.getElementById('dialogo-ayuda');
-  const texto = document.getElementById('texto-ayuda');
-
-  if (!dialogo || !texto) return;
-
-  const cargarTextoAyuda = async () => {
-    try {
-      const respuesta = await fetch(RUTA_AYUDA);
-
-      if (!respuesta.ok) {
-        throw new Error(`No se pudo cargar la ayuda (${respuesta.status})`);
-      }
-
-      texto.textContent = await respuesta.text();
-    } catch (error) {
-      console.error(error);
-      texto.textContent =
-        'No se ha podido cargar la explicación. Inténtalo de nuevo más tarde.';
-    }
-  };
-
-  document.addEventListener('click', (evento) => {
-    if (evento.target.closest('[data-accion="abrir-ayuda"]')) {
-      dialogo.showModal();
-      return;
-    }
-
-    if (evento.target.closest('[data-accion="cerrar-ayuda"]')) {
-      dialogo.close();
-    }
-  });
-
-  dialogo.addEventListener('click', (evento) => {
-    if (evento.target === dialogo) {
-      dialogo.close();
-    }
-  });
-
-  cargarTextoAyuda();
-};
-
-configurarAyuda();

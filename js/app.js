@@ -7,8 +7,13 @@ import {
   crearVistaInicioPtis,
   crearVistaNoEncontrada,
 } from './views/inicio.js';
+import { crearVistaContacto } from './views/contacto.js';
+import { crearVistaDetalleSolicitud } from './views/detalle-solicitud.js';
 import { crearVistaLogin } from './views/login.js';
+import { crearVistaMensajes } from './views/mensajes.js';
+import { crearVistaPerfil } from './views/perfil.js';
 import { crearVistaListaPtis } from './views/ptis.js';
+import { crearVistaSolicitudes } from './views/solicitudes.js';
 
 const contenedor = document.querySelector('#vista');
 const cabecera = document.querySelector('.cabecera-perfil');
@@ -50,6 +55,20 @@ const renderizar = async (ruta) => {
 
   const usuario = obtenerUsuario();
 
+  if (
+    !usuario &&
+    (ruta.nombre === 'contacto' || ruta.nombre === 'mensajes')
+  ) {
+    cabecera.hidden = true;
+    pie.hidden = true;
+    return {
+      elemento:
+        ruta.nombre === 'contacto'
+          ? crearVistaContacto()
+          : await crearVistaMensajes(),
+    };
+  }
+
   if (!usuario) {
     return { redireccion: '#/login' };
   }
@@ -59,6 +78,14 @@ const renderizar = async (ruta) => {
   }
 
   if (usuario.rol !== 'PTIS' && ruta.nombre === 'inicio-ptis') {
+    return { redireccion: '#/' };
+  }
+
+  if (
+    (ruta.nombre === 'solicitudes' ||
+      ruta.nombre === 'detalle-solicitud') &&
+    usuario.rol !== 'PTIS'
+  ) {
     return { redireccion: '#/' };
   }
 
@@ -72,6 +99,37 @@ const renderizar = async (ruta) => {
 
   if (ruta.nombre === 'lista-ptis') {
     return crearVistaListaPtis();
+  }
+
+  if (ruta.nombre === 'solicitudes') {
+    return { elemento: await crearVistaSolicitudes() };
+  }
+
+  if (ruta.nombre === 'detalle-solicitud') {
+    try {
+      const solicitud = await obtenerUno('solicitudes', ruta.params.id);
+      return { elemento: crearVistaDetalleSolicitud(solicitud) };
+    } catch {
+      return {
+        elemento: crearVistaError(
+          'No se pudo cargar esta solicitud.',
+          '#/solicitudes',
+          'Volver a las solicitudes',
+        ),
+      };
+    }
+  }
+
+  if (ruta.nombre === 'contacto') {
+    return { elemento: crearVistaContacto() };
+  }
+
+  if (ruta.nombre === 'mensajes') {
+    return { elemento: await crearVistaMensajes() };
+  }
+
+  if (ruta.nombre === 'perfil') {
+    return { elemento: crearVistaPerfil(usuario) };
   }
 
   try {

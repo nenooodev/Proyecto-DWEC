@@ -11,11 +11,16 @@ describe('resolverRuta', () => {
     ['#/ptis/', 'lista-ptis', {}],
     ['#/ptis/6', 'detalle-ptis', { id: '6' }],
     ['#/inicio-ptis', 'inicio-ptis', {}],
+    ['#/solicitudes', 'solicitudes', {}],
+    ['#/solicitudes/5', 'detalle-solicitud', { id: '5' }],
+    ['#/contacto', 'contacto', {}],
+    ['#/mensajes', 'mensajes', {}],
+    ['#/perfil', 'perfil', {}],
   ])('resuelve %s como %s', (hash, nombre, params) => {
     expect(resolverRuta(hash)).toEqual({ nombre, params });
   });
 
-  it.each(['#/ruta-que-no-existe', '#/ptis/6/extra'])(
+  it.each(['#/ruta-que-no-existe', '#/ptis/6/extra', '#/ayuda'])(
     'no resuelve %s',
     (hash) => {
       expect(resolverRuta(hash)).toBeNull();

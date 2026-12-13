@@ -1,0 +1,182 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const SOLICITUD_1 = {
+  id: 1,
+  titulo: 'Ir al baño',
+  observacion: 'Necesito ayuda para llegar al baño adaptado de la planta baja.',
+  alumno: { foto: 'http://imagen.png', nombre: 'Marta Sánchez Ruiz' },
+  hora: '10:14',
+  localizacion: 'Aula 2ºB',
+};
+
+const SOLICITUD_2 = {
+  id: 2,
+  titulo: 'Ayuda con ropa',
+  observacion: 'Necesito ayuda para cambiarme después de Educación Física.',
+  alumno: { foto: 'http://imagen.png', nombre: 'Hugo Díaz Molina' },
+  hora: '10:12',
+  localizacion: 'Vestuarios del gimnasio',
+};
+
+const clon = (valor) => JSON.parse(JSON.stringify(valor));
+
+describe('vista de solicitudes recibidas', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => clon([SOLICITUD_1, SOLICITUD_2]),
+      })),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  it('lista las solicitudes del API con enlace a su detalle por hash', async () => {
+    const { crearVistaSolicitudes } = await import(
+      '../js/views/solicitudes.js'
+    );
+
+    const vista = await crearVistaSolicitudes();
+
+    expect(vista.querySelectorAll('.ficha-solicitud').length).toBe(2);
+    expect(vista.querySelector('.ficha-solicitud').getAttribute('href')).toBe(
+      '#/solicitudes/1',
+    );
+    expect(vista.textContent).toContain('Marta Sánchez Ruiz');
+    expect(vista.querySelector('#solicitudes-vacio').hidden).toBe(true);
+  });
+});
+
+describe('vista de detalle de solicitud', () => {
+  it('muestra motivo, observación, ubicación y hora sin acciones futuras', async () => {
+    const { crearVistaDetalleSolicitud } = await import(
+      '../js/views/detalle-solicitud.js'
+    );
+
+    const vista = crearVistaDetalleSolicitud(clon(SOLICITUD_1));
+
+    expect(vista.querySelector('#nombre-solicitante').textContent).toBe(
+      'Marta Sánchez Ruiz',
+    );
+    expect(vista.querySelector('.tarjeta-dato__titulo').textContent).toBe(
+      'Ir al baño',
+    );
+    expect(vista.querySelector('.tarjeta-dato__parrafo').textContent).toContain(
+      'baño adaptado',
+    );
+    expect(vista.querySelector('.tarjeta-dato__lugar').textContent).toContain(
+      'Aula 2ºB',
+    );
+    expect(
+      vista.querySelector('.detalle-solicitud__recibida time').dateTime,
+    ).toBe('10:14');
+    expect(vista.querySelector('.acciones-detalle')).toBeNull();
+    expect(vista.querySelector('.mapa')).toBeNull();
+  });
+});
+
+describe('vista de contacto', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('monta el formulario completo y enlaza a mensajes enviados', async () => {
+    const { crearVistaContacto } = await import('../js/views/contacto.js');
+
+    const vista = crearVistaContacto();
+
+    for (const id of [
+      'nombre',
+      'correo',
+      'telefono',
+      'prefiero-llamada',
+      'tipo-motivo',
+      'mensaje',
+      'contacto-exito',
+    ]) {
+      expect(vista.querySelector(`#${id}`), id).not.toBeNull();
+    }
+
+    const enlace = vista.querySelector('a[href="#/mensajes"]');
+    expect(enlace.textContent).toContain('Ver mensajes enviados');
+  });
+});
+
+describe('vista de mensajes de contacto', () => {
+  let mensajes;
+
+  beforeEach(() => {
+    mensajes = [
+      {
+        id: 99,
+        nombre: 'Temporal',
+        correo: 'temporal@ejemplo.com',
+        telefono: null,
+        prefiereLlamada: false,
+        tipoMotivo: 'Propuesta de mejora',
+        motivo: 'Mensaje temporal para borrar en el test',
+        fecha: '2026-12-13T10:00:00.000Z',
+      },
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        if (opciones?.method === 'DELETE') {
+          mensajes = [];
+          return { ok: true, json: async () => ({}) };
+        }
+        return { ok: true, json: async () => clon(mensajes) };
+      }),
+    );
+    vi.stubGlobal('confirm', () => true);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  it('lista los mensajes y borra el elegido con confirmación', async () => {
+    const { crearVistaMensajes } = await import('../js/views/mensajes.js');
+    const vista = await crearVistaMensajes();
+    document.body.append(vista);
+
+    await vi.waitFor(() => {
+      expect(vista.querySelectorAll('.contacto-ficha').length).toBe(1);
+    });
+
+    vista.querySelector('button[data-accion="eliminar"]').click();
+
+    await vi.waitFor(() => {
+      expect(vista.querySelectorAll('.contacto-ficha').length).toBe(0);
+    });
+    expect(vista.querySelector('#contactos-vacio').hidden).toBe(false);
+    expect(fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/mensajes/99',
+      { method: 'DELETE' },
+    );
+  });
+});
+
+describe('vista de perfil', () => {
+  it('muestra los datos de la sesión sin apodar a nadie invitado', async () => {
+    const { crearVistaPerfil } = await import('../js/views/perfil.js');
+
+    const vista = crearVistaPerfil({
+      usuario: 'anaa',
+      correo: 'ana@ejemplo.com',
+      rol: 'alumno',
+    });
+
+    expect(vista.textContent).toContain('anaa');
+    expect(vista.textContent).toContain('ana@ejemplo.com');
+    expect(vista.textContent).toContain('Alumno');
+    expect(vista.textContent).not.toContain('Invitado');
+  });
+});

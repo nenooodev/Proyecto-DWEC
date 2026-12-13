@@ -257,17 +257,21 @@ export const crearVistaDetalle = (ptisItem, ahora = new Date()) => {
   return vista;
 };
 
-export const crearVistaError = () => {
+export const crearVistaError = (
+  textoMensaje = 'No se pudo cargar el detalle de este PTIS.',
+  href = '#/ptis',
+  textoEnlace = 'Volver al listado de PTIS',
+) => {
   const vista = document.createElement('div');
   vista.className = 'app__main detalle-ptis';
   vista.id = 'contenido';
 
   const mensaje = document.createElement('p');
-  mensaje.textContent = 'No se pudo cargar el detalle de este PTIS.';
+  mensaje.textContent = textoMensaje;
 
   const enlace = document.createElement('a');
-  enlace.href = 'ptis.html';
-  enlace.textContent = 'Volver al listado de PTIS';
+  enlace.href = href;
+  enlace.textContent = textoEnlace;
 
   vista.append(mensaje, enlace);
 

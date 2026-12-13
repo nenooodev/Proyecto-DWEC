@@ -16,6 +16,7 @@
 | 3 | Refactor CSS: variables, BEM, `rem` (referencia Figma canvas `8:2`) | ✅ Hecho (2026-12-13): 622 `px`→`rem`, 0 `px`, capturas antes/después idénticas por hash |
 | 4 | `AGENTS.md` | ✅ Creado en el Trozo 0; actualizar si cambia el flujo |
 | 5a | Shell SPA + router por hash (login, inicio por rol, lista y detalle PTIS) | ✅ Hecho (2026-12-13): 33 tests + E2E sin recarga |
+| 5b | Migrar solicitudes, detalle de solicitud, contacto, mensajes y perfil a la shell; fuera Ayuda y páginas legacy | ✅ Hecho (2026-12-13): 44 tests + E2E de alcanzabilidad completa |
 | 5+ | Backlog SPA del MVP (solicitudes, urgentes, check-in, horarios, rutinas) | ⏳ Pendiente |
 
 Actualiza este fichero al cerrar o desviar cada trozo.

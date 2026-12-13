@@ -108,8 +108,8 @@ export const crearFichaContacto = (contacto) => {
   return item;
 };
 
-export const cargarContactos = async () => {
-  const lista = document.querySelector('#lista-contactos');
+export const cargarContactos = async (raiz = document) => {
+  const lista = raiz.querySelector('#lista-contactos');
 
   if (!lista) return;
 
@@ -128,7 +128,7 @@ export const cargarContactos = async () => {
       lista.firstChild.remove();
     }
 
-    const vacio = document.querySelector('#contactos-vacio');
+    const vacio = raiz.querySelector('#contactos-vacio');
     const fragmento = document.createDocumentFragment();
 
     mensajes.forEach((contacto) => fragmento.append(crearFichaContacto(contacto)));
@@ -138,52 +138,68 @@ export const cargarContactos = async () => {
       vacio.hidden = mensajes.length > 0;
     }
   } finally {
-    document.querySelector('.estado-carga')?.remove();
+    raiz.querySelector('.estado-carga')?.remove();
   }
 };
 
-const listaContactos = document.querySelector('#lista-contactos');
-if (listaContactos) {
+export const configurarMensajes = (raiz) => {
+  const listaContactos = raiz.querySelector('#lista-contactos');
+
+  if (!listaContactos) {
+    return;
+  }
+
   listaContactos.addEventListener('click', async (evento) => {
     const boton = evento.target.closest('button[data-accion]');
-    if (!boton) return;
+
+    if (!boton) {
+      return;
+    }
 
     const ficha = boton.closest('.contacto-ficha');
     const id = ficha ? Number(ficha.dataset.id) : NaN;
-    if (Number.isNaN(id)) return;
+
+    if (Number.isNaN(id)) {
+      return;
+    }
 
     if (boton.dataset.accion === 'eliminar') {
       const confirmado = window.confirm('¿Eliminar este mensaje de contacto?');
-      if (!confirmado) return;
 
-      const cargando = true;
+      if (!confirmado) {
+        return;
+      }
+
       try {
-        if (cargando) {
-          const cargaMsg = document.createElement('p');
-          cargaMsg.textContent = 'Cargando...';
-          cargaMsg.classList = 'estado-carga';
-          listaContactos.append(cargaMsg);
-        }
+        const cargaMsg = document.createElement('p');
+        cargaMsg.textContent = 'Cargando...';
+        cargaMsg.classList = 'estado-carga';
+        listaContactos.append(cargaMsg);
 
         await borrar(COLECCION_MENSAJES, id);
       } catch (error) {
-        if (document.querySelector('.aviso-error--servidor')) return;
+        if (raiz.querySelector('.aviso-error--servidor')) {
+          return;
+        }
         const errorMsg = document.createElement('p');
         errorMsg.classList = 'aviso-error--servidor';
         errorMsg.textContent = error;
         listaContactos.append(errorMsg);
-        setTimeout(() => document.querySelector('.aviso-error--servidor').remove(), 5000);
+        setTimeout(
+          () => raiz.querySelector('.aviso-error--servidor')?.remove(),
+          5000,
+        );
       } finally {
-        document.querySelector('.estado-carga').remove();
+        raiz.querySelector('.estado-carga')?.remove();
       }
 
-      await cargarContactos();
+      await cargarContactos(raiz);
     }
   });
-}
+};
 
 export const configurarContacto = (formulario) => {
-  const mensajeExito = document.querySelector('#contacto-exito');
+  const mensajeExito = formulario.querySelector('#contacto-exito');
   const campos = [...formulario.elements].filter(esCampoValidable);
   const { telefono } = formulario.elements;
   const prefieroLlamada = formulario.elements.prefiero_llamada;
@@ -265,14 +281,19 @@ export const configurarContacto = (formulario) => {
         'Hemos recibido tu motivo de contacto. Te responderemos lo antes posible.';
       mensajeExito.hidden = false;
     } catch (error) {
-      if (document.querySelector('.aviso-error--servidor')) return;
+      if (formulario.querySelector('.aviso-error--servidor')) {
+        return;
+      }
       const errorMsg = document.createElement('p');
       errorMsg.classList = 'aviso-error--servidor';
       errorMsg.textContent = error;
       formulario.append(errorMsg);
-      setTimeout(() => document.querySelector('.aviso-error--servidor').remove(), 5000);
+      setTimeout(
+        () => formulario.querySelector('.aviso-error--servidor')?.remove(),
+        5000,
+      );
     } finally {
-      document.querySelector('.estado-carga').remove();
+      formulario.querySelector('.estado-carga')?.remove();
     }
   });
 

@@ -166,7 +166,16 @@ export const crearVistaLogin = () => {
     botonEnviar,
   );
   tarjeta.append(tituloTarjeta, formulario);
-  elemento.append(decoracionArriba, decoracionAbajo, cabecera, tarjeta);
+  const enlaces = document.createElement('div');
+  enlaces.className = 'login__enlaces';
+
+  const enlaceContacto = document.createElement('a');
+  enlaceContacto.className = 'login__volver';
+  enlaceContacto.href = '#/contacto';
+  enlaceContacto.textContent = 'Contacto con soporte';
+
+  enlaces.append(enlaceContacto);
+  elemento.append(decoracionArriba, decoracionAbajo, cabecera, tarjeta, enlaces);
 
   configurarAcceso(formulario);
 

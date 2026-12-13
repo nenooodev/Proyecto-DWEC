@@ -19,6 +19,29 @@ export const resolverRuta = (hash = '') => {
     return { nombre: 'inicio-ptis', params: {} };
   }
 
+  if (segmentos.length === 1 && segmentos[0] === 'solicitudes') {
+    return { nombre: 'solicitudes', params: {} };
+  }
+
+  if (segmentos.length === 1 && segmentos[0] === 'contacto') {
+    return { nombre: 'contacto', params: {} };
+  }
+
+  if (segmentos.length === 1 && segmentos[0] === 'mensajes') {
+    return { nombre: 'mensajes', params: {} };
+  }
+
+  if (segmentos.length === 1 && segmentos[0] === 'perfil') {
+    return { nombre: 'perfil', params: {} };
+  }
+
+  if (segmentos.length === 2 && segmentos[0] === 'solicitudes') {
+    return {
+      nombre: 'detalle-solicitud',
+      params: { id: decodeURIComponent(segmentos[1]) },
+    };
+  }
+
   if (segmentos.length === 2 && segmentos[0] === 'ptis') {
     return {
       nombre: 'detalle-ptis',
