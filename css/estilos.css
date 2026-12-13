@@ -59,6 +59,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -233,6 +237,24 @@ input:focus-visible {
   font-size: 14px;
   font-weight: 400;
   line-height: 20px;
+}
+
+.cabecera-perfil__sesion {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-superficie);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.cabecera-perfil__sesion:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 /* Variante PTIS: la cabecera comparte bloque con el aviso urgente */
@@ -549,6 +571,51 @@ input:focus-visible {
 
 .buscador__campo:focus-visible {
   outline: none;
+}
+
+/* Botones de filtrado del listado (maqueta, sin funcionalidad) */
+.filtros {
+  display: flex;
+  gap: 8px;
+  padding: 16px 24px 0;
+}
+
+.filtros__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+  background: var(--color-superficie);
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.filtros__boton:hover {
+  border-color: var(--color-borde-fuerte);
+  background: var(--color-niebla);
+  color: var(--color-verde-oscuro);
+}
+
+.filtros__boton[aria-pressed='true'] {
+  border-color: var(--color-verde-oscuro);
+  background: var(--color-verde-oscuro);
+  color: var(--color-blanco);
+}
+
+.filtros__boton[aria-pressed='true']:hover {
+  border-color: var(--color-verde);
+  background: var(--color-verde);
+  color: var(--color-blanco);
 }
 
 /* --------------------------------------------------------------------------
@@ -994,6 +1061,37 @@ input:focus-visible {
   line-height: 20px;
 }
 
+/* Botón que abre la explicación de las solicitudes */
+.inicio-ptis__ayuda {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: 14px;
+  background: var(--color-superficie);
+  color: var(--color-verde-oscuro);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.inicio-ptis__ayuda:hover {
+  border-color: var(--color-verde);
+  background: var(--color-niebla);
+}
+
+.inicio-ptis__ayuda img {
+  width: 18px;
+  height: 18px;
+}
+
 /* --------------------------------------------------------------------------
    15. Solicitudes recibidas (bloques solicitudes, solicitud-urgente y ficha-solicitud)
    -------------------------------------------------------------------------- */
@@ -1125,6 +1223,15 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.solicitudes__vacio {
+  margin-top: 28px;
+  padding: 24px 16px;
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
 }
 
 .ficha-solicitud {
@@ -2166,13 +2273,6 @@ input:focus-visible {
   gap: 14px;
 }
 
-/* Agrupa los campos de contraseña para poder ocultarlos al editar */
-.usuarios__campos-contrasena {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .usuarios__titulo-lista {
   padding: 20px 16px 0;
   font-size: 18px;
@@ -2427,4 +2527,98 @@ input:focus-visible {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   25. Acceso restringido para invitados (dialog)
+   -------------------------------------------------------------------------- */
+.modal-sesion {
+  width: min(340px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.modal-sesion::backdrop {
+  background: rgba(11, 46, 35, 0.55);
+}
+
+.modal-sesion__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+
+.modal-sesion__titulo {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.modal-sesion__texto {
+  color: var(--color-tinta-suave);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.modal-sesion__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   26. Explicación de las solicitudes (dialog)
+   -------------------------------------------------------------------------- */
+.modal-ayuda {
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+  color: var(--color-tinta);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+.modal-ayuda::backdrop {
+  background: rgba(11, 46, 35, 0.55);
+}
+
+.modal-ayuda__contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.modal-ayuda__cabecera {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.modal-ayuda__titulo {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
+.modal-ayuda__texto {
+  max-height: 60vh;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--color-borde);
+  border-radius: 14px;
+  background: var(--color-lienzo);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: pre-line;
+  overscroll-behavior: contain;
 }

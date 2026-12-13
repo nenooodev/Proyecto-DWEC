@@ -76,45 +76,21 @@
               <p class="campo__error" id="error-usuario-correo" hidden></p>
             </div>
 
-            <!-- La contraseña no se guarda en el navegador: al editar, estos campos se ocultan -->
-            <div class="usuarios__campos-contrasena" id="campos-contrasena">
-              <div class="campo">
-                <label class="campo__etiqueta" for="usuario-contrasena">Contraseña</label>
-                <input
-                  class="campo__entrada campo__entrada--icono"
-                  id="usuario-contrasena"
-                  name="contrasena"
-                  type="password"
-                  placeholder="Mínimo 8 caracteres, una mayúscula y un número"
-                  autocomplete="new-password"
-                  minlength="8"
-                  maxlength="64"
-                  aria-describedby="error-usuario-contrasena"
-                  aria-invalid="false"
-                  required
-                />
-                <p class="campo__error" id="error-usuario-contrasena" hidden></p>
-              </div>
-
-              <div class="campo">
-                <label class="campo__etiqueta" for="usuario-repetir-contrasena"
-                  >Repite la contraseña</label
-                >
-                <input
-                  class="campo__entrada campo__entrada--icono"
-                  id="usuario-repetir-contrasena"
-                  name="repetir_contrasena"
-                  type="password"
-                  placeholder="Vuelve a escribir la contraseña"
-                  autocomplete="new-password"
-                  minlength="8"
-                  maxlength="64"
-                  aria-describedby="error-usuario-repetir_contrasena"
-                  aria-invalid="false"
-                  required
-                />
-                <p class="campo__error" id="error-usuario-repetir_contrasena" hidden></p>
-              </div>
+            <div class="campo">
+              <label class="campo__etiqueta" for="usuario-rol">Rol</label>
+              <select
+                class="campo__entrada campo__entrada--select"
+                id="usuario-rol"
+                name="rol"
+                aria-describedby="error-usuario-rol"
+                aria-invalid="false"
+                required
+              >
+                <option value="">Selecciona un rol</option>
+                <option value="alumno">Alumno</option>
+                <option value="PTIS">PTIS</option>
+              </select>
+              <p class="campo__error" id="error-usuario-rol" hidden></p>
             </div>
 
             <div class="campo">

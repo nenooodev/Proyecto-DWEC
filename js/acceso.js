@@ -1,4 +1,4 @@
-import { crear, obtenerTodos } from './almacen.js';
+import { obtenerTodos } from './almacen.js';
 import {
   esCampoValidable,
   aplicarEstado,
@@ -24,6 +24,17 @@ const toggleContrasena = (e) => {
     const input = ojo.parentElement.querySelector('input');
     input.type === 'text' ? (input.type = 'password') : (input.type = 'text');
   }
+};
+
+export const checkUsuario = async (usuario, correo) => {
+  const parametros = new URLSearchParams();
+  parametros.set('match', usuario);
+
+  const usuarios = await obtenerTodos('usuarios', parametros);
+
+  return usuarios.filter(
+    (u) => u.correo.toLocaleLowerCase() === correo.toLocaleLowerCase(),
+  );
 };
 
 export const configurarAcceso = (formulario) => {
@@ -72,7 +83,7 @@ export const configurarAcceso = (formulario) => {
     });
   });
 
-  formulario.addEventListener('submit', (evento) => {
+  formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     ocultarError();
 
@@ -95,34 +106,45 @@ export const configurarAcceso = (formulario) => {
     const datos = new FormData(formulario);
     const usuario = datos.get('usuario').trim();
     const correo = datos.get('correo').trim().toLowerCase();
-    const fechaNacimiento = datos.get('fecha_nacimiento');
 
-    // Evitamos duplicados por nombre o correo.
-    const usuarios = obtenerTodos('usuarios');
-    const yaRegistrado = usuarios.some(
-      (u) => u.usuario.toLowerCase() === usuario.toLowerCase() || u.correo === correo,
-    );
+    let usuarioSesion = null;
 
-    if (yaRegistrado) {
-      mostrarError(
-        'Ya existe un usuario con ese nombre o correo. Puedes gestionarlo en la vista de usuarios.',
-      );
-      formulario.elements.usuario.focus();
-      return;
+    const cargando = true;
+    try {
+      if (cargando) {
+        const cargaMsg = document.createElement('p');
+        cargaMsg.textContent = 'Cargando...';
+        cargaMsg.classList = 'loading';
+        formulario.append(cargaMsg);
+      }
+
+      const usuarios = await checkUsuario(usuario, correo);
+
+      if (usuarios.length === 0) {
+        mostrarError('El usuario o el correo no son correctos.');
+        formulario.elements.usuario.focus();
+        return;
+      }
+
+      usuarioSesion = usuarios[0];
+      sessionStorage.setItem('usuario', JSON.stringify(usuarioSesion));
+    } catch (error) {
+      if (document.querySelector('.server-error')) return;
+      const errorMsg = document.createElement('p');
+      errorMsg.classList = 'server-error';
+      errorMsg.textContent = error;
+      formulario.append(errorMsg);
+      setTimeout(() => document.querySelector('.server-error').remove(), 5000);
+    } finally {
+      document.querySelector('.loading')?.remove();
     }
 
-    // Guardamos el usuario SIN contraseña: solo los datos del perfil.
-    crear('usuarios', {
-      id: Date.now(),
-      usuario,
-      correo,
-      fechaNacimiento,
-      condiciones: true,
-    });
+    if (!usuarioSesion) return;
 
     limpiar(campos);
     formulario.reset();
-    window.location.href = 'index.html';
+    window.location.href =
+      usuarioSesion.rol === 'PTIS' ? 'inicio-ptis.html' : 'index.html';
   });
 
   formulario.addEventListener('input', ocultarError);

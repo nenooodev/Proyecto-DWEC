@@ -1,0 +1,15 @@
+Las solicitudes son peticiones de ayuda que el alumnado envía al PTIS desde la aplicación. Cada solicitud indica quién la envía, el motivo, la ubicación y la hora a la que se ha registrado.
+
+Tipos de solicitud
+- Urgente: requiere atención inmediata. Aparece destacada en el inicio y en la cabecera de la aplicación.
+- Normal: puede atenderse cuando termines la tarea que estés realizando.
+
+Cómo funciona
+1. Recibes una notificación con el nombre del alumno o de la alumna.
+2. Abres la solicitud para revisar el motivo, la observación y la ubicación.
+3. Puedes avisar de que vas en camino o marcarla como resuelta.
+
+Consejos
+- Revisa las solicitudes pendientes al empezar y al terminar cada tramo horario.
+- Si no puedes atender una solicitud, avisa al equipo para que otra persona se encargue.
+- Mantén actualizado tu estado de check-in para que el centro sepa que estás disponible.

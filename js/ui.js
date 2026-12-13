@@ -1,5 +1,5 @@
-import { PTIS, solicitudes, urgentes } from './datos.js';
-
+import { obtenerTodos } from './almacen.js';
+let ptis = [];
 const obtenerIniciales = (nombreCompleto) => {
   const [nombre, primerApellido] = nombreCompleto.trim().split(/\s+/);
 
@@ -14,59 +14,6 @@ const cargarResumenPTIS = (PTIS) => {
     const disponibles = PTIS.filter((it) => it.disponibilidad === true).length;
     resumen.textContent = `${PTIS.length} profesionales - ${disponibles} en el centro`;
   }
-};
-
-const crearSolicitudUrgente = (urgente) => {
-  const enlace = document.createElement('a');
-  enlace.className = 'solicitud-urgente';
-
-  const cabecera = document.createElement('div');
-  cabecera.className = 'solicitud-urgente__cabecera';
-
-  const etiqueta = document.createElement('span');
-  etiqueta.className = 'solicitud-urgente__etiqueta';
-
-  const icono = document.createElement('img');
-  icono.src = 'assets/icons/punto-urgente.svg';
-  icono.alt = '';
-
-  etiqueta.append(icono, 'Urgente');
-
-  const tiempo = document.createElement('span');
-  tiempo.className = 'solicitud-urgente__tiempo';
-  tiempo.textContent = 'hace 2 min';
-
-  const persona = document.createElement('div');
-  persona.className = 'solicitud-urgente__persona';
-
-  const avatar = document.createElement('span');
-  avatar.className = 'solicitud-urgente__avatar';
-  avatar.ariaHidden = 'true';
-  avatar.textContent = obtenerIniciales(urgente.alumno.nombre);
-
-  const nombre = document.createElement('p');
-  nombre.className = 'solicitud-urgente__nombre';
-  nombre.textContent = urgente.alumno.nombre;
-
-  cabecera.append(etiqueta, tiempo);
-  persona.append(avatar, nombre);
-  enlace.append(cabecera, persona);
-
-  return enlace;
-};
-
-const cargarSolicitudesUrgentes = () => {
-  const contenedor = document.querySelector('.solicitudes__urgentes');
-
-  if (!contenedor) return;
-
-  const fragmento = document.createDocumentFragment();
-
-  urgentes.forEach((urgente) => {
-    fragmento.append(crearSolicitudUrgente(urgente));
-  });
-
-  contenedor.append(fragmento);
 };
 
 const crearFichaSolicitud = (solicitud) => {
@@ -116,27 +63,47 @@ const crearFichaSolicitud = (solicitud) => {
   return item;
 };
 
-const cargarSolicitudes = () => {
+const cargarSolicitudes = async () => {
   const lista = document.querySelector('.solicitudes__lista');
 
   if (!lista) return;
 
-  const fragmento = document.createDocumentFragment();
+  const cargando = true;
+  try {
+    if (cargando) {
+      const cargaMsg = document.createElement('p');
+      cargaMsg.textContent = 'Cargando...';
+      cargaMsg.classList = 'loading';
+      lista.append(cargaMsg);
+    }
 
-  solicitudes.forEach((solicitud) => {
-    fragmento.append(crearFichaSolicitud(solicitud));
-  });
+    const solicitudes = await obtenerTodos('solicitudes');
 
-  lista.append(fragmento);
+    lista.innerHTML = '';
+    const fragmento = document.createDocumentFragment();
+
+    solicitudes.forEach((solicitud) => {
+      fragmento.append(crearFichaSolicitud(solicitud));
+    });
+
+    lista.append(fragmento);
+
+    const haySolicitudes = solicitudes.length > 0;
+    document.querySelector('.solicitudes__resumen').hidden = !haySolicitudes;
+    document.querySelector('.solicitud-urgente').hidden = !haySolicitudes;
+    document.querySelector('.solicitudes__otras').hidden = !haySolicitudes;
+    document.querySelector('#solicitudes-vacio').hidden = haySolicitudes;
+  } finally {
+    document.querySelector('.loading')?.remove();
+  }
 };
 
-const crearFichaPtis = (ptis) => {
+const crearFichaPtis = (ptisItem) => {
   const item = document.createElement('li');
-  item.dataset.id = ptis.id;
+  item.dataset.id = ptisItem.id;
   item.className = 'ficha-ptis';
 
   const enlace = document.createElement('a');
-  enlace.className = 'ficha-ptis__enlace';
 
   const persona = document.createElement('div');
   persona.className = 'ficha-ptis__persona';
@@ -144,30 +111,33 @@ const crearFichaPtis = (ptis) => {
   const avatar = document.createElement('span');
   avatar.className = 'ficha-ptis__avatar';
   avatar.ariaHidden = 'true';
-  avatar.textContent = obtenerIniciales(ptis.nombre);
+  avatar.textContent = obtenerIniciales(ptisItem.nombre);
 
   const datos = document.createElement('div');
   datos.className = 'ficha-ptis__datos';
 
   const nombre = document.createElement('p');
   nombre.className = 'ficha-ptis__nombre';
-  nombre.textContent = ptis.nombre;
+  nombre.textContent = ptisItem.nombre;
 
   const acciones = document.createElement('div');
   acciones.className = 'ficha-ptis__acciones';
 
   const estado = document.createElement('span');
-  estado.className = ptis.disponibilidad
+  estado.className = ptisItem.disponibilidad
     ? 'estado estado--dentro'
     : 'estado estado--fuera';
 
   const iconoEstado = document.createElement('img');
-  iconoEstado.src = ptis.disponibilidad
+  iconoEstado.src = ptisItem.disponibilidad
     ? 'assets/icons/punto-verde.svg'
     : 'assets/icons/punto-gris.svg';
   iconoEstado.alt = '';
 
-  estado.append(iconoEstado, ptis.disponibilidad ? 'En el centro' : 'Fuera del centro');
+  estado.append(
+    iconoEstado,
+    ptisItem.disponibilidad ? 'En el centro' : 'Fuera del centro',
+  );
 
   const flecha = document.createElement('span');
   flecha.className = 'ficha-ptis__flecha';
@@ -187,33 +157,47 @@ const crearFichaPtis = (ptis) => {
   return item;
 };
 
-const cargarPtis = (PTIS) => {
+const cargarPtis = async (parametros = null) => {
   const lista = document.querySelector('.lista-ptis');
+
   if (!lista) return;
-  while (lista.firstChild) {
-    lista.firstChild.remove();
+
+  try {
+    const cargaMsg = document.createElement('p');
+    cargaMsg.textContent = 'Cargando...';
+    cargaMsg.classList = 'loading';
+    lista.append(cargaMsg);
+
+    const listaPtis = Array.isArray(parametros)
+      ? parametros
+      : await obtenerTodos('ptis', parametros);
+
+    ptis = listaPtis;
+    cargarResumenPTIS(listaPtis);
+    lista.replaceChildren();
+
+    const fragmento = document.createDocumentFragment();
+    listaPtis.forEach((ptisItem) => {
+      fragmento.append(crearFichaPtis(ptisItem));
+    });
+
+    lista.append(fragmento);
+  } finally {
+    document.querySelector('.loading')?.remove();
   }
-  cargarResumenPTIS(PTIS);
-  const fragmento = document.createDocumentFragment();
-
-  PTIS.forEach((ptis) => {
-    fragmento.append(crearFichaPtis(ptis));
-  });
-
-  lista.append(fragmento);
 };
 
 const ID_TITULO_HORARIO = 'titulo-horario';
 
 const obtenerDiaActual = (dias) => dias[new Date().getDay()];
 
-const crearHorario = (ptis) => {
+const crearHorario = (ptisItem) => {
   const horario = document.createElement('table');
   horario.className = 'tabla-horario';
 
   const leyenda = document.createElement('caption');
   leyenda.className = 'visualmente-oculto';
-  leyenda.textContent = `Horario semanal de ${ptis.nombre}`;
+  leyenda.textContent = `Horario semanal de ${ptisItem.nombre}`;
   horario.append(leyenda);
 
   const horarioHead = document.createElement('thead');
@@ -222,7 +206,7 @@ const crearHorario = (ptis) => {
   const horarioBody = document.createElement('tbody');
   horarioBody.className = 'tabla-horario__cuerpo';
 
-  const dias = Object.keys(ptis.horario);
+  const dias = Object.keys(ptisItem.horario);
   const diaActual = obtenerDiaActual(dias);
   const filaHead = document.createElement('tr');
   filaHead.className = 'tabla-horario__fila';
@@ -244,7 +228,7 @@ const crearHorario = (ptis) => {
   horarioHead.append(filaHead);
   horario.append(horarioHead);
 
-  const horas = Object.keys(ptis.horario[dias[0]]);
+  const horas = Object.keys(ptisItem.horario[dias[0]]);
   horas.forEach((hora) => {
     const fila = document.createElement('tr');
     fila.className = 'tabla-horario__fila';
@@ -256,7 +240,7 @@ const crearHorario = (ptis) => {
     dias.forEach((dia) => {
       const celda = document.createElement('td');
       celda.className = 'tabla-horario__celda';
-      celda.textContent = ptis.horario[dia][hora];
+      celda.textContent = ptisItem.horario[dia][hora];
       fila.append(celda);
     });
 
@@ -284,7 +268,7 @@ const crearBotonCerrar = () => {
   return boton;
 };
 
-const crearModal = (ptis) => {
+const crearModal = (ptisItem) => {
   const modal = document.createElement('article');
   modal.className = 'modal';
   modal.setAttribute('role', 'dialog');
@@ -304,11 +288,11 @@ const crearModal = (ptis) => {
   const titulo = document.createElement('h2');
   titulo.className = 'modal__titulo';
   titulo.id = ID_TITULO_HORARIO;
-  titulo.textContent = `Horario de ${ptis.nombre}`;
+  titulo.textContent = `Horario de ${ptisItem.nombre}`;
 
   const cuerpo = document.createElement('div');
   cuerpo.className = 'modal__cuerpo';
-  cuerpo.append(crearHorario(ptis));
+  cuerpo.append(crearHorario(ptisItem));
 
   cabecera.append(titulo, crearBotonCerrar());
   caja.append(cabecera, cuerpo);
@@ -327,18 +311,17 @@ const cerrarHorario = () => {
 };
 
 const mostrarHorario = (ficha) => {
-  const ptis = PTIS.find((it) => String(it.id) === ficha.dataset.id);
+  const ptisItem = ptis.find((it) => String(it.id) === ficha.dataset.id);
 
-  if (!ptis) return;
+  if (!ptisItem) return;
 
   cerrarHorario();
-  modalHorario = crearModal(ptis);
+  modalHorario = crearModal(ptisItem);
   document.body.append(modalHorario);
 };
 
-cargarSolicitudesUrgentes();
 cargarSolicitudes();
-cargarPtis(PTIS);
+cargarPtis();
 
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-accion="cerrar"]')) {
@@ -352,15 +335,106 @@ document.addEventListener('click', (e) => {
 
   mostrarHorario(ficha);
 });
-const procesarBusqueda = (e) => {
-  const buscador = e.target.closest('.buscador__campo');
+
+const cargarURL = async (coleccion, parametros) => {
+  const url = `${window.location.pathname}?${parametros}`;
+  window.history.replaceState({}, '', url);
+  return obtenerTodos(coleccion, parametros);
+};
+const procesarBusqueda = async (e) => {
+  const buscador = e.target.closest('#buscador-ptis');
   if (!buscador) return;
+  const filtroDisponibles = document.querySelector('#filtro-disponibles');
+  const filtroNombreAsc = document.querySelector('#filtro-nombre-asc');
+  const filtroNombreDesc = document.querySelector('#filtro-nombre-desc');
+  const parametros = new URLSearchParams();
+
   const valor = e.target.value.trim().toLocaleLowerCase().normalize('NFD');
-  return valor === ''
-    ? PTIS
-    : PTIS.filter((it) =>
-        it.nombre.toLocaleLowerCase().normalize('NFD').startsWith(valor),
-      );
+  if (valor) parametros.set('q', valor);
+  if (filtroDisponibles.ariaPressed === 'true') parametros.set('available', 'true');
+  if (filtroNombreAsc.ariaPressed === 'true') parametros.set('orden', 'AZ');
+  if (filtroNombreDesc.ariaPressed === 'true') parametros.set('orden', 'ZA');
+  return cargarURL('ptis', parametros);
+};
+const cargarFiltro = async (e) => {
+  const filtro = e.target.closest(
+    '#filtro-disponibles, #filtro-nombre-asc, #filtro-nombre-desc',
+  );
+
+  if (!filtro) return;
+
+  const filtroDisponibles = document.querySelector('#filtro-disponibles');
+  const filtroNombreAsc = document.querySelector('#filtro-nombre-asc');
+  const filtroNombreDesc = document.querySelector('#filtro-nombre-desc');
+
+  const parametros = new URLSearchParams();
+
+  if (filtroNombreAsc.ariaPressed === 'true') parametros.set('orden', 'AZ');
+  if (filtroNombreDesc.ariaPressed === 'true') parametros.set('orden', 'ZA');
+
+  if (e.target.closest('#filtro-disponibles')) {
+    filtroDisponibles.ariaPressed = `${String(filtroDisponibles.getAttribute('aria-pressed') !== 'true')}`;
+    if (filtroDisponibles.ariaPressed === 'true') parametros.set('available', 'true');
+  } else if (e.target.closest('#filtro-nombre-asc')) {
+    filtroNombreAsc.ariaPressed = `${String(filtroNombreAsc.getAttribute('aria-pressed') !== 'true')}`;
+    filtroNombreDesc.ariaPressed = 'false';
+    parametros.set('orden', 'AZ');
+  } else if (e.target.closest('#filtro-nombre-desc')) {
+    filtroNombreDesc.ariaPressed = `${String(filtroNombreDesc.getAttribute('aria-pressed') !== 'true')}`;
+    filtroNombreAsc.ariaPressed = 'false';
+    parametros.set('orden', 'ZA');
+  }
+  if (filtroDisponibles.ariaPressed === 'true') parametros.set('available', 'true');
+  return cargarURL('ptis', parametros);
+};
+document.addEventListener('input', async (e) => cargarPtis(await procesarBusqueda(e)));
+document.addEventListener('click', async (e) => {
+  const parametros = await cargarFiltro(e);
+  if (parametros) cargarPtis(parametros);
+});
+
+const RUTA_AYUDA = 'ayuda.txt';
+
+const configurarAyuda = () => {
+  const dialogo = document.getElementById('dialogo-ayuda');
+  const texto = document.getElementById('texto-ayuda');
+
+  if (!dialogo || !texto) return;
+
+  const cargarTextoAyuda = async () => {
+    try {
+      const respuesta = await fetch(RUTA_AYUDA);
+
+      if (!respuesta.ok) {
+        throw new Error(`No se pudo cargar la ayuda (${respuesta.status})`);
+      }
+
+      texto.textContent = await respuesta.text();
+    } catch (error) {
+      console.error(error);
+      texto.textContent =
+        'No se ha podido cargar la explicación. Inténtalo de nuevo más tarde.';
+    }
+  };
+
+  document.addEventListener('click', (evento) => {
+    if (evento.target.closest('[data-accion="abrir-ayuda"]')) {
+      dialogo.showModal();
+      return;
+    }
+
+    if (evento.target.closest('[data-accion="cerrar-ayuda"]')) {
+      dialogo.close();
+    }
+  });
+
+  dialogo.addEventListener('click', (evento) => {
+    if (evento.target === dialogo) {
+      dialogo.close();
+    }
+  });
+
+  cargarTextoAyuda();
 };
 
-document.addEventListener('input', (e) => cargarPtis(procesarBusqueda(e)));
+configurarAyuda();
