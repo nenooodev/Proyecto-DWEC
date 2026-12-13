@@ -10,6 +10,8 @@ const leer = async (coleccion, id = null) => {
   return res.json();
 };
 
+export const obtenerUno = async (coleccion, id) => leer(coleccion, id);
+
 export const obtenerTodos = async (coleccion, parametros = null) => {
   const ordenado = parametros !== null && parametros.has('orden');
   let datos = await leer(coleccion);
@@ -67,11 +69,11 @@ export const actualizar = async (coleccion, id, dato) => {
     throw new Error(
       `No se pudo actualizar el dato con ID ${id} de la coleccion ${coleccion} correctamente (${res.status})`,
     );
-  return JSON.stringify(dato);
+  return res.json();
 };
 
 export const borrar = async (coleccion, id) => {
-  const res = await fetch(`${URL_API}/${coleccion}/`, {
+  const res = await fetch(`${URL_API}/${coleccion}/${id}`, {
     method: 'DELETE',
   });
 

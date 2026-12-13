@@ -1,5 +1,4 @@
 import { obtenerTodos } from './almacen.js';
-let ptis = [];
 const obtenerIniciales = (nombreCompleto) => {
   const [nombre, primerApellido] = nombreCompleto.trim().split(/\s+/);
 
@@ -73,7 +72,7 @@ const cargarSolicitudes = async () => {
     if (cargando) {
       const cargaMsg = document.createElement('p');
       cargaMsg.textContent = 'Cargando...';
-      cargaMsg.classList = 'loading';
+      cargaMsg.classList = 'estado-carga';
       lista.append(cargaMsg);
     }
 
@@ -94,7 +93,7 @@ const cargarSolicitudes = async () => {
     document.querySelector('.solicitudes__otras').hidden = !haySolicitudes;
     document.querySelector('#solicitudes-vacio').hidden = haySolicitudes;
   } finally {
-    document.querySelector('.loading')?.remove();
+    document.querySelector('.estado-carga')?.remove();
   }
 };
 
@@ -104,6 +103,7 @@ const crearFichaPtis = (ptisItem) => {
   item.className = 'ficha-ptis';
 
   const enlace = document.createElement('a');
+  enlace.href = `detalle-ptis.html?id=${ptisItem.id}`;
 
   const persona = document.createElement('div');
   persona.className = 'ficha-ptis__persona';
@@ -165,14 +165,13 @@ const cargarPtis = async (parametros = null) => {
   try {
     const cargaMsg = document.createElement('p');
     cargaMsg.textContent = 'Cargando...';
-    cargaMsg.classList = 'loading';
+    cargaMsg.classList = 'estado-carga';
     lista.append(cargaMsg);
 
     const listaPtis = Array.isArray(parametros)
       ? parametros
       : await obtenerTodos('ptis', parametros);
 
-    ptis = listaPtis;
     cargarResumenPTIS(listaPtis);
     lista.replaceChildren();
 
@@ -183,158 +182,12 @@ const cargarPtis = async (parametros = null) => {
 
     lista.append(fragmento);
   } finally {
-    document.querySelector('.loading')?.remove();
+    document.querySelector('.estado-carga')?.remove();
   }
-};
-
-const ID_TITULO_HORARIO = 'titulo-horario';
-
-const obtenerDiaActual = (dias) => dias[new Date().getDay()];
-
-const crearHorario = (ptisItem) => {
-  const horario = document.createElement('table');
-  horario.className = 'tabla-horario';
-
-  const leyenda = document.createElement('caption');
-  leyenda.className = 'visualmente-oculto';
-  leyenda.textContent = `Horario semanal de ${ptisItem.nombre}`;
-  horario.append(leyenda);
-
-  const horarioHead = document.createElement('thead');
-  horarioHead.className = 'tabla-horario__cabecera';
-
-  const horarioBody = document.createElement('tbody');
-  horarioBody.className = 'tabla-horario__cuerpo';
-
-  const dias = Object.keys(ptisItem.horario);
-  const diaActual = obtenerDiaActual(dias);
-  const filaHead = document.createElement('tr');
-  filaHead.className = 'tabla-horario__fila';
-
-  const esquina = document.createElement('th');
-  esquina.className = 'tabla-horario__esquina';
-  filaHead.append(esquina);
-
-  dias.forEach((dia) => {
-    const celdaDia = document.createElement('th');
-    celdaDia.className = 'tabla-horario__dia';
-    celdaDia.textContent = dia;
-
-    if (dia === diaActual) celdaDia.classList.add('tabla-horario__dia--hoy');
-
-    filaHead.append(celdaDia);
-  });
-
-  horarioHead.append(filaHead);
-  horario.append(horarioHead);
-
-  const horas = Object.keys(ptisItem.horario[dias[0]]);
-  horas.forEach((hora) => {
-    const fila = document.createElement('tr');
-    fila.className = 'tabla-horario__fila';
-    const celdaHora = document.createElement('th');
-    celdaHora.className = 'tabla-horario__hora';
-    celdaHora.textContent = hora;
-    fila.append(celdaHora);
-
-    dias.forEach((dia) => {
-      const celda = document.createElement('td');
-      celda.className = 'tabla-horario__celda';
-      celda.textContent = ptisItem.horario[dia][hora];
-      fila.append(celda);
-    });
-
-    horarioBody.append(fila);
-  });
-
-  horario.append(horarioBody);
-  return horario;
-};
-
-const crearBotonCerrar = () => {
-  const boton = document.createElement('button');
-  boton.className = 'modal__cerrar';
-  boton.type = 'button';
-  boton.dataset.accion = 'cerrar';
-  boton.setAttribute('aria-label', 'Cerrar horario');
-
-  const icono = document.createElement('img');
-  icono.className = 'modal__icono-cerrar';
-  icono.src = 'assets/icons/cerrar.svg';
-  icono.alt = '';
-
-  boton.append(icono);
-
-  return boton;
-};
-
-const crearModal = (ptisItem) => {
-  const modal = document.createElement('article');
-  modal.className = 'modal';
-  modal.setAttribute('role', 'dialog');
-  modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-labelledby', ID_TITULO_HORARIO);
-
-  const fondo = document.createElement('div');
-  fondo.className = 'modal__fondo';
-  fondo.dataset.accion = 'cerrar';
-
-  const caja = document.createElement('div');
-  caja.className = 'modal__caja modal__caja--horario';
-
-  const cabecera = document.createElement('header');
-  cabecera.className = 'modal__cabecera';
-
-  const titulo = document.createElement('h2');
-  titulo.className = 'modal__titulo';
-  titulo.id = ID_TITULO_HORARIO;
-  titulo.textContent = `Horario de ${ptisItem.nombre}`;
-
-  const cuerpo = document.createElement('div');
-  cuerpo.className = 'modal__cuerpo';
-  cuerpo.append(crearHorario(ptisItem));
-
-  cabecera.append(titulo, crearBotonCerrar());
-  caja.append(cabecera, cuerpo);
-  modal.append(fondo, caja);
-
-  return modal;
-};
-
-let modalHorario = null;
-
-const cerrarHorario = () => {
-  if (!modalHorario) return;
-
-  modalHorario.remove();
-  modalHorario = null;
-};
-
-const mostrarHorario = (ficha) => {
-  const ptisItem = ptis.find((it) => String(it.id) === ficha.dataset.id);
-
-  if (!ptisItem) return;
-
-  cerrarHorario();
-  modalHorario = crearModal(ptisItem);
-  document.body.append(modalHorario);
 };
 
 cargarSolicitudes();
 cargarPtis();
-
-document.addEventListener('click', (e) => {
-  if (e.target.closest('[data-accion="cerrar"]')) {
-    cerrarHorario();
-    return;
-  }
-
-  const ficha = e.target.closest('.ficha-ptis');
-
-  if (!ficha) return;
-
-  mostrarHorario(ficha);
-});
 
 const cargarURL = async (coleccion, parametros) => {
   const url = `${window.location.pathname}?${parametros}`;
@@ -343,7 +196,9 @@ const cargarURL = async (coleccion, parametros) => {
 };
 const procesarBusqueda = async (e) => {
   const buscador = e.target.closest('#buscador-ptis');
-  if (!buscador) return;
+  if (!buscador) {
+    return null;
+  }
   const filtroDisponibles = document.querySelector('#filtro-disponibles');
   const filtroNombreAsc = document.querySelector('#filtro-nombre-asc');
   const filtroNombreDesc = document.querySelector('#filtro-nombre-desc');
@@ -361,7 +216,9 @@ const cargarFiltro = async (e) => {
     '#filtro-disponibles, #filtro-nombre-asc, #filtro-nombre-desc',
   );
 
-  if (!filtro) return;
+  if (!filtro) {
+    return null;
+  }
 
   const filtroDisponibles = document.querySelector('#filtro-disponibles');
   const filtroNombreAsc = document.querySelector('#filtro-nombre-asc');
