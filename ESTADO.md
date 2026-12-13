@@ -2,7 +2,7 @@
 
 ## Fase actual
 
-**Fase 2 en curso: solicitudes del alumnado.** Fase 0 y Fase 1 están cerradas.
+**Fase 3 en curso: PTIS conectado.** Fase 0, Fase 1 y Fase 2 están cerradas.
 
 ## Fase 0 ✅ cerrada — Refactorización de hitos previos
 
@@ -26,7 +26,7 @@
 | 5d | Corrección: cabecera de bienvenida solo en los inicios (a todo el ancho) y «Cerrar sesión» en el perfil (Figma 02/06/08/13/14) | ✅ Hecho (2026-12-13): 46 tests + E2E |
 | 5e | Corrección: círculos del login anclados a las esquinas (`#vista`/`login` a todo alto), icono ligero de Contacto y Contacto en la nav PTIS | ✅ Hecho (2026-12-13): 52 tests + E2E |
 
-## Fase 2 🔶 en curso — Solicitudes del alumnado
+## Fase 2 ✅ cerrada — Solicitudes del alumnado
 
 | Trozo | Contenido | Estado |
 |---|---|---|
@@ -36,7 +36,7 @@
 | 6d | Solicitud urgente: modal con cuenta atrás (cancelar / enviar ahora / autoenvío), `urgente: true` | ✅ Hecho (2026-12-13): 70 tests + E2E con temporizador real |
 | 6e | Corrección: pitido y vibración por segundo en la cuenta atrás urgente; aire inferior en el perfil | ✅ Hecho (2026-12-13): 71 tests + E2E con `AudioContext` instrumentado |
 
-## Fase 3 ⏳ — PTIS conectado
+## Fase 3 🔶 en curso — PTIS conectado
 
 | Trozo | Contenido | Estado |
 |---|---|---|
@@ -55,6 +55,12 @@
 | Trozo | Contenido | Estado |
 |---|---|---|
 | 11 | Limpieza final (placeholders restantes, perfiles completos), README del hito, verificación completa (tests, lint, build, E2E) y revisión de accesibilidad | ⏳ Pendiente |
+
+## Fase 6 ⏳ — Integración con iPasén real (fuera del MVP simulado)
+
+| Trozo | Contenido | Estado |
+|---|---|---|
+| 12 | Proxy backend hacia la API pública de Séneca/iPasén (login con credenciales y 2FA solo en servidor, token nunca en el navegador) para traer grupo/curso del alumno y, si el endpoint lo permite, sus espacios; sustitución progresiva del seed `usuarios` | ⏳ Pendiente |
 
 Actualiza este fichero al cerrar o desviar cada trozo. Al empezar una línea de
 trabajo fuera de la fase en curso, crea su fase nueva aquí antes de planificarla.
