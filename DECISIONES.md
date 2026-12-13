@@ -16,6 +16,10 @@ Ayuda de la IA: verificó la regla `.semana__dia--activo` en la CSS y fijó el c
 La CSS usa tokens en `:root` (escalas `--texto-*` y `--espacio-*` además de los colores existentes), todas las medidas en `rem` (622 valores `px` convertidos, quedan 0) y hooks BEM (`estado-carga`, `aviso-error--servidor`). El rojo se mantiene en urgencias y en errores de validación.
 Ayuda de la IA: ejecutó la conversión ÷16 y verificó con capturas antes/después de hash idéntico que no hay cambio visual.
 
+2026-12-13 · Trozo 4 · AGENTS.md como instrucción del proyecto
+Eligió crear `AGENTS.md` como contrato para futuras sesiones: método DAWFS obligatorio, TDD con Vitest y webapp-testing, seguridad con `security-best-practices`, comandos pnpm/Parcel, arquitectura y decisiones del MVP. Se adelantó su creación al Trozo 0.
+Ayuda de la IA: redactó el texto breve y verificó cada comando contra los scripts reales tras la migración a pnpm.
+
 2026-12-13 · Trozo 5a · Shell SPA y router por hash
 Se eligió una shell única con router por hash (`#/login`, `#/ptis`, `#/ptis/:id`) y guardas de sesión/rol en el router, migrando login, lista y detalle PTIS como primeras vistas.
 Ayuda de la IA: separó el router genérico (con limpieza de vista) de las guardas de `app.js` y lo fijó con tests en rojo.
