@@ -22,6 +22,14 @@ const contenedor = document.querySelector('#vista');
 const pie = document.querySelector('.app__footer');
 const navAlumno = document.querySelector('#nav-alumno');
 const navPtis = document.querySelector('#nav-ptis');
+const navCheckin = document.querySelector('#nav-checkin');
+
+const actualizarNavs = (ruta, usuario) => {
+  const esCheckin = ruta?.nombre === 'checkin';
+  navCheckin.hidden = !esCheckin;
+  navAlumno.hidden = esCheckin || usuario?.rol === 'PTIS';
+  navPtis.hidden = esCheckin || usuario?.rol !== 'PTIS';
+};
 const enlacesNav = document.querySelectorAll('.nav__enlace');
 
 const marcarNav = (nombre) => {
@@ -44,6 +52,7 @@ const renderizar = async (ruta) => {
   marcarNav(ruta?.nombre);
 
   if (!ruta) {
+    navCheckin.hidden = true;
     return { elemento: crearVistaNoEncontrada() };
   }
 
@@ -56,8 +65,7 @@ const renderizar = async (ruta) => {
 
   const usuario = obtenerUsuario();
 
-  navAlumno.hidden = usuario?.rol === 'PTIS';
-  navPtis.hidden = usuario?.rol !== 'PTIS';
+  actualizarNavs(ruta, usuario);
 
   if (!usuario) {
     return { redireccion: '#/login' };

@@ -76,6 +76,10 @@ Ayuda de la IA: contrastó el frame 07 descargado del canvas `8:2`, fijó las re
 Eligió que el recordatorio de check-in sea una notificación del navegador (`Notification API`, con permiso pedido al guardar el horario con el recordatorio activo), además del aviso visible en la pantalla de check-in —donde está el PTIS sin check-in, no en el inicio, al que no llega hasta hacer check-in—. Solo salta una vez por momento (tag `recordatorio-checkin`) y se reevalúa cada minuto mientras la pantalla está montada.
 Ayuda de la IA: fijó el helper puro, el permiso y la notificación única con tests en rojo, y lo verificó en el navegador con la API de notificaciones instrumentada.
 
+2026-12-13 · Corrección 7b · Footer reducido en la pantalla de check-in
+Eligió que la pantalla de check-in muestre solo Contacto, Horario, Rutinas y Perfil en el footer: el PTIS sin check-in puede ajustar su horario/recordatorio desde el perfil sin llegar a la bandeja de solicitudes, que queda para cuando está dentro.
+Ayuda de la IA: auditó las referencias a los HTML legacy antes de borrarlos y verificó en el navegador la conmutación de navs en ambos estados.
+
 2026-12-13 · Plan · Integración con iPasén como fase del MVP
 Eligió reflejar en `ESTADO.md` la integración real con iPasén como fase propia dentro del MVP, antes del cierre: la API pública de Séneca exige credenciales y 2FA reales, así que cualquier conexión pasa por un proxy backend que guarde el token en servidor y exponga solo los datos necesarios (p. ej. grupo/curso del alumno), sin credenciales en el navegador.
 Ayuda de la IA: comprobó en el repo `boraita/ipasen_mcp` que no hay endpoint de aulas y que `school_info` sí expone curso y grupo por alumno.
