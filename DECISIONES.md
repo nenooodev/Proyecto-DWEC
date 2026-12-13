@@ -35,3 +35,7 @@ Ayuda de la IA: detectó en el E2E que la excepción pública contradecía esa r
 2026-12-13 · Corrección · Nav diferenciada por rol
 La navegación inferior sigue el Figma (capturas 08/09): alumnado Inicio/PTIS/Contacto/Perfil y PTIS Inicio/Solicitudes/Horario/Perfil, conmutadas por rol en la shell.
 Ayuda de la IA: contrastó el diseño con capturas descargadas del canvas `8:2` y con el nav legacy del inicio PTIS.
+
+2026-12-13 · Corrección · Cabecera solo en el home y salir desde el perfil
+Eligió que la cabecera de bienvenida (`Hola, …`) solo aparezca en las pantallas de inicio de cada rol, como en el Figma (frames 02/08), y que el botón «Cerrar sesión» viva en el perfil (frames 06/13), no en una cabecera global de la shell.
+Ayuda de la IA: verificó las capturas 02/06/13/14 del canvas `8:2` y fijó el comportamiento con tests en rojo.

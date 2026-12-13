@@ -1,7 +1,7 @@
 import { obtenerUno } from './almacen.js';
 import { crearVistaDetalle, crearVistaError } from './detalle-ptis.js';
 import { crearRouter } from './router.js';
-import { actualizarCabecera, obtenerUsuario } from './sesion.js';
+import { obtenerUsuario } from './sesion.js';
 import {
   crearVistaInicioAlumno,
   crearVistaInicioPtis,
@@ -16,7 +16,6 @@ import { crearVistaListaPtis } from './views/ptis.js';
 import { crearVistaSolicitudes } from './views/solicitudes.js';
 
 const contenedor = document.querySelector('#vista');
-const cabecera = document.querySelector('.cabecera-perfil');
 const pie = document.querySelector('.app__footer');
 const navAlumno = document.querySelector('#nav-alumno');
 const navPtis = document.querySelector('#nav-ptis');
@@ -39,7 +38,6 @@ const marcarNav = (nombre) => {
 };
 
 const renderizar = async (ruta) => {
-  actualizarCabecera();
   marcarNav(ruta?.nombre);
 
   if (!ruta) {
@@ -47,12 +45,10 @@ const renderizar = async (ruta) => {
   }
 
   if (ruta.nombre === 'login') {
-    cabecera.hidden = true;
     pie.hidden = true;
     return { elemento: crearVistaLogin() };
   }
 
-  cabecera.hidden = false;
   pie.hidden = false;
 
   const usuario = obtenerUsuario();
@@ -81,11 +77,11 @@ const renderizar = async (ruta) => {
   }
 
   if (ruta.nombre === 'inicio') {
-    return { elemento: crearVistaInicioAlumno() };
+    return { elemento: crearVistaInicioAlumno(usuario) };
   }
 
   if (ruta.nombre === 'inicio-ptis') {
-    return { elemento: crearVistaInicioPtis() };
+    return { elemento: crearVistaInicioPtis(usuario) };
   }
 
   if (ruta.nombre === 'lista-ptis') {

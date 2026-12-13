@@ -2,14 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const montarCabecera = () => {
-  document.body.innerHTML = `
-    <header class="cabecera-perfil">
-      <span class="cabecera-perfil__avatar" aria-hidden="true">IN</span>
-      <div class="cabecera-perfil__info">
-        <p class="cabecera-perfil__nombre">Hola</p>
-        <p class="cabecera-perfil__rol">Sin rol</p>
-      </div>
-    </header>`;
+  document.body.innerHTML = '';
 };
 
 describe('sesión', () => {
@@ -41,7 +34,7 @@ describe('sesión', () => {
     expect(window.location.hash).toBe('#/login');
   });
 
-  it('con sesión de PTIS pinta nombre, rol y botón Salir', async () => {
+  it('con sesión no crea ningún botón de cerrar sesión por su cuenta', async () => {
     sessionStorage.setItem(
       'usuario',
       JSON.stringify({ usuario: 'javier', rol: 'PTIS' }),
@@ -49,15 +42,7 @@ describe('sesión', () => {
 
     await import('../js/sesion.js');
 
-    expect(
-      document.querySelector('.cabecera-perfil__nombre').textContent,
-    ).toBe('Hola, javier');
-    expect(document.querySelector('.cabecera-perfil__rol').textContent).toBe(
-      'PTIS',
-    );
-    expect(
-      document.querySelector('[data-accion-sesion="cerrar"]').textContent,
-    ).toBe('Salir');
+    expect(document.querySelector('[data-accion-sesion="cerrar"]')).toBeNull();
   });
 
   it('con JSON inválido en sessionStorage no lanza ni abre la modal', async () => {
@@ -68,20 +53,7 @@ describe('sesión', () => {
     expect(document.querySelector('.modal-sesion')).toBeNull();
   });
 
-  it('con la sesión solo en localStorage también pinta la cabecera', async () => {
-    localStorage.setItem(
-      'usuario',
-      JSON.stringify({ usuario: 'marta', rol: 'alumno' }),
-    );
-
-    await import('../js/sesion.js');
-
-    expect(
-      document.querySelector('.cabecera-perfil__nombre').textContent,
-    ).toBe('Hola, marta');
-  });
-
-  it('Salir borra la sesión guardada en ambos almacenamientos', async () => {
+  it('Cerrar sesión borra la sesión guardada en ambos almacenamientos', async () => {
     sessionStorage.setItem(
       'usuario',
       JSON.stringify({ usuario: 'anaa', rol: 'alumno' }),
@@ -89,6 +61,10 @@ describe('sesión', () => {
     localStorage.setItem(
       'usuario',
       JSON.stringify({ usuario: 'anaa', rol: 'alumno' }),
+    );
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<button type="button" data-accion-sesion="cerrar">Cerrar sesión</button>',
     );
     await import('../js/sesion.js');
 

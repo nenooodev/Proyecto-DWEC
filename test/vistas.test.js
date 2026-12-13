@@ -178,6 +178,43 @@ describe('vista de perfil', () => {
     expect(vista.textContent).toContain('ana@ejemplo.com');
     expect(vista.textContent).toContain('Alumno');
     expect(vista.textContent).not.toContain('Invitado');
+    expect(
+      vista.querySelector('button[data-accion-sesion="cerrar"]').textContent,
+    ).toBe('Cerrar sesión');
+  });
+});
+
+describe('cabecera de bienvenida en los inicios', () => {
+  it('el inicio de alumnado la lleva sin botón de cerrar sesión', async () => {
+    const { crearVistaInicioAlumno } = await import('../js/views/inicio.js');
+
+    const vista = crearVistaInicioAlumno({
+      usuario: 'anaa',
+      rol: 'alumno',
+    });
+
+    expect(vista.querySelector('.cabecera-perfil__nombre').textContent).toBe(
+      'Hola, anaa',
+    );
+    expect(vista.querySelector('.cabecera-perfil__rol').textContent).toBe(
+      'Alumno',
+    );
+    expect(vista.querySelector('[data-accion-sesion]')).toBeNull();
+  });
+
+  it('el inicio PTIS la lleva con su clase propia y rol PTIS', async () => {
+    const { crearVistaInicioPtis } = await import('../js/views/inicio.js');
+
+    const vista = crearVistaInicioPtis({ usuario: 'javier', rol: 'PTIS' });
+
+    expect(vista.querySelector('.cabecera-perfil--ptis')).not.toBeNull();
+    expect(vista.querySelector('.cabecera-perfil__nombre').textContent).toBe(
+      'Hola, javier',
+    );
+    expect(vista.querySelector('.cabecera-perfil__rol').textContent).toBe(
+      'PTIS',
+    );
+    expect(vista.querySelector('[data-accion-sesion]')).toBeNull();
   });
 });
 

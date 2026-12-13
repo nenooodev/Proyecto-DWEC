@@ -18,6 +18,7 @@
 | 5a | Shell SPA + router por hash (login, inicio por rol, lista y detalle PTIS) | ✅ Hecho (2026-12-13): 33 tests + E2E sin recarga |
 | 5b | Migrar solicitudes, detalle de solicitud, contacto, mensajes y perfil a la shell; fuera Ayuda y páginas legacy | ✅ Hecho (2026-12-13): 44 tests + E2E de alcanzabilidad completa |
 | 5c | Correcciones: iconos SVG con `new URL()` de Parcel, nav por rol según Figma, Contacto/Mensajes con sesión, `DECISIONES.md` al día | ✅ Hecho (2026-12-13): 45 tests + E2E |
+| 5d | Corrección: cabecera de bienvenida solo en los inicios y «Cerrar sesión» en el perfil (Figma 02/06/08/13/14) | ✅ Hecho (2026-12-13): 46 tests + E2E |
 | 5+ | Backlog SPA del MVP (solicitudes, urgentes, check-in, horarios, rutinas) | ⏳ Pendiente |
 
 Actualiza este fichero al cerrar o desviar cada trozo.

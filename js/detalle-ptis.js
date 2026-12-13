@@ -1,6 +1,7 @@
 const iconoPuntoGris = new URL('../assets/icons/punto-gris.svg', import.meta.url).href;
 const iconoPuntoVerde = new URL('../assets/icons/punto-verde.svg', import.meta.url).href;
 const iconoPuntoVerdeGrande = new URL('../assets/icons/punto-verde-grande.svg', import.meta.url).href;
+const iconoVolver = new URL('../assets/icons/volver.svg', import.meta.url).href;
 
 const DIAS_SEMANA = [
   'Domingo',
@@ -252,7 +253,27 @@ export const crearVistaDetalle = (ptisItem, ahora = new Date()) => {
     horario.append(cabeceraHorario, parrafoFecha, semana, vacio);
   }
   seccionHorario.append(horario);
-  vista.append(seccionPerfil, seccionHorario);
+  const barra = document.createElement('header');
+  barra.className = 'barra-superior';
+
+  const volver = document.createElement('a');
+  volver.className = 'barra-superior__volver';
+  volver.href = '#/ptis';
+  volver.setAttribute('aria-label', 'Volver al listado de PTIS');
+
+  const iconoVolverImg = document.createElement('img');
+  iconoVolverImg.src = iconoVolver;
+  iconoVolverImg.alt = '';
+
+  volver.append(iconoVolverImg);
+
+  const tituloBarra = document.createElement('h1');
+  tituloBarra.className = 'barra-superior__titulo';
+  tituloBarra.textContent = 'Detalle de PTIS';
+
+  barra.append(volver, tituloBarra);
+
+  vista.append(barra, seccionPerfil, seccionHorario);
 
   return vista;
 };

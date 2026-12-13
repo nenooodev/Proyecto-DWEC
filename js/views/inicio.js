@@ -52,7 +52,44 @@ const crearAccesoOpcion = ({ clase, href, icono, titulo }) => {
   return enlace;
 };
 
-export const crearVistaInicioAlumno = () => {
+const obtenerIniciales = (usuario) =>
+  usuario
+    .split(' ')
+    .filter(Boolean)
+    .map((palabra) => palabra[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+const crearCabeceraPerfil = (usuario, modificador = '') => {
+  const cabecera = document.createElement('div');
+  cabecera.className = modificador
+    ? `cabecera-perfil ${modificador}`
+    : 'cabecera-perfil';
+
+  const avatar = document.createElement('span');
+  avatar.className = 'cabecera-perfil__avatar';
+  avatar.ariaHidden = 'true';
+  avatar.textContent = obtenerIniciales(usuario.usuario);
+
+  const info = document.createElement('div');
+  info.className = 'cabecera-perfil__info';
+
+  const nombre = document.createElement('p');
+  nombre.className = 'cabecera-perfil__nombre';
+  nombre.textContent = `Hola, ${usuario.usuario}`;
+
+  const rol = document.createElement('p');
+  rol.className = 'cabecera-perfil__rol';
+  rol.textContent = usuario.rol === 'PTIS' ? 'PTIS' : 'Alumno';
+
+  info.append(nombre, rol);
+  cabecera.append(avatar, info);
+
+  return cabecera;
+};
+
+export const crearVistaInicioAlumno = (usuario) => {
   const elemento = document.createElement('div');
   elemento.className = 'inicio';
 
@@ -85,11 +122,11 @@ export const crearVistaInicioAlumno = () => {
     }),
   );
 
-  elemento.append(titulo, acciones);
+  elemento.append(crearCabeceraPerfil(usuario), titulo, acciones);
   return elemento;
 };
 
-export const crearVistaInicioPtis = () => {
+export const crearVistaInicioPtis = (usuario) => {
   const elemento = document.createElement('div');
   elemento.className = 'inicio-ptis';
 
@@ -122,7 +159,11 @@ export const crearVistaInicioPtis = () => {
     }),
   );
 
-  elemento.append(titulo, acciones);
+  elemento.append(
+    crearCabeceraPerfil(usuario, 'cabecera-perfil--ptis'),
+    titulo,
+    acciones,
+  );
   return elemento;
 };
 
