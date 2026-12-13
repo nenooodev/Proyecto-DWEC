@@ -341,6 +341,29 @@ input:focus-visible {
   width: 100%;
 }
 
+/* Vista de solicitud de asistencia (bloque solicitar) */
+.solicitar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2xl);
+}
+
+.solicitar__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-m);
+  margin-inline: var(--espacio-2xl);
+  padding: var(--espacio-xl);
+  border-radius: 1.5rem;
+  background: var(--color-superficie);
+}
+
+.solicitar__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-l);
+}
+
 /* --------------------------------------------------------------------------
    5. Aviso urgente (bloque aviso-urgente)
    -------------------------------------------------------------------------- */

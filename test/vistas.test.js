@@ -19,6 +19,19 @@ const SOLICITUD_2 = {
   localizacion: 'Vestuarios del gimnasio',
 };
 
+const SOLICITUD_3 = {
+  id: 3,
+  titulo: 'Ir al baño',
+  observacion: 'Estoy en el recreo.',
+  alumno: { foto: 'http://imagen.png', nombre: 'anaa' },
+  hora: '11:20',
+  localizacion: 'Aula 2ºB',
+  urgente: false,
+  estado: 'pendiente',
+  fecha: '2026-12-13T11:20:00.000Z',
+  alumnoId: 1,
+};
+
 const clon = (valor) => JSON.parse(JSON.stringify(valor));
 
 describe('vista de solicitudes recibidas', () => {
@@ -27,7 +40,7 @@ describe('vista de solicitudes recibidas', () => {
       'fetch',
       vi.fn(async () => ({
         ok: true,
-        json: async () => clon([SOLICITUD_1, SOLICITUD_2]),
+        json: async () => clon([SOLICITUD_1, SOLICITUD_2, SOLICITUD_3]),
       })),
     );
   });
@@ -44,7 +57,8 @@ describe('vista de solicitudes recibidas', () => {
 
     const vista = await crearVistaSolicitudes();
 
-    expect(vista.querySelectorAll('.ficha-solicitud').length).toBe(2);
+    expect(vista.querySelectorAll('.ficha-solicitud').length).toBe(3);
+    expect(vista.textContent).toContain('anaa');
     expect(vista.querySelector('.ficha-solicitud').getAttribute('href')).toBe(
       '#/solicitudes/1',
     );
@@ -165,6 +179,19 @@ describe('vista de mensajes de contacto', () => {
 });
 
 describe('vista de perfil', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => [
+          { id: 1, nombre: 'Aula 2ºB' },
+          { id: 2, nombre: 'Biblioteca' },
+        ],
+      })),
+    );
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.innerHTML = '';
@@ -175,7 +202,7 @@ describe('vista de perfil', () => {
   it('muestra los datos de la sesión sin apodar a nadie invitado', async () => {
     const { crearVistaPerfil } = await import('../js/views/perfil.js');
 
-    const vista = crearVistaPerfil({
+    const vista = await crearVistaPerfil({
       usuario: 'anaa',
       correo: 'ana@ejemplo.com',
       rol: 'alumno',
@@ -191,16 +218,26 @@ describe('vista de perfil', () => {
   });
 
   it('el alumnado edita su ubicación usual y se refresca la sesión', async () => {
-    const fetchMock = vi.fn(async () => ({
-      ok: true,
-      json: async () => ({
-        id: 1,
-        usuario: 'anaa',
-        correo: 'ana@ejemplo.com',
-        rol: 'alumno',
-        ubicacionUsual: 'Biblioteca',
-      }),
-    }));
+    const fetchMock = vi.fn(async (url) =>
+      url.includes('/aulas')
+        ? {
+            ok: true,
+            json: async () => [
+              { id: 1, nombre: 'Aula 2ºB' },
+              { id: 2, nombre: 'Biblioteca' },
+            ],
+          }
+        : {
+            ok: true,
+            json: async () => ({
+              id: 1,
+              usuario: 'anaa',
+              correo: 'ana@ejemplo.com',
+              rol: 'alumno',
+              ubicacionUsual: 'Biblioteca',
+            }),
+          },
+    );
     vi.stubGlobal('fetch', fetchMock);
     sessionStorage.setItem(
       'usuario',
@@ -208,21 +245,21 @@ describe('vista de perfil', () => {
         id: 1,
         usuario: 'anaa',
         rol: 'alumno',
-        ubicacionUsual: 'Aula 2ºB · Planta baja',
+        ubicacionUsual: 'Aula 2ºB',
       }),
     );
     const { crearVistaPerfil } = await import('../js/views/perfil.js');
-    const vista = crearVistaPerfil({
+    const vista = await crearVistaPerfil({
       id: 1,
       usuario: 'anaa',
       correo: 'ana@ejemplo.com',
       rol: 'alumno',
-      ubicacionUsual: 'Aula 2ºB · Planta baja',
+      ubicacionUsual: 'Aula 2ºB',
     });
     document.body.append(vista);
 
     expect(vista.querySelector('#ubicacion-usual').value).toBe(
-      'Aula 2ºB · Planta baja',
+      'Aula 2ºB',
     );
 
     vista.querySelector('#ubicacion-usual').value = 'Biblioteca';
@@ -251,11 +288,11 @@ describe('vista de perfil', () => {
       id: 1,
       usuario: 'anaa',
       rol: 'alumno',
-      ubicacionUsual: 'Aula 2ºB · Planta baja',
+      ubicacionUsual: 'Aula 2ºB',
     };
     sessionStorage.setItem('usuario', JSON.stringify(sesionPrevia));
     const { crearVistaPerfil } = await import('../js/views/perfil.js');
-    const vista = crearVistaPerfil(sesionPrevia);
+    const vista = await crearVistaPerfil(sesionPrevia);
     document.body.append(vista);
 
     vista.querySelector('#ubicacion-usual').value = 'Biblioteca';
@@ -274,7 +311,7 @@ describe('vista de perfil', () => {
   it('el perfil PTIS no muestra el formulario de ubicación', async () => {
     const { crearVistaPerfil } = await import('../js/views/perfil.js');
 
-    const vista = crearVistaPerfil({
+    const vista = await crearVistaPerfil({
       id: 2,
       usuario: 'javier',
       correo: 'javier@ejemplo.com',
@@ -332,6 +369,151 @@ describe('vista de login', () => {
     expect(vista.querySelector('a[href="#/contacto"]')).toBeNull();
     expect(vista.querySelector('.login__titulo').textContent).toBe(
       'Bienvenido de nuevo.',
+    );
+  });
+});
+
+describe('vista de solicitar asistencia', () => {
+  const USUARIA = {
+    id: 1,
+    usuario: 'anaa',
+    correo: 'ana@ejemplo.com',
+    rol: 'alumno',
+    ubicacionUsual: 'Aula 2ºB',
+  };
+
+  let enviosPost;
+  let fallarPost;
+
+  beforeEach(() => {
+    enviosPost = [];
+    fallarPost = false;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        if (url.includes('/aulas')) {
+          return {
+            ok: true,
+            json: async () => [
+              { id: 1, nombre: 'Aula 2ºB' },
+              { id: 2, nombre: 'Biblioteca' },
+            ],
+          };
+        }
+        if (opciones?.method === 'POST') {
+          if (fallarPost) {
+            return { ok: false, status: 500 };
+          }
+          enviosPost.push(JSON.parse(opciones.body));
+          return { ok: true, json: async () => ({ id: 7 }) };
+        }
+        return { ok: true, json: async () => ({}) };
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  const enviar = async (usuario, { caso, ubicacion, observacion }) => {
+    const { crearVistaSolicitar } = await import(
+      '../js/views/solicitar.js'
+    );
+    const vista = await crearVistaSolicitar(usuario);
+    document.body.append(vista);
+    vista.querySelector('#caso').value = caso;
+    vista.querySelector('#ubicacion-solicitud').value = ubicacion;
+    vista.querySelector('#observacion').value = observacion;
+    vista
+      .querySelector('form')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    return vista;
+  };
+
+  it('precarga las aulas y ofrece la ubicación usual como opción por defecto', async () => {
+    const { crearVistaSolicitar } = await import(
+      '../js/views/solicitar.js'
+    );
+
+    const vista = await crearVistaSolicitar(USUARIA);
+    const opciones = [
+      ...vista.querySelectorAll('#ubicacion-solicitud option'),
+    ].map((opcion) => opcion.textContent);
+
+    expect(opciones).toContain('Biblioteca');
+    expect(opciones[0]).toContain('Aula 2ºB');
+  });
+
+  it('sin elegir ubicación envía la usual con el modelo de datos nuevo', async () => {
+    const vista = await enviar(USUARIA, {
+      caso: 'Ir al baño',
+      ubicacion: '',
+      observacion: 'Estoy en el recreo y necesito asistencia.',
+    });
+
+    await vi.waitFor(() => {
+      expect(enviosPost.length).toBe(1);
+    });
+    const [cuerpo] = enviosPost;
+    expect(cuerpo.titulo).toBe('Ir al baño');
+    expect(cuerpo.localizacion).toBe('Aula 2ºB');
+    expect(cuerpo.alumnoId).toBe(1);
+    expect(cuerpo.alumno.nombre).toBe('anaa');
+    expect(cuerpo.urgente).toBe(false);
+    expect(cuerpo.estado).toBe('pendiente');
+    expect(Number.isNaN(Date.parse(cuerpo.fecha))).toBe(false);
+    expect(cuerpo.hora).toMatch(/^\d{2}:\d{2}$/);
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#solicitud-exito').hidden).toBe(false);
+    });
+  });
+
+  it('la ubicación elegida en el select manda sobre la usual', async () => {
+    await enviar(USUARIA, {
+      caso: 'Ayuda con ropa',
+      ubicacion: 'Biblioteca',
+      observacion: '',
+    });
+
+    await vi.waitFor(() => {
+      expect(enviosPost.length).toBe(1);
+    });
+    expect(enviosPost[0].localizacion).toBe('Biblioteca');
+  });
+
+  it('sin ubicación elegida ni usual muestra error y no envía', async () => {
+    const vista = await enviar(
+      { ...USUARIA, ubicacionUsual: undefined },
+      { caso: 'Ir al baño', ubicacion: '', observacion: '' },
+    );
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#error-ubicacion-solicitud').hidden).toBe(
+        false,
+      );
+    });
+    expect(enviosPost.length).toBe(0);
+  });
+
+  it('si la API falla muestra error general y conserva lo escrito', async () => {
+    fallarPost = true;
+
+    const vista = await enviar(USUARIA, {
+      caso: 'Subir a ATECA',
+      ubicacion: 'Biblioteca',
+      observacion: 'Necesito subir en el ascensor',
+    });
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#solicitud-error').textContent).toBe(
+        'No se pudo enviar la solicitud. Inténtalo de nuevo más tarde.',
+      );
+    });
+    expect(vista.querySelector('#caso').value).toBe('Subir a ATECA');
+    expect(vista.querySelector('#observacion').value).toBe(
+      'Necesito subir en el ascensor',
     );
   });
 });

@@ -5,7 +5,13 @@ const db = JSON.parse(readFileSync(new URL('../db.json', import.meta.url), 'utf8
 
 describe('modelo de datos del seed', () => {
   it('expone las colecciones de la API', () => {
-    for (const coleccion of ['ptis', 'solicitudes', 'usuarios', 'mensajes']) {
+    for (const coleccion of [
+      'ptis',
+      'solicitudes',
+      'usuarios',
+      'mensajes',
+      'aulas',
+    ]) {
       expect(Array.isArray(db[coleccion]), coleccion).toBe(true);
       expect(db[coleccion].length).toBeGreaterThan(0);
     }

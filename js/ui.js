@@ -2,9 +2,13 @@ const iconoRelojTenue = new URL('../assets/icons/reloj-tenue.svg', import.meta.u
 const iconoSeparador = new URL('../assets/icons/separador.svg', import.meta.url).href;
 import { obtenerTodos } from './almacen.js';
 const obtenerIniciales = (nombreCompleto) => {
-  const [nombre, primerApellido] = nombreCompleto.trim().split(/\s+/);
+  const palabras = nombreCompleto.trim().split(/\s+/).filter(Boolean);
 
-  return `${nombre[0]}${primerApellido[0]}`.toUpperCase();
+  if (palabras.length === 1) {
+    return palabras[0].slice(0, 2).toUpperCase();
+  }
+
+  return `${palabras[0][0]}${palabras[1][0]}`.toUpperCase();
 };
 
 const cargarResumenPTIS = (PTIS, raiz = document) => {

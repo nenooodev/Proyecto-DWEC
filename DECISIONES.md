@@ -51,3 +51,7 @@ Ayuda de la IA: reestructuró `ESTADO.md` por fases, migró el seed con script y
 2026-12-13 · Trozo 6b · Ubicación usual en el perfil del alumnado
 Eligió guardar la ubicación usual en el registro `usuarios` mediante `PATCH` y refrescar la copia de la sesión en el almacenamiento activo, para usarla como valor por defecto al solicitar asistencia.
 Ayuda de la IA: fijó el comportamiento con tests en rojo (guardado, error de API sin tocar la sesión y perfil PTIS sin formulario) y lo verificó con un PATCH real en el navegador.
+
+2026-12-13 · Trozo 6c · Solicitar asistencia con select de aulas
+Tras revisar el repo `boraita/ipasen_mcp` (API pública de Séneca con credenciales reales: no hay endpoint de aulas/espacios del centro, solo calendario, becas, tablón y servicios), eligió un select de aulas alimentado por una colección `aulas` del seed para la ubicación usual (6b) y la de cada solicitud, evitando ubicaciones libres erróneas. La solicitud se crea con el `alumnoId` numérico de la sesión, `urgente: false` y `estado: 'pendiente'`.
+Ayuda de la IA: investigó el repo palmo a palmo, fijó el body y los fallbacks con tests en rojo, y cazó en el E2E un crash real de `obtenerIniciales` con nombres de una palabra, corregido en el mismo trozo.

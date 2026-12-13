@@ -1,4 +1,4 @@
-import { actualizar } from '../almacen.js';
+import { actualizar, obtenerTodos } from '../almacen.js';
 
 const obtenerIniciales = (usuario) =>
   usuario
@@ -19,7 +19,7 @@ const refrescarSesion = (usuarioActualizado) => {
   }
 };
 
-const crearFormularioUbicacion = (usuario) => {
+const crearFormularioUbicacion = async (usuario) => {
   const formulario = document.createElement('form');
   formulario.className = 'perfil__formulario';
 
@@ -28,13 +28,30 @@ const crearFormularioUbicacion = (usuario) => {
   etiqueta.htmlFor = 'ubicacion-usual';
   etiqueta.textContent = 'Ubicación usual';
 
-  const entrada = document.createElement('input');
+  const entrada = document.createElement('select');
   entrada.className = 'campo__entrada';
   entrada.id = 'ubicacion-usual';
   entrada.name = 'ubicacionUsual';
-  entrada.type = 'text';
-  entrada.placeholder = 'Ej.: Aula 2ºB · Planta baja';
-  entrada.maxLength = 80;
+
+  const opcionVacia = document.createElement('option');
+  opcionVacia.value = '';
+  opcionVacia.textContent = 'Selecciona un aula';
+  entrada.append(opcionVacia);
+
+  let aulas;
+  try {
+    aulas = await obtenerTodos('aulas');
+  } catch {
+    aulas = [];
+  }
+
+  for (const aula of aulas) {
+    const opcion = document.createElement('option');
+    opcion.value = aula.nombre;
+    opcion.textContent = aula.nombre;
+    entrada.append(opcion);
+  }
+
   entrada.value = usuario.ubicacionUsual ?? '';
 
   const error = document.createElement('p');
@@ -68,7 +85,7 @@ const crearFormularioUbicacion = (usuario) => {
   return formulario;
 };
 
-export const crearVistaPerfil = (usuario) => {
+export const crearVistaPerfil = async (usuario) => {
   const elemento = document.createElement('div');
   elemento.className = 'perfil';
 
@@ -113,7 +130,7 @@ export const crearVistaPerfil = (usuario) => {
   elemento.append(avatar, nombre, rol, lista);
 
   if (usuario.rol !== 'PTIS') {
-    elemento.append(crearFormularioUbicacion(usuario));
+    elemento.append(await crearFormularioUbicacion(usuario));
   }
 
   elemento.append(cerrarSesion);

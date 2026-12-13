@@ -393,7 +393,7 @@
       "fechaNacimiento": "2004-03-12",
       "condiciones": true,
       "rol": "alumno",
-      "ubicacionUsual": "Aula 2ºB · Planta baja"
+      "ubicacionUsual": "Aula 2ºB"
     },
     {
       "id": 2,
@@ -424,6 +424,60 @@
       "tipoMotivo": "Propuesta de mejora",
       "motivo": "Sería útil que el centro pudiera avisar por voz cuando un PTIS está en el centro.",
       "fecha": "2026-11-21T12:05:00.000Z"
+    }
+  ],
+  "aulas": [
+    {
+      "id": 1,
+      "nombre": "Aula 1ºA"
+    },
+    {
+      "id": 2,
+      "nombre": "Aula 1ºB"
+    },
+    {
+      "id": 3,
+      "nombre": "Aula 2ºB"
+    },
+    {
+      "id": 4,
+      "nombre": "Aula 3ºA"
+    },
+    {
+      "id": 5,
+      "nombre": "Aula 2ºDAW"
+    },
+    {
+      "id": 6,
+      "nombre": "Aula PT"
+    },
+    {
+      "id": 7,
+      "nombre": "Biblioteca"
+    },
+    {
+      "id": 8,
+      "nombre": "Gimnasio"
+    },
+    {
+      "id": 9,
+      "nombre": "Vestuarios del gimnasio"
+    },
+    {
+      "id": 10,
+      "nombre": "ATECA"
+    },
+    {
+      "id": 11,
+      "nombre": "Taller"
+    },
+    {
+      "id": 12,
+      "nombre": "Pasillo de la primera planta"
+    },
+    {
+      "id": 13,
+      "nombre": "Patio"
     }
   ]
 }

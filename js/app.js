@@ -13,6 +13,7 @@ import { crearVistaLogin } from './views/login.js';
 import { crearVistaMensajes } from './views/mensajes.js';
 import { crearVistaPerfil } from './views/perfil.js';
 import { crearVistaListaPtis } from './views/ptis.js';
+import { crearVistaSolicitar } from './views/solicitar.js';
 import { crearVistaSolicitudes } from './views/solicitudes.js';
 
 const contenedor = document.querySelector('#vista');
@@ -76,6 +77,10 @@ const renderizar = async (ruta) => {
     return { redireccion: '#/' };
   }
 
+  if (ruta.nombre === 'solicitar' && usuario.rol === 'PTIS') {
+    return { redireccion: '#/inicio-ptis' };
+  }
+
   if (ruta.nombre === 'inicio') {
     return { elemento: crearVistaInicioAlumno(usuario) };
   }
@@ -116,7 +121,11 @@ const renderizar = async (ruta) => {
   }
 
   if (ruta.nombre === 'perfil') {
-    return { elemento: crearVistaPerfil(usuario) };
+    return { elemento: await crearVistaPerfil(usuario) };
+  }
+
+  if (ruta.nombre === 'solicitar') {
+    return { elemento: await crearVistaSolicitar(usuario) };
   }
 
   try {
