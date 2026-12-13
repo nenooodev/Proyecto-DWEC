@@ -1,1 +1,15 @@
 /node_modules
+/dist
+/.parcel-cache
+
+# Skills de agentes (instaladas con la CLI de skills, no commitear)
+/.agents/
+skills-lock.json
+/.playwright-cli/
+/.playwright/
+/.opencode/skills/*
+!/.opencode/skills/metodo-dawfs/
+!/.opencode/skills/metodo-dawfs/**
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+.mgwrc
