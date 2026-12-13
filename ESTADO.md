@@ -2,7 +2,16 @@
 
 ## Fase actual
 
-**Fase 3 en curso: PTIS conectado.** Fase 0, Fase 1 y Fase 2 están cerradas.
+**Fase 4 en curso: Horario y rutinas.** Fase 0, Fase 1, Fase 2 y Fase 3 están cerradas.
+
+## Parada al cerrar la sesión (2026-12-13)
+
+- Último trozo completado: **9 (horario editable)**, commit `0c5ad9f` en `hito4`,
+  pusheado. Suite: 97 tests en verde; lint sin errores; build OK.
+- Siguiente paso: **Trozo 10 (rutinas)**, con el plan presentado en la
+  conversación y pendiente de aprobación del estudio.
+- Pregunta de defensa del Trozo 9 pendiente de responder mañana.
+- Árbol de trabajo limpio y sin servidores levantados al cerrar la sesión.
 
 ## Fase 0 ✅ cerrada — Refactorización de hitos previos
 
@@ -36,7 +45,7 @@
 | 6d | Solicitud urgente: modal con cuenta atrás (cancelar / enviar ahora / autoenvío), `urgente: true` | ✅ Hecho (2026-12-13): 70 tests + E2E con temporizador real |
 | 6e | Corrección: pitido y vibración por segundo en la cuenta atrás urgente; aire inferior en el perfil | ✅ Hecho (2026-12-13): 71 tests + E2E con `AudioContext` instrumentado |
 
-## Fase 3 🔶 en curso — PTIS conectado
+## Fase 3 ✅ cerrada — PTIS conectado
 
 | Trozo | Contenido | Estado |
 |---|---|---|
@@ -45,7 +54,7 @@
 | 7c | Corrección: nav reducida en la pantalla de check-in (Contacto/Horario/Rutinas/Perfil, sin Solicitudes) y borrado del HTML legacy restante | ✅ Hecho (2026-12-13): E2E de conmutación de navs |
 | 8 | Bandeja PTIS en vivo: polling 10s, marcar resuelta, panel rojo persistente (oculto en `#/checkin`) y pitido al llegar una urgente nueva | ✅ Hecho (2026-12-13): 92 tests + E2E en vivo |
 
-## Fase 4 ⏳ — Horario y rutinas
+## Fase 4 🔶 en curso — Horario y rutinas
 
 | Trozo | Contenido | Estado |
 |---|---|---|
