@@ -339,6 +339,27 @@ input:focus-visible {
   text-align: left;
 }
 
+.perfil__dias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-m);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.perfil__dia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-xs);
+}
+
+.checkin__recordatorio {
+  margin: 0;
+  color: var(--color-menta);
+  font-weight: 700;
+}
+
 .perfil__cerrar {
   width: 100%;
   margin-top: var(--espacio-2xl);

@@ -104,7 +104,19 @@
           "13:30": "Aula PT",
           "14:30": "Aula 1ºA"
         }
-      }
+      },
+      "horarioHabitual": {
+        "dias": [
+          "Lunes",
+          "Martes",
+          "Miércoles",
+          "Jueves",
+          "Viernes"
+        ],
+        "desde": "08:00",
+        "hasta": "14:30"
+      },
+      "recordatorioActivo": true
     },
     {
       "id": 3,

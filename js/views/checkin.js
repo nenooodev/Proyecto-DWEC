@@ -1,4 +1,5 @@
 import { actualizar, obtenerUno } from '../almacen.js';
+import { esMomentoDeRecordar } from '../recordatorio.js';
 
 const obtenerIniciales = (usuario) =>
   usuario
@@ -113,7 +114,50 @@ export const crearVistaCheckin = async (usuario) => {
     });
   }
 
-  elemento.append(fecha, avatar, nombre, rol, estado, tarjeta, error);
+  const aviso = document.createElement('p');
+  aviso.className = 'checkin__recordatorio';
+  aviso.id = 'checkin-aviso';
+  aviso.setAttribute('role', 'alert');
+  aviso.hidden = true;
 
-  return { elemento };
+  elemento.append(fecha, avatar, nombre, rol, estado, tarjeta, aviso, error);
+
+  let yaNotificado = false;
+
+  const pintarAviso = () => {
+    const toca = esMomentoDeRecordar(new Date(), ptisItem);
+    aviso.hidden = !toca;
+
+    if (!toca) {
+      yaNotificado = false;
+      return;
+    }
+
+    aviso.textContent = 'Aún no has hecho check-in en tu horario habitual.';
+
+    if (!yaNotificado) {
+      yaNotificado = true;
+
+      try {
+        if (globalThis.Notification?.permission === 'granted') {
+          new Notification('Recordatorio de check-in', {
+            body: 'Aún no has hecho check-in en tu horario habitual.',
+            tag: 'recordatorio-checkin',
+          });
+        }
+      } catch {
+        // Sin notificaciones disponibles, el aviso en pantalla sigue visible.
+      }
+    }
+  };
+
+  pintarAviso();
+  const intervalo = setInterval(pintarAviso, 60000);
+
+  return {
+    elemento,
+    desmontar: () => {
+      clearInterval(intervalo);
+    },
+  };
 };

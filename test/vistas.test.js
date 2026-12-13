@@ -305,6 +305,72 @@ describe('vista de perfil', () => {
     expect(JSON.parse(sessionStorage.getItem('usuario'))).toEqual(sesionPrevia);
   });
 
+  it('el perfil PTIS edita su horario habitual y el recordatorio', async () => {
+    const parches = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        if (opciones?.method === 'PATCH') {
+          parches.push(JSON.parse(opciones.body));
+          return { ok: true, json: async () => ({ id: 2 }) };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            id: 2,
+            disponibilidad: false,
+            recordatorioActivo: true,
+            horarioHabitual: {
+              dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'],
+              desde: '08:00',
+              hasta: '14:30',
+            },
+          }),
+        };
+      }),
+    );
+    const { crearVistaPerfil } = await import('../js/views/perfil.js');
+
+    const vista = await crearVistaPerfil({
+      id: 2,
+      usuario: 'javier',
+      correo: 'javier@ejemplo.com',
+      rol: 'PTIS',
+    });
+    document.body.append(vista);
+
+    expect(vista.querySelector('#horario-desde').value).toBe('08:00');
+    expect(vista.querySelector('#horario-hasta').value).toBe('14:30');
+    expect(vista.querySelector('#recordatorio-activo').checked).toBe(true);
+    expect(vista.querySelector('#ubicacion-usual')).toBeNull();
+
+    vista.querySelector('#horario-desde').value = '09:00';
+    vista.querySelector('#dia-viernes').checked = false;
+    const pedirPermiso = vi.fn(async () => 'granted');
+    vi.stubGlobal('Notification', {
+      permission: 'default',
+      requestPermission: pedirPermiso,
+    });
+    vista
+      .querySelector('#formulario-horario')
+      .dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true }),
+      );
+
+    await vi.waitFor(() => {
+      expect(parches.length).toBe(1);
+    });
+    expect(parches[0]).toEqual({
+      horarioHabitual: {
+        dias: ['Lunes', 'Martes', 'Miércoles', 'Jueves'],
+        desde: '09:00',
+        hasta: '14:30',
+      },
+      recordatorioActivo: true,
+    });
+    expect(pedirPermiso).toHaveBeenCalledTimes(1);
+  });
+
   it('el perfil PTIS no muestra el formulario de ubicación', async () => {
     const { crearVistaPerfil } = await import('../js/views/perfil.js');
 
@@ -832,6 +898,9 @@ describe('pantalla de check-in', () => {
 
     expect(resultado.elemento.textContent).toContain('No estás en el centro');
     expect(boton.textContent).toContain('Check-in');
+    expect(resultado.elemento.querySelector('#checkin-aviso').hidden).toBe(
+      true,
+    );
 
     boton.click();
 
@@ -843,6 +912,98 @@ describe('pantalla de check-in', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ disponibilidad: true }),
     });
+  });
+
+  it('en horario habitual y sin check-in muestra el aviso de recordatorio', async () => {
+    vi.setSystemTime(new Date(2026, 10, 17, 9, 0));
+    const creadas = [];
+    vi.stubGlobal(
+      'Notification',
+      class {
+        static permission = 'granted';
+
+        constructor(titulo, opciones) {
+          creadas.push({ titulo, opciones });
+        }
+      },
+    )
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          id: 2,
+          disponibilidad: false,
+          recordatorioActivo: true,
+          horarioHabitual: {
+            dias: ['Martes'],
+            desde: '08:00',
+            hasta: '14:30',
+          },
+        }),
+      })),
+    );
+    const { crearVistaCheckin } = await import('../js/views/checkin.js');
+
+    const resultado = await crearVistaCheckin(USUARIO_PTIS);
+
+    const aviso = resultado.elemento.querySelector('#checkin-aviso');
+    expect(aviso.hidden).toBe(false);
+    expect(aviso.textContent).toBe(
+      'Aún no has hecho check-in en tu horario habitual.',
+    );
+    expect(creadas).toEqual([
+      {
+        titulo: 'Recordatorio de check-in',
+        opciones: {
+          body: 'Aún no has hecho check-in en tu horario habitual.',
+          tag: 'recordatorio-checkin',
+        },
+      },
+    ]);
+    resultado.desmontar();
+    vi.setSystemTime(new Date());
+  });
+
+  it('sin permiso de notificaciones solo se ve el aviso en pantalla', async () => {
+    vi.setSystemTime(new Date(2026, 10, 17, 9, 0));
+    const creadas = [];
+    vi.stubGlobal(
+      'Notification',
+      class {
+        static permission = 'denied';
+
+        constructor(titulo, opciones) {
+          creadas.push({ titulo, opciones });
+        }
+      },
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          id: 2,
+          disponibilidad: false,
+          recordatorioActivo: true,
+          horarioHabitual: {
+            dias: ['Martes'],
+            desde: '08:00',
+            hasta: '14:30',
+          },
+        }),
+      })),
+    );
+    const { crearVistaCheckin } = await import('../js/views/checkin.js');
+
+    const resultado = await crearVistaCheckin(USUARIO_PTIS);
+
+    expect(resultado.elemento.querySelector('#checkin-aviso').hidden).toBe(
+      false,
+    );
+    expect(creadas.length).toBe(0);
+    resultado.desmontar();
+    vi.setSystemTime(new Date());
   });
 
   it('ya con check-in redirige al inicio sin mostrar la pantalla', async () => {

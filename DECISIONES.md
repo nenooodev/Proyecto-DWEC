@@ -72,6 +72,10 @@ Ayuda de la IA: fijó el pintado por estado, el body del PATCH y los errores con
 Eligió que un PTIS sin check-in no vea su inicio: al entrar se le muestra la pantalla completa de check-in del frame 07 de Figma (`#/checkin`, fondo oscuro «No estás en el centro» con botón redondo), y solo tras hacer check-in pasa al inicio. En sentido contrario, quien ya está dentro y entra en `#/checkin` rebota al inicio.
 Ayuda de la IA: contrastó el frame 07 descargado del canvas `8:2`, fijó las redirecciones cruzadas con tests en rojo y verificó el ciclo fuera→dentro en el navegador.
 
+2026-12-13 · Trozo 7b · Recordatorio con aviso en pantalla y notificación push
+Eligió que el recordatorio de check-in sea una notificación del navegador (`Notification API`, con permiso pedido al guardar el horario con el recordatorio activo), además del aviso visible en la pantalla de check-in —donde está el PTIS sin check-in, no en el inicio, al que no llega hasta hacer check-in—. Solo salta una vez por momento (tag `recordatorio-checkin`) y se reevalúa cada minuto mientras la pantalla está montada.
+Ayuda de la IA: fijó el helper puro, el permiso y la notificación única con tests en rojo, y lo verificó en el navegador con la API de notificaciones instrumentada.
+
 2026-12-13 · Plan · Integración con iPasén como fase del MVP
 Eligió reflejar en `ESTADO.md` la integración real con iPasén como fase propia dentro del MVP, antes del cierre: la API pública de Séneca exige credenciales y 2FA reales, así que cualquier conexión pasa por un proxy backend que guarde el token en servidor y exponga solo los datos necesarios (p. ej. grupo/curso del alumno), sin credenciales en el navegador.
 Ayuda de la IA: comprobó en el repo `boraita/ipasen_mcp` que no hay endpoint de aulas y que `school_info` sí expone curso y grupo por alumno.

@@ -41,7 +41,7 @@
 | Trozo | Contenido | Estado |
 |---|---|---|
 | 7a | Check-in/out diario del PTIS (`PATCH /ptis/:id` sobre `disponibilidad`), su reflejo en la lista del alumnado y pantalla previa `#/checkin` si no ha hecho check-in | ✅ Hecho (2026-12-13): 79 tests + E2E en ambos sentidos |
-| 7b | Horario habitual del PTIS en su perfil y recordatorio de check-in en ese tramo | ⏳ Pendiente |
+| 7b | Horario habitual del PTIS en su perfil y recordatorio de check-in (aviso en pantalla + notificación del navegador) en ese tramo | ✅ Hecho (2026-12-13): 89 tests + E2E con notificación instrumentada |
 | 8 | Bandeja PTIS en vivo: nuevas solicitudes al momento, marcar resuelta, panel rojo persistente y sonido en urgentes | ⏳ Pendiente |
 
 ## Fase 4 ⏳ — Horario y rutinas
