@@ -200,6 +200,8 @@ describe('cabecera de bienvenida en los inicios', () => {
       'Alumno',
     );
     expect(vista.querySelector('[data-accion-sesion]')).toBeNull();
+    expect(vista.querySelector('.cabecera-perfil').parentElement).toBe(vista);
+    expect(vista.querySelector('.inicio .cabecera-perfil')).toBeNull();
   });
 
   it('el inicio PTIS la lleva con su clase propia y rol PTIS', async () => {
@@ -215,6 +217,8 @@ describe('cabecera de bienvenida en los inicios', () => {
       'PTIS',
     );
     expect(vista.querySelector('[data-accion-sesion]')).toBeNull();
+    expect(vista.querySelector('.cabecera-perfil').parentElement).toBe(vista);
+    expect(vista.querySelector('.inicio-ptis .cabecera-perfil')).toBeNull();
   });
 });
 

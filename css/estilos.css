@@ -257,11 +257,10 @@ input:focus-visible {
   line-height: 1.25rem;
 }
 
-/* Variante PTIS: la cabecera comparte bloque con el aviso urgente */
+/* Variante PTIS de la cabecera de bienvenida */
 .cabecera-perfil--ptis {
   margin-bottom: 0;
   padding: 0.25rem 0.75rem;
-  border-radius: 1rem 1rem 0 0;
 }
 
 /* Vista de perfil (bloque perfil) */

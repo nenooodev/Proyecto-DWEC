@@ -91,7 +91,9 @@ const crearCabeceraPerfil = (usuario, modificador = '') => {
 
 export const crearVistaInicioAlumno = (usuario) => {
   const elemento = document.createElement('div');
-  elemento.className = 'inicio';
+
+  const contenido = document.createElement('div');
+  contenido.className = 'inicio';
 
   const titulo = document.createElement('h1');
   titulo.className = 'inicio__titulo';
@@ -122,13 +124,16 @@ export const crearVistaInicioAlumno = (usuario) => {
     }),
   );
 
-  elemento.append(crearCabeceraPerfil(usuario), titulo, acciones);
+  contenido.append(titulo, acciones);
+  elemento.append(crearCabeceraPerfil(usuario), contenido);
   return elemento;
 };
 
 export const crearVistaInicioPtis = (usuario) => {
   const elemento = document.createElement('div');
-  elemento.className = 'inicio-ptis';
+
+  const contenido = document.createElement('div');
+  contenido.className = 'inicio-ptis';
 
   const titulo = document.createElement('h1');
   titulo.className = 'inicio-ptis__titulo';
@@ -159,10 +164,10 @@ export const crearVistaInicioPtis = (usuario) => {
     }),
   );
 
+  contenido.append(titulo, acciones);
   elemento.append(
     crearCabeceraPerfil(usuario, 'cabecera-perfil--ptis'),
-    titulo,
-    acciones,
+    contenido,
   );
   return elemento;
 };
