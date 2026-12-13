@@ -2,9 +2,9 @@
 
 ## Puesta en marcha
 
-1. `npm install` — instala las dependencias (incluido `json-server`).
-2. `npm run api` — arranca `json-server` en la terminal, que sirve la API en `http://localhost:3000` a partir del `db.json` (con `--watch` recarga los cambios en caliente).
-3. En otra terminal, abre la web con Live Server (o con cualquier servidor estático) y sirve la página.
+1. `pnpm install` — instala las dependencias (incluido `json-server` y Parcel).
+2. `pnpm run api` — arranca `json-server` en la terminal, que sirve la API en `http://localhost:3000` a partir del `db.json` (con `--watch` recarga los cambios en caliente).
+3. En otra terminal, `pnpm start` — arranca Parcel con `index.html` como entrada en `http://localhost:1234`.
 
 El flujo de datos es: la web (HTML/JS) → `js/almacen.js` → API de `json-server` (`db.json`).
 
@@ -38,8 +38,7 @@ El flujo de datos es: la web (HTML/JS) → `js/almacen.js` → API de `json-serv
 - [x] Formulario de registro con nombre de usuario, correo, contraseña, repetición de contraseña, fecha de nacimiento y aceptación de condiciones
 - [x] Validación propia en JavaScript (blur e input) con errores junto a cada campo y sin `alert`
 - [x] La contraseña no se guarda nunca en el navegador
-- [x] Vista «Usuarios» con listado, edición y borrado
-- [x] Un único formulario para crear y editar usuarios, relleno al editar
+- [x] ~~Vista «Usuarios» con listado, edición y borrado~~ retirada en la Fase 0: el login es iPasen y la colección `usuarios` queda como directorio de solo lectura para resolver el rol
 - [x] Formulario de contacto con nombre, correo, teléfono, motivo y mensaje
 - [x] Teléfono opcional validado con expresión regular y obligatorio al marcar «Prefiero que me llaméis»
 - [x] Mensaje con longitud mínima y máxima y contador de caracteres
@@ -51,11 +50,11 @@ El flujo de datos es: la web (HTML/JS) → `js/almacen.js` → API de `json-serv
 
 - [x] Cargar los datos desde la API con `fetch` y `async/await`, sin datos incrustados en el HTML
 - [x] Centralizar las peticiones en `js/almacen.js` (GET, POST, PATCH y DELETE)
-- [x] Listado de PTIS con búsqueda, orden, filtro de disponibilidad y modal de horario
+- [x] Listado de PTIS con búsqueda, orden, filtro de disponibilidad y detalle dinámico por PTIS (sin modal)
 - [x] Listado de solicitudes recibidas desde la API y estado vacío
-- [x] Estados vacíos en solicitudes, usuarios y mensajes de contacto
+- [x] Estados vacíos en solicitudes y mensajes de contacto
 - [x] Explicación de las solicitudes en un `<dialog>` cargada desde `ayuda.txt` con `response.text()`
-- [x] Sesión simulada con `sessionStorage` y modal de acceso restringido
+- [x] Sesión simulada en `sessionStorage` (o `localStorage` con «Recordarme») y redirección a login sin sesión
 
 ## Hito 2
 
@@ -158,9 +157,9 @@ const leer = async (coleccion, id = null) => {
 
 ### Qué protege y qué no el inicio de sesión simulado
 
-Mi inicio de sesión imita a iPasen/iSéneca: pide usuario y correo, busca coincidencias en `/usuarios`, guarda el usuario en `sessionStorage` y `sesion.js` muestra una modal de «Acceso restringido» cuando no hay sesión en una página privada. La contraseña se valida en el formulario, pero no se envía ni se guarda.
+Mi inicio de sesión imita a iPasen/iSéneca: pide usuario y contraseña, busca el usuario en la colección `usuarios` de `db.json` (directorio de solo lectura que aporta el rol), guarda el perfil en `sessionStorage` —o en `localStorage` si está marcado «Recordarme»— y `sesion.js` redirige a `login.html` cuando no hay sesión en una página privada. La contraseña solo se valida en el formulario; no se envía ni se guarda.
 
-Eso protege solo la navegación normal: evita que alguien entre en una pantalla privada sin pasar por el formulario y permite mostrar el nombre y el rol. No es seguridad real: no se comprueba la contraseña contra el servidor, cualquiera puede modificar `sessionStorage` desde las herramientas del navegador o llamar directamente a la API, `db.json` es accesible, no hay token, caducidad ni HTTPS, y las rutas no comprueban el rol (un alumno podría abrir `usuarios.html`). En una app real haría falta un backend con contraseñas hasheadas (bcrypt/argon2), sesión con cookie `HttpOnly`, `Secure` y `SameSite` o un token con caducidad, HTTPS, autorización por rol y recurso en el servidor, límite de intentos, protección CSRF y validación también en el servidor.
+Eso protege solo la navegación normal: evita que alguien entre en una pantalla privada sin pasar por el formulario y permite mostrar el nombre y el rol. No es seguridad real: no se comprueba la contraseña contra el servidor, cualquiera puede modificar el almacenamiento del navegador desde las herramientas de desarrollo o llamar directamente a la API, `db.json` es accesible, no hay token, caducidad ni HTTPS, y las rutas no comprueban el rol (un alumno podría abrir `solicitudes.html`). En una app real haría falta un backend con contraseñas hasheadas (bcrypt/argon2), sesión con cookie `HttpOnly`, `Secure` y `SameSite` o un token con caducidad, HTTPS, autorización por rol y recurso en el servidor, límite de intentos, protección CSRF y validación también en el servidor.
 
 ### Una petición real frente a `ayuda.txt`
 
@@ -186,8 +185,7 @@ En resumen: la API devuelve datos estructurados y permite CRUD; el fichero de te
 
 | Pantalla     | Datos                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Login**    | Formulario para introducir credenciales iPasen/iSéneca (usuario y contraseña); rol detectado tras autenticar (alumno o PTIS) y redirección al inicio correspondiente. Al enviarlo, el usuario queda registrado en `db.json` (la contraseña nunca se guarda). Incluye un checkbox obligatorio de aceptación de condiciones, que se guarda como booleano (`condiciones`) junto al usuario en `db.json` y no se muestra en la gestión de usuarios. |
-| **Usuarios** | Listado de usuarios registrados con acciones de editar y eliminar; un único formulario para crear y editar (al editar, se rellena con los datos del usuario); la contraseña solo se pide al crear.                                                                                                                                                                                                                                              |
+| **Login**    | Formulario para introducir credenciales iPasen/iSéneca (usuario y contraseña); rol detectado tras autenticar (alumno o PTIS) y redirección al inicio correspondiente. La contraseña nunca se guarda; la sesión va a `sessionStorage`, o a `localStorage` si «Recordarme» está marcado. |
 
 ### Sitemap -- Alumno
 

@@ -1,0 +1,20 @@
+# Estado del proyecto — Aula Asistencia
+
+## Fase actual
+
+**Fase 0 ✅ cerrada (2026-12-13). Fase 1: backlog SPA del MVP.**
+
+## Récorrido aprobado
+
+| Trozo | Contenido | Estado |
+|---|---|---|
+| 0 | Setup: 5 skills (sin telemetría de `modern-web-guidance`), migración a pnpm, Parcel, `AGENTS.md` | ✅ Hecho (2026-12-13) |
+| 1a | Quitar el login/moda de invitado en `js/sesion.js` + CSS muerta | ✅ Hecho (2026-12-13): 4 tests Vitest + E2E; sin sesión redirige a `login.html` |
+| 1b | Quitar gestión de usuarios; login iPasen simplificado | ✅ Hecho (2026-12-13): 10 tests + E2E login; `usuarios` de `db.json` queda solo lectura |
+| 2 | Clic en PTIS → detalle dinámico (hoy `detalle-ptis.html?id=:id`; `#/ptis/:id` llegará con el router SPA) | ✅ Hecho (2026-12-13): 16 tests + E2E; modal de horario eliminada |
+| 2b | `almacen.js`: `borrar()` con id en URL y `actualizar()` devuelve el JSON real; seed con PTIS de 7 días (Sara Torres) | ✅ Hecho (2026-12-13): 19 tests + E2E |
+| 3 | Refactor CSS: variables, BEM, `rem` (referencia Figma canvas `8:2`) | ✅ Hecho (2026-12-13): 622 `px`→`rem`, 0 `px`, capturas antes/después idénticas por hash |
+| 4 | `AGENTS.md` | ✅ Creado en el Trozo 0; actualizar si cambia el flujo |
+| 5+ | Backlog SPA del MVP (solicitudes, urgentes, check-in, horarios, rutinas) | ⏳ Pendiente |
+
+Actualiza este fichero al cerrar o desviar cada trozo.
