@@ -19,6 +19,7 @@ describe('resolverRuta', () => {
     ['#/solicitar', 'solicitar', {}],
     ['#/urgente', 'urgente', {}],
     ['#/checkin', 'checkin', {}],
+    ['#/horario', 'horario', {}],
   ])('resuelve %s como %s', (hash, nombre, params) => {
     expect(resolverRuta(hash)).toEqual({ nombre, params });
   });

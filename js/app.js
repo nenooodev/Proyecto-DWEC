@@ -11,6 +11,7 @@ import {
 import { crearVistaCheckin } from './views/checkin.js';
 import { crearVistaContacto } from './views/contacto.js';
 import { crearVistaDetalleSolicitud } from './views/detalle-solicitud.js';
+import { crearVistaHorario } from './views/horario.js';
 import { crearVistaLogin } from './views/login.js';
 import { crearVistaMensajes } from './views/mensajes.js';
 import { crearVistaPerfil } from './views/perfil.js';
@@ -166,6 +167,10 @@ const renderizar = async (ruta) => {
     return { redireccion: '#/' };
   }
 
+  if (ruta.nombre === 'horario' && usuario.rol !== 'PTIS') {
+    return { redireccion: '#/' };
+  }
+
   if (ruta.nombre === 'inicio') {
     return { elemento: crearVistaInicioAlumno(usuario) };
   }
@@ -219,6 +224,21 @@ const renderizar = async (ruta) => {
 
   if (ruta.nombre === 'urgente') {
     return crearVistaUrgente(usuario);
+  }
+
+  if (ruta.nombre === 'horario') {
+    try {
+      const ptisItem = await obtenerUno('ptis', usuario.id);
+      return { elemento: crearVistaHorario(ptisItem) };
+    } catch {
+      return {
+        elemento: crearVistaError(
+          'No se pudo cargar tu horario.',
+          '#/inicio-ptis',
+          'Volver al inicio',
+        ),
+      };
+    }
   }
 
   try {

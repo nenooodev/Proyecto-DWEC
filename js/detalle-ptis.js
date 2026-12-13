@@ -15,7 +15,7 @@ const DIAS_SEMANA = [
 
 const LETRA_DIA = { Miércoles: 'X' };
 
-const dosDigitos = (numero) => String(numero).padStart(2, '0');
+export const dosDigitos = (numero) => String(numero).padStart(2, '0');
 
 const minutosDe = (hora) => {
   const [horas, minutos] = hora.split(':').map(Number);
@@ -31,12 +31,12 @@ const obtenerIniciales = (nombre) =>
     .slice(0, 2)
     .toUpperCase();
 
-const isoFecha = (fecha) =>
+export const isoFecha = (fecha) =>
   `${fecha.getFullYear()}-${dosDigitos(fecha.getMonth() + 1)}-${dosDigitos(
     fecha.getDate(),
   )}`;
 
-const textoFecha = (fecha) => {
+export const textoFecha = (fecha) => {
   const texto = new Intl.DateTimeFormat('es-ES', {
     weekday: 'long',
     day: 'numeric',
@@ -46,7 +46,7 @@ const textoFecha = (fecha) => {
   return texto[0].toUpperCase() + texto.slice(1);
 };
 
-const diaVisible = (horario, ahora) => {
+export const diaVisible = (horario, ahora) => {
   const dia = DIAS_SEMANA[ahora.getDay()];
 
   return horario[dia]
@@ -54,7 +54,7 @@ const diaVisible = (horario, ahora) => {
     : { dia: null, fecha: ahora, esHoy: false };
 };
 
-const tramosDe = (horarioDia) =>
+export const tramosDe = (horarioDia) =>
   Object.entries(horarioDia)
     .sort(([horaA], [horaB]) => minutosDe(horaA) - minutosDe(horaB))
     .map(([hora, lugar]) => ({ hora, lugar }));

@@ -1118,3 +1118,117 @@ describe('pantalla de check-in', () => {
     );
   });
 });
+
+describe('editor de horario del PTIS', () => {
+  const PTIS_HORARIO = {
+    id: 2,
+    nombre: 'Javier Ruiz Molina',
+    horario: {
+      Lunes: { '8:00': 'Aula 1ºA', '9:00': 'Aula 1ºB' },
+      Martes: { '8:00': 'Aula 2ºB', '10:00': 'Aula PT' },
+      Viernes: { '9:00': 'Biblioteca' },
+    },
+  };
+
+  beforeEach(() => {
+    // Martes 17 de noviembre de 2026
+    vi.setSystemTime(new Date(2026, 10, 17, 9, 0));
+  });
+
+  afterEach(() => {
+    vi.setSystemTime(new Date());
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  it('en lectura muestra los tramos del día seleccionado y cambia al pulsar otro día', async () => {
+    const { crearVistaHorario } = await import('../js/views/horario.js');
+    const vista = crearVistaHorario(PTIS_HORARIO);
+    document.body.append(vista);
+
+    expect(vista.querySelector('.horario__titulo').textContent).toBe(
+      'Mi horario',
+    );
+    expect(vista.textContent).toContain('Aula 2ºB');
+    expect(vista.querySelectorAll('.tramo').length).toBe(2);
+
+    vista.querySelector('[data-dia="Viernes"]').click();
+
+    expect(vista.querySelectorAll('.tramo').length).toBe(1);
+    expect(vista.textContent).toContain('Biblioteca');
+  });
+
+  it('al guardar envía el horario completo con los cambios del día', async () => {
+    const parches = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        parches.push({ url, cuerpo: JSON.parse(opciones.body) });
+        return { ok: true, json: async () => ({ id: 2 }) };
+      }),
+    );
+    const { crearVistaHorario } = await import('../js/views/horario.js');
+    const vista = crearVistaHorario(PTIS_HORARIO);
+    document.body.append(vista);
+
+    vista.querySelector('#editar-tramos').click();
+    vista.querySelector('[data-hora="8:00"]').value = 'Aula PT';
+    vista.querySelector('#guardar-horario').click();
+
+    await vi.waitFor(() => {
+      expect(parches.length).toBe(1);
+    });
+    expect(parches[0].url).toBe('http://localhost:3000/ptis/2');
+    expect(parches[0].cuerpo.horario.Martes['8:00']).toBe('Aula PT');
+    expect(parches[0].cuerpo.horario.Lunes['8:00']).toBe('Aula 1ºA');
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#horario-exito').hidden).toBe(false);
+    });
+  });
+
+  it('permite añadir y quitar tramos del día antes de guardar', async () => {
+    const parches = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        parches.push(JSON.parse(opciones.body));
+        return { ok: true, json: async () => ({ id: 2 }) };
+      }),
+    );
+    const { crearVistaHorario } = await import('../js/views/horario.js');
+    const vista = crearVistaHorario(PTIS_HORARIO);
+    document.body.append(vista);
+
+    vista.querySelector('#editar-tramos').click();
+    vista.querySelector('#nueva-hora').value = '15:00';
+    vista.querySelector('#anadir-tramo').click();
+    vista.querySelector('[data-lugar-hora="15:00"]').value = 'Taller';
+    vista.querySelector('[data-quitar-hora="10:00"]').click();
+    vista.querySelector('#guardar-horario').click();
+
+    await vi.waitFor(() => {
+      expect(parches.length).toBe(1);
+    });
+    expect(parches[0].horario.Martes['15:00']).toBe('Taller');
+    expect(parches[0].horario.Martes['10:00']).toBeUndefined();
+  });
+
+  it('si el PATCH falla conserva la edición y muestra el error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500 })),
+    );
+    const { crearVistaHorario } = await import('../js/views/horario.js');
+    const vista = crearVistaHorario(PTIS_HORARIO);
+    document.body.append(vista);
+
+    vista.querySelector('#editar-tramos').click();
+    vista.querySelector('[data-hora="8:00"]').value = 'Aula PT';
+    vista.querySelector('#guardar-horario').click();
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#horario-error').hidden).toBe(false);
+    });
+    expect(vista.querySelector('[data-hora="8:00"]').value).toBe('Aula PT');
+  });
+});

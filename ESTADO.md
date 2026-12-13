@@ -49,7 +49,7 @@
 
 | Trozo | Contenido | Estado |
 |---|---|---|
-| 9 | Horario editable del PTIS (misma fuente que ve el alumnado) | ⏳ Pendiente |
+| 9 | Horario editable del PTIS (misma fuente que ve el alumnado) | ✅ Hecho (2026-12-13): 97 tests + E2E editando un tramo real |
 | 10 | Rutinas: CRUD, visibilidad en el horario del alumnado y emisión programada | ⏳ Pendiente |
 
 ## Fase 5 ⏳ — Integración con iPasén (dentro del MVP)
