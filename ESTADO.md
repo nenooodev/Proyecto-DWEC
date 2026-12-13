@@ -2,9 +2,9 @@
 
 ## Fase actual
 
-**Fase 0 ✅ cerrada (2026-12-13). Fase 1 en curso: backlog SPA del MVP.**
+**Fase 2 en curso: funcionalidades del MVP.** Fase 0 y Fase 1 están cerradas.
 
-## Récorrido aprobado
+## Fase 0 ✅ cerrada — Refactorización de hitos previos
 
 | Trozo | Contenido | Estado |
 |---|---|---|
@@ -15,10 +15,21 @@
 | 2b | `almacen.js`: `borrar()` con id en URL y `actualizar()` devuelve el JSON real; seed con PTIS de 7 días (Sara Torres) | ✅ Hecho (2026-12-13): 19 tests + E2E |
 | 3 | Refactor CSS: variables, BEM, `rem` (referencia Figma canvas `8:2`) | ✅ Hecho (2026-12-13): 622 `px`→`rem`, 0 `px`, capturas antes/después idénticas por hash |
 | 4 | `AGENTS.md` | ✅ Creado en el Trozo 0; actualizar si cambia el flujo |
+
+## Fase 1 ✅ cerrada — Migración a SPA
+
+| Trozo | Contenido | Estado |
+|---|---|---|
 | 5a | Shell SPA + router por hash (login, inicio por rol, lista y detalle PTIS) | ✅ Hecho (2026-12-13): 33 tests + E2E sin recarga |
 | 5b | Migrar solicitudes, detalle de solicitud, contacto, mensajes y perfil a la shell; fuera Ayuda y páginas legacy | ✅ Hecho (2026-12-13): 44 tests + E2E de alcanzabilidad completa |
 | 5c | Correcciones: iconos SVG con `new URL()` de Parcel, nav por rol según Figma, Contacto/Mensajes con sesión, `DECISIONES.md` al día | ✅ Hecho (2026-12-13): 45 tests + E2E |
 | 5d | Corrección: cabecera de bienvenida solo en los inicios (a todo el ancho) y «Cerrar sesión» en el perfil (Figma 02/06/08/13/14) | ✅ Hecho (2026-12-13): 46 tests + E2E |
-| 5+ | Backlog SPA del MVP (solicitudes, urgentes, check-in, horarios, rutinas) | ⏳ Pendiente |
+
+## Fase 2 🔶 en curso — Funcionalidades del MVP
+
+| Trozo | Contenido | Estado |
+|---|---|---|
+| 6a | Modelo de datos de solicitudes: `urgente`, `estado`, `fecha` ISO y `alumnoId` en el seed | ✅ Hecho (2026-12-13): 49 tests + shape verificado por API |
+| 6b+ | Backlog MVP: perfil y ubicación usual, solicitar asistencia, urgentes con cuenta atrás, check-in, bandeja PTIS en tiempo real, horarios editables, rutinas y recordatorio de check-in | ⏳ Pendiente |
 
 Actualiza este fichero al cerrar o desviar cada trozo.

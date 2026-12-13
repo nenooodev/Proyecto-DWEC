@@ -39,3 +39,7 @@ Ayuda de la IA: contrastó el diseño con capturas descargadas del canvas `8:2` 
 2026-12-13 · Corrección · Cabecera solo en el home y salir desde el perfil
 Eligió que la cabecera de bienvenida (`Hola, …`) solo aparezca en las pantallas de inicio de cada rol, como en el Figma (frames 02/08), y que el botón «Cerrar sesión» viva en el perfil (frames 06/13), no en una cabecera global de la shell.
 Ayuda de la IA: verificó las capturas 02/06/13/14 del canvas `8:2` y fijó el comportamiento con tests en rojo.
+
+2026-12-13 · Fase 2 · Funcionalidades del MVP y Trozo 6a
+Eligió abrir una fase nueva en `ESTADO.md` (Fase 2) para las funcionalidades del MVP, separada del refactor (Fase 0) y la migración SPA (Fase 1). El Trozo 6a amplía el seed de solicitudes con `urgente`, `estado`, `fecha` ISO y `alumnoId` (null en el seed legacy sin usuario vinculado; las creadas desde la app llevarán el id de la sesión).
+Ayuda de la IA: reestructuró `ESTADO.md` por fases, migró el seed con script y fijó el shape con `test/modelo-datos.test.js` en rojo.

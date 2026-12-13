@@ -317,7 +317,11 @@
         "nombre": "Marta Sánchez Ruiz"
       },
       "hora": "10:14",
-      "localizacion": "Aula 2ºB"
+      "localizacion": "Aula 2ºB",
+      "urgente": true,
+      "estado": "pendiente",
+      "fecha": "2026-12-13T10:14:00.000Z",
+      "alumnoId": null
     },
     {
       "id": 2,
@@ -328,7 +332,11 @@
         "nombre": "Hugo Díaz Molina"
       },
       "hora": "10:12",
-      "localizacion": "Vestuarios del gimnasio"
+      "localizacion": "Vestuarios del gimnasio",
+      "urgente": false,
+      "estado": "pendiente",
+      "fecha": "2026-12-13T10:12:00.000Z",
+      "alumnoId": null
     },
     {
       "id": 3,
@@ -339,7 +347,11 @@
         "nombre": "Nuria Romero Gil"
       },
       "hora": "10:08",
-      "localizacion": "Pasillo de la primera planta"
+      "localizacion": "Pasillo de la primera planta",
+      "urgente": false,
+      "estado": "pendiente",
+      "fecha": "2026-12-13T10:08:00.000Z",
+      "alumnoId": null
     },
     {
       "id": 4,
@@ -350,7 +362,11 @@
         "nombre": "Juan Pérez Lara"
       },
       "hora": "9:56",
-      "localizacion": "Aula 2ºDAW"
+      "localizacion": "Aula 2ºDAW",
+      "urgente": false,
+      "estado": "pendiente",
+      "fecha": "2026-12-13T09:56:00.000Z",
+      "alumnoId": null
     },
     {
       "id": 5,
@@ -362,7 +378,11 @@
         "nombre": "Lucía Torres Vidal"
       },
       "hora": "9:41",
-      "localizacion": "Patio"
+      "localizacion": "Patio",
+      "urgente": false,
+      "estado": "pendiente",
+      "fecha": "2026-12-13T09:41:00.000Z",
+      "alumnoId": null
     }
   ],
   "usuarios": [
