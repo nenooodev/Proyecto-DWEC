@@ -56,6 +56,10 @@ Ayuda de la IA: fijó el comportamiento con tests en rojo (guardado, error de AP
 Tras revisar el repo `boraita/ipasen_mcp` (API pública de Séneca con credenciales reales: no hay endpoint de aulas/espacios del centro, solo calendario, becas, tablón y servicios), eligió un select de aulas alimentado por una colección `aulas` del seed para la ubicación usual (6b) y la de cada solicitud, evitando ubicaciones libres erróneas. La solicitud se crea con el `alumnoId` numérico de la sesión, `urgente: false` y `estado: 'pendiente'`.
 Ayuda de la IA: investigó el repo palmo a palmo, fijó el body y los fallbacks con tests en rojo, y cazó en el E2E un crash real de `obtenerIniciales` con nombres de una palabra, corregido en el mismo trozo.
 
+2026-12-13 · Trozo 6d · Urgencia con cuenta atrás de 5 segundos
+Eligió el modal del frame 05 de Figma: al abrirlo arranca una cuenta atrás de 5 segundos con «Enviar ahora» y «Cancelar»; si nadie toca nada, se envía sola con `urgente: true` usando la ubicación resuelta del alumnado. El temporizador se limpia al desmontar la vista para no enviar nada desde una pantalla ya cerrada.
+Ayuda de la IA: reprodujo el diseño con capturas del canvas `8:2`, fijó cancelar/enviar/autoenvío/limpieza con timers falsos y detectó en el navegador dos iconos SVG rotos por usar `import` directo en vez de `new URL()`.
+
 2026-12-13 · Corrección 6c · Ubicaciones «Mi aula» + genéricas
 Eligió sustituir la colección `aulas` del seed por un select cerrado: «Mi aula» (resuelta al guardar como `Aula {grupo}` desde el `unit`/`course` que iPasén sí expone por alumno) más Biblioteca, Sala de usos múltiples, Gimnasio y Salón de actos, para no tener que mantener un listado de espacios en la app.
 Ayuda de la IA: verificó en el repo que no hay endpoint de aulas, creó el helper `resolverUbicacion` con tests en rojo y lo verificó con un POST real resuelto a «Aula 2ºDAW».

@@ -14,6 +14,7 @@ import { crearVistaMensajes } from './views/mensajes.js';
 import { crearVistaPerfil } from './views/perfil.js';
 import { crearVistaListaPtis } from './views/ptis.js';
 import { crearVistaSolicitar } from './views/solicitar.js';
+import { crearVistaUrgente } from './views/urgente.js';
 import { crearVistaSolicitudes } from './views/solicitudes.js';
 
 const contenedor = document.querySelector('#vista');
@@ -77,7 +78,10 @@ const renderizar = async (ruta) => {
     return { redireccion: '#/' };
   }
 
-  if (ruta.nombre === 'solicitar' && usuario.rol === 'PTIS') {
+  if (
+    (ruta.nombre === 'solicitar' || ruta.nombre === 'urgente') &&
+    usuario.rol === 'PTIS'
+  ) {
     return { redireccion: '#/inicio-ptis' };
   }
 
@@ -126,6 +130,10 @@ const renderizar = async (ruta) => {
 
   if (ruta.nombre === 'solicitar') {
     return { elemento: await crearVistaSolicitar(usuario) };
+  }
+
+  if (ruta.nombre === 'urgente') {
+    return crearVistaUrgente(usuario);
   }
 
   try {

@@ -1,4 +1,7 @@
-import iconoVolver from '../../assets/icons/volver.svg';
+const iconoVolver = new URL(
+  '../../assets/icons/volver.svg',
+  import.meta.url,
+).href;
 import { crear } from '../almacen.js';
 import {
   UBICACIONES_GENERICAS,

@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 const SOLICITUD_1 = {
   id: 1,
@@ -520,5 +527,101 @@ describe('vista de solicitar asistencia', () => {
     expect(vista.querySelector('#observacion').value).toBe(
       'Necesito subir en el ascensor',
     );
+  });
+});
+
+describe('vista de asistencia urgente', () => {
+  const USUARIA = {
+    id: 1,
+    usuario: 'anaa',
+    correo: 'ana@ejemplo.com',
+    rol: 'alumno',
+    grupo: '2ºDAW',
+    ubicacionUsual: 'Aula 2ºDAW',
+  };
+
+  let enviosPost;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    enviosPost = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        if (opciones?.method === 'POST') {
+          enviosPost.push(JSON.parse(opciones.body));
+        }
+        return { ok: true, json: async () => ({ id: 9 }) };
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  const abrirModal = async (usuario) => {
+    const { crearVistaUrgente } = await import('../js/views/urgente.js');
+    const resultado = crearVistaUrgente(usuario);
+    document.body.append(resultado.elemento);
+    resultado.elemento.querySelector('#urgente-abrir').click();
+    return resultado;
+  };
+
+  it('al acabar la cuenta atrás envía la solicitud urgente sola', async () => {
+    const { elemento } = await abrirModal(USUARIA);
+
+    expect(elemento.querySelector('#urgente-cuenta').textContent).toBe('5');
+
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(enviosPost.length).toBe(1);
+    expect(enviosPost[0].urgente).toBe(true);
+    expect(enviosPost[0].titulo).toBe('Asistencia urgente');
+    expect(enviosPost[0].localizacion).toBe('Aula 2ºDAW');
+    expect(enviosPost[0].alumnoId).toBe(1);
+    expect(elemento.querySelector('#urgente-exito').hidden).toBe(false);
+  });
+
+  it('cancelar detiene la cuenta atrás y no envía nada', async () => {
+    const { elemento } = await abrirModal(USUARIA);
+
+    elemento.querySelector('#urgente-cancelar').click();
+    await vi.advanceTimersByTimeAsync(10000);
+
+    expect(enviosPost.length).toBe(0);
+  });
+
+  it('«Enviar ahora» envía una sola vez aunque corra el tiempo', async () => {
+    const { elemento } = await abrirModal(USUARIA);
+
+    elemento.querySelector('#urgente-enviar').click();
+    await vi.advanceTimersByTimeAsync(10000);
+
+    expect(enviosPost.length).toBe(1);
+  });
+
+  it('desmontar la vista limpia el temporizador pendiente', async () => {
+    const resultado = await abrirModal(USUARIA);
+
+    resultado.desmontar();
+    await vi.advanceTimersByTimeAsync(10000);
+
+    expect(enviosPost.length).toBe(0);
+  });
+
+  it('sin ubicación usual ni grupo muestra error y no abre la cuenta', async () => {
+    const { elemento } = await abrirModal({
+      id: 3,
+      usuario: 'luis',
+      rol: 'alumno',
+    });
+
+    await vi.advanceTimersByTimeAsync(10000);
+
+    expect(elemento.querySelector('#urgente-error').hidden).toBe(false);
+    expect(enviosPost.length).toBe(0);
   });
 });
