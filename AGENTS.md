@@ -16,7 +16,9 @@ a que nadie te lo recuerde.
 
 `ESTADO.md` en la raíz refleja en qué fase está el proyecto respecto al MVP:
 léelo al empezar cada sesión y actualízalo al cerrar o desviar un trozo.
-Fase actual: **Fase 0: pendiente de refactorización de anteriores hitos**.
+El trabajo se organiza en fases: al empezar una línea de trabajo fuera de la
+fase en curso, crea su fase nueva en `ESTADO.md` (objetivo y trozos previstos)
+y cambia la «Fase actual» antes de planificar el primer trozo de la fase.
 
 ## Comandos (pnpm + Parcel)
 

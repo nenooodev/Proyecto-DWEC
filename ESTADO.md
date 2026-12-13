@@ -2,7 +2,7 @@
 
 ## Fase actual
 
-**Fase 2 en curso: funcionalidades del MVP.** Fase 0 y Fase 1 están cerradas.
+**Fase 2 en curso: solicitudes del alumnado.** Fase 0 y Fase 1 están cerradas.
 
 ## Fase 0 ✅ cerrada — Refactorización de hitos previos
 
@@ -26,13 +26,34 @@
 | 5d | Corrección: cabecera de bienvenida solo en los inicios (a todo el ancho) y «Cerrar sesión» en el perfil (Figma 02/06/08/13/14) | ✅ Hecho (2026-12-13): 46 tests + E2E |
 | 5e | Corrección: círculos del login anclados a las esquinas (`#vista`/`login` a todo alto), icono ligero de Contacto y Contacto en la nav PTIS | ✅ Hecho (2026-12-13): 52 tests + E2E |
 
-## Fase 2 🔶 en curso — Funcionalidades del MVP
+## Fase 2 🔶 en curso — Solicitudes del alumnado
 
 | Trozo | Contenido | Estado |
 |---|---|---|
 | 6a | Modelo de datos de solicitudes: `urgente`, `estado`, `fecha` ISO y `alumnoId` en el seed | ✅ Hecho (2026-12-13): 49 tests + shape verificado por API |
 | 6b | Perfil del alumnado: ubicación usual editable (`PATCH /usuarios/:id`) con refresco de la sesión | ✅ Hecho (2026-12-13): 52 tests + E2E con PATCH real |
 | 6c | Alumno solicita asistencia (`#/solicitar`): caso, ubicación con «Mi aula» resuelta + genéricas (sin colección `aulas` que mantener), `POST /solicitudes` | ✅ Hecho (2026-12-13): 64 tests + E2E alumna→PTIS |
-| 6d+ | Backlog MVP: urgentes con cuenta atrás, check-in, bandeja PTIS en tiempo real, horarios editables, rutinas y recordatorio de check-in | ⏳ Pendiente |
+| 6d | Solicitud urgente: modal con cuenta atrás (cancelar / enviar ahora / autoenvío), `urgente: true` | ⏳ Pendiente de plan aprobado |
 
-Actualiza este fichero al cerrar o desviar cada trozo.
+## Fase 3 ⏳ — PTIS conectado
+
+| Trozo | Contenido | Estado |
+|---|---|---|
+| 7 | Check-in/out diario del PTIS y su reflejo en disponibilidad; horario habitual y recordatorio en su perfil | ⏳ Pendiente |
+| 8 | Bandeja PTIS en vivo: nuevas solicitudes al momento, marcar resuelta, panel rojo persistente y sonido en urgentes | ⏳ Pendiente |
+
+## Fase 4 ⏳ — Horario y rutinas
+
+| Trozo | Contenido | Estado |
+|---|---|---|
+| 9 | Horario editable del PTIS (misma fuente que ve el alumnado) | ⏳ Pendiente |
+| 10 | Rutinas: CRUD, visibilidad en el horario del alumnado y emisión programada | ⏳ Pendiente |
+
+## Fase 5 ⏳ — Cierre del MVP
+
+| Trozo | Contenido | Estado |
+|---|---|---|
+| 11 | Limpieza final (placeholders restantes, perfiles completos), README del hito, verificación completa (tests, lint, build, E2E) y revisión de accesibilidad | ⏳ Pendiente |
+
+Actualiza este fichero al cerrar o desviar cada trozo. Al empezar una línea de
+trabajo fuera de la fase en curso, crea su fase nueva aquí antes de planificarla.
