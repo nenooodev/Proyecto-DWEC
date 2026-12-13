@@ -148,6 +148,27 @@ export const crearVistaUrgente = (usuario) => {
 
   let intervalo = null;
   let segundos = SEGUNDOS_CUENTA_ATRAS;
+  let contextoAudio = null;
+
+  const emitirPitido = () => {
+    try {
+      contextoAudio ??= new AudioContext();
+      const oscilador = contextoAudio.createOscillator();
+      const ganancia = contextoAudio.createGain();
+      oscilador.frequency.value = 880;
+      oscilador.connect(ganancia);
+      ganancia.connect(contextoAudio.destination);
+      oscilador.start();
+      oscilador.stop(contextoAudio.currentTime + 0.15);
+    } catch {
+      // Sin audio disponible, la cuenta atrás sigue igual.
+    }
+  };
+
+  const emitirAviso = () => {
+    emitirPitido();
+    navigator.vibrate?.(200);
+  };
 
   const detenerCuenta = () => {
     if (intervalo !== null) {
@@ -208,9 +229,11 @@ export const crearVistaUrgente = (usuario) => {
       // El diálogo ya estaba abierto o el entorno no lo soporta.
     }
 
+    emitirAviso();
     detenerCuenta();
     intervalo = setInterval(() => {
       segundos -= 1;
+      emitirAviso();
       numeroCuenta.textContent = String(Math.max(segundos, 0));
       segundosSpan.textContent = String(Math.max(segundos, 0));
 

@@ -339,6 +339,11 @@ input:focus-visible {
 
 .perfil__cerrar {
   width: 100%;
+  margin-top: var(--espacio-2xl);
+}
+
+.perfil {
+  padding-bottom: var(--espacio-3xl);
 }
 
 /* Vista de solicitud de asistencia (bloque solicitar) */

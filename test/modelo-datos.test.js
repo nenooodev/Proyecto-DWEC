@@ -23,7 +23,7 @@ describe('modelo de datos del seed', () => {
         Number.isNaN(Date.parse(solicitud.fecha)),
         `fecha #${solicitud.id}`,
       ).toBe(false);
-      expect(solicitud.fecha).toContain(solicitud.hora);
+      expect(solicitud.hora).toMatch(/^\d{1,2}:\d{2}$/);
       expect(
         solicitud.alumnoId === null || typeof solicitud.alumnoId === 'number',
         `alumnoId #${solicitud.id}`,

@@ -612,6 +612,64 @@ describe('vista de asistencia urgente', () => {
     expect(enviosPost.length).toBe(0);
   });
 
+  it('emite un pitido y una vibración por segundo de cuenta atrás', async () => {
+    let pitidos = 0;
+
+    class AudioContextFalso {
+      constructor() {
+        this.currentTime = 0;
+        this.destination = {};
+      }
+
+      createOscillator() {
+        return {
+          frequency: { value: 0 },
+          connect() {},
+          start() {
+            pitidos += 1;
+          },
+          stop() {},
+        };
+      }
+
+      createGain() {
+        return {
+          gain: {
+            value: 0,
+            setValueAtTime() {},
+            exponentialRampToValueAtTime() {},
+          },
+          connect() {},
+        };
+      }
+    }
+
+    vi.stubGlobal('AudioContext', AudioContextFalso);
+    const vibrar = vi.fn(() => true);
+    Object.defineProperty(navigator, 'vibrate', {
+      value: vibrar,
+      configurable: true,
+    });
+
+    const { elemento } = await abrirModal(USUARIA);
+
+    expect(pitidos).toBe(1);
+    expect(vibrar).toHaveBeenCalledTimes(1);
+    expect(vibrar).toHaveBeenCalledWith(200);
+
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(pitidos).toBe(3);
+    expect(vibrar).toHaveBeenCalledTimes(3);
+
+    elemento.querySelector('#urgente-cancelar').click();
+    await vi.advanceTimersByTimeAsync(10000);
+
+    expect(pitidos).toBe(3);
+    expect(enviosPost.length).toBe(0);
+    delete navigator.vibrate;
+  });
+
   it('sin ubicación usual ni grupo muestra error y no abre la cuenta', async () => {
     const { elemento } = await abrirModal({
       id: 3,

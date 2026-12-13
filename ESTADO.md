@@ -34,6 +34,7 @@
 | 6b | Perfil del alumnado: ubicación usual editable (`PATCH /usuarios/:id`) con refresco de la sesión | ✅ Hecho (2026-12-13): 52 tests + E2E con PATCH real |
 | 6c | Alumno solicita asistencia (`#/solicitar`): caso, ubicación con «Mi aula» resuelta + genéricas (sin colección `aulas` que mantener), `POST /solicitudes` | ✅ Hecho (2026-12-13): 64 tests + E2E alumna→PTIS |
 | 6d | Solicitud urgente: modal con cuenta atrás (cancelar / enviar ahora / autoenvío), `urgente: true` | ✅ Hecho (2026-12-13): 70 tests + E2E con temporizador real |
+| 6e | Corrección: pitido y vibración por segundo en la cuenta atrás urgente; aire inferior en el perfil | ✅ Hecho (2026-12-13): 71 tests + E2E con `AudioContext` instrumentado |
 
 ## Fase 3 ⏳ — PTIS conectado
 
