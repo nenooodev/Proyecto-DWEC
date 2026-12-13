@@ -30,6 +30,7 @@
 | Trozo | Contenido | Estado |
 |---|---|---|
 | 6a | Modelo de datos de solicitudes: `urgente`, `estado`, `fecha` ISO y `alumnoId` en el seed | ✅ Hecho (2026-12-13): 49 tests + shape verificado por API |
-| 6b+ | Backlog MVP: perfil y ubicación usual, solicitar asistencia, urgentes con cuenta atrás, check-in, bandeja PTIS en tiempo real, horarios editables, rutinas y recordatorio de check-in | ⏳ Pendiente |
+| 6b | Perfil del alumnado: ubicación usual editable (`PATCH /usuarios/:id`) con refresco de la sesión | ✅ Hecho (2026-12-13): 52 tests + E2E con PATCH real |
+| 6c+ | Backlog MVP: solicitar asistencia, urgentes con cuenta atrás, check-in, bandeja PTIS en tiempo real, horarios editables, rutinas y recordatorio de check-in | ⏳ Pendiente |
 
 Actualiza este fichero al cerrar o desviar cada trozo.

@@ -392,7 +392,8 @@
       "correo": "ana@ejemplo.com",
       "fechaNacimiento": "2004-03-12",
       "condiciones": true,
-      "rol": "alumno"
+      "rol": "alumno",
+      "ubicacionUsual": "Aula 2ºB · Planta baja"
     },
     {
       "id": 2,

@@ -165,6 +165,13 @@ describe('vista de mensajes de contacto', () => {
 });
 
 describe('vista de perfil', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
   it('muestra los datos de la sesión sin apodar a nadie invitado', async () => {
     const { crearVistaPerfil } = await import('../js/views/perfil.js');
 
@@ -181,6 +188,100 @@ describe('vista de perfil', () => {
     expect(
       vista.querySelector('button[data-accion-sesion="cerrar"]').textContent,
     ).toBe('Cerrar sesión');
+  });
+
+  it('el alumnado edita su ubicación usual y se refresca la sesión', async () => {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        id: 1,
+        usuario: 'anaa',
+        correo: 'ana@ejemplo.com',
+        rol: 'alumno',
+        ubicacionUsual: 'Biblioteca',
+      }),
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    sessionStorage.setItem(
+      'usuario',
+      JSON.stringify({
+        id: 1,
+        usuario: 'anaa',
+        rol: 'alumno',
+        ubicacionUsual: 'Aula 2ºB · Planta baja',
+      }),
+    );
+    const { crearVistaPerfil } = await import('../js/views/perfil.js');
+    const vista = crearVistaPerfil({
+      id: 1,
+      usuario: 'anaa',
+      correo: 'ana@ejemplo.com',
+      rol: 'alumno',
+      ubicacionUsual: 'Aula 2ºB · Planta baja',
+    });
+    document.body.append(vista);
+
+    expect(vista.querySelector('#ubicacion-usual').value).toBe(
+      'Aula 2ºB · Planta baja',
+    );
+
+    vista.querySelector('#ubicacion-usual').value = 'Biblioteca';
+    vista
+      .querySelector('form')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    await vi.waitFor(() => {
+      expect(JSON.parse(sessionStorage.getItem('usuario')).ubicacionUsual).toBe(
+        'Biblioteca',
+      );
+    });
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:3000/usuarios/1', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ubicacionUsual: 'Biblioteca' }),
+    });
+  });
+
+  it('si la API falla muestra error y no toca la sesión', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 500 })),
+    );
+    const sesionPrevia = {
+      id: 1,
+      usuario: 'anaa',
+      rol: 'alumno',
+      ubicacionUsual: 'Aula 2ºB · Planta baja',
+    };
+    sessionStorage.setItem('usuario', JSON.stringify(sesionPrevia));
+    const { crearVistaPerfil } = await import('../js/views/perfil.js');
+    const vista = crearVistaPerfil(sesionPrevia);
+    document.body.append(vista);
+
+    vista.querySelector('#ubicacion-usual').value = 'Biblioteca';
+    vista
+      .querySelector('form')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#perfil-error').textContent).toBe(
+        'No se pudo guardar la ubicación usual.',
+      );
+    });
+    expect(JSON.parse(sessionStorage.getItem('usuario'))).toEqual(sesionPrevia);
+  });
+
+  it('el perfil PTIS no muestra el formulario de ubicación', async () => {
+    const { crearVistaPerfil } = await import('../js/views/perfil.js');
+
+    const vista = crearVistaPerfil({
+      id: 2,
+      usuario: 'javier',
+      correo: 'javier@ejemplo.com',
+      rol: 'PTIS',
+    });
+
+    expect(vista.querySelector('#ubicacion-usual')).toBeNull();
   });
 });
 

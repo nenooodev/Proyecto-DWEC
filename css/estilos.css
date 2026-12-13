@@ -321,6 +321,14 @@ input:focus-visible {
   text-align: right;
 }
 
+.perfil__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-m);
+  width: 100%;
+  text-align: left;
+}
+
 .perfil__cerrar {
   width: 100%;
 }

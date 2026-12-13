@@ -1,3 +1,5 @@
+import { actualizar } from '../almacen.js';
+
 const obtenerIniciales = (usuario) =>
   usuario
     .split(' ')
@@ -6,6 +8,65 @@ const obtenerIniciales = (usuario) =>
     .join('')
     .slice(0, 2)
     .toUpperCase();
+
+const refrescarSesion = (usuarioActualizado) => {
+  for (const almacenamiento of [sessionStorage, localStorage]) {
+    const guardado = almacenamiento.getItem('usuario');
+
+    if (guardado) {
+      almacenamiento.setItem('usuario', JSON.stringify(usuarioActualizado));
+    }
+  }
+};
+
+const crearFormularioUbicacion = (usuario) => {
+  const formulario = document.createElement('form');
+  formulario.className = 'perfil__formulario';
+
+  const etiqueta = document.createElement('label');
+  etiqueta.className = 'campo__etiqueta';
+  etiqueta.htmlFor = 'ubicacion-usual';
+  etiqueta.textContent = 'Ubicación usual';
+
+  const entrada = document.createElement('input');
+  entrada.className = 'campo__entrada';
+  entrada.id = 'ubicacion-usual';
+  entrada.name = 'ubicacionUsual';
+  entrada.type = 'text';
+  entrada.placeholder = 'Ej.: Aula 2ºB · Planta baja';
+  entrada.maxLength = 80;
+  entrada.value = usuario.ubicacionUsual ?? '';
+
+  const error = document.createElement('p');
+  error.className = 'campo__error';
+  error.id = 'perfil-error';
+  error.setAttribute('role', 'alert');
+  error.hidden = true;
+
+  const botonGuardar = document.createElement('button');
+  botonGuardar.type = 'submit';
+  botonGuardar.className = 'boton boton--primario';
+  botonGuardar.textContent = 'Guardar ubicación';
+
+  formulario.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    error.hidden = true;
+    error.textContent = '';
+
+    try {
+      const actualizado = await actualizar('usuarios', usuario.id, {
+        ubicacionUsual: entrada.value.trim(),
+      });
+      refrescarSesion(actualizado);
+    } catch {
+      error.textContent = 'No se pudo guardar la ubicación usual.';
+      error.hidden = false;
+    }
+  });
+
+  formulario.append(etiqueta, entrada, error, botonGuardar);
+  return formulario;
+};
 
 export const crearVistaPerfil = (usuario) => {
   const elemento = document.createElement('div');
@@ -49,7 +110,13 @@ export const crearVistaPerfil = (usuario) => {
   cerrarSesion.dataset.accionSesion = 'cerrar';
   cerrarSesion.textContent = 'Cerrar sesión';
 
-  elemento.append(avatar, nombre, rol, lista, cerrarSesion);
+  elemento.append(avatar, nombre, rol, lista);
+
+  if (usuario.rol !== 'PTIS') {
+    elemento.append(crearFormularioUbicacion(usuario));
+  }
+
+  elemento.append(cerrarSesion);
 
   return elemento;
 };
