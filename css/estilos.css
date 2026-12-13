@@ -202,6 +202,14 @@ input:focus-visible {
   min-height: 0;
 }
 
+/* Contenedor del router: las vistas ocupan todo el alto del main */
+#vista {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .app__footer {
   flex-shrink: 0;
   background: var(--color-superficie);
@@ -1874,6 +1882,9 @@ input:focus-visible {
 .login {
   position: relative;
   z-index: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: var(--espacio-3xl);
   padding: 6rem 2rem 3.5rem;
 }

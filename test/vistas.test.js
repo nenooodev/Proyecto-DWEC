@@ -330,5 +330,8 @@ describe('vista de login', () => {
     const vista = crearVistaLogin();
 
     expect(vista.querySelector('a[href="#/contacto"]')).toBeNull();
+    expect(vista.querySelector('.login__titulo').textContent).toBe(
+      'Bienvenido de nuevo.',
+    );
   });
 });

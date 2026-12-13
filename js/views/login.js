@@ -38,7 +38,7 @@ export const crearVistaLogin = () => {
 
   const titulo = document.createElement('h1');
   titulo.className = 'login__titulo';
-  titulo.textContent = 'Inicia sesión';
+  titulo.textContent = 'Bienvenido de nuevo.';
 
   const texto = document.createElement('p');
   texto.className = 'login__texto';
