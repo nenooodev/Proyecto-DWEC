@@ -33,6 +33,14 @@ describe('sesión', () => {
     expect(document.body.textContent).not.toContain('Invitado');
   });
 
+  it('en la shell SPA sin sesión redirige al hash de login', async () => {
+    document.body.insertAdjacentHTML('beforeend', '<div id="vista"></div>');
+
+    await import('../js/sesion.js');
+
+    expect(window.location.hash).toBe('#/login');
+  });
+
   it('con sesión de PTIS pinta nombre, rol y botón Salir', async () => {
     sessionStorage.setItem(
       'usuario',

@@ -2,7 +2,7 @@
 
 ## Fase actual
 
-**Fase 0 ✅ cerrada (2026-12-13). Fase 1: backlog SPA del MVP.**
+**Fase 0 ✅ cerrada (2026-12-13). Fase 1 en curso: backlog SPA del MVP.**
 
 ## Récorrido aprobado
 
@@ -15,6 +15,7 @@
 | 2b | `almacen.js`: `borrar()` con id en URL y `actualizar()` devuelve el JSON real; seed con PTIS de 7 días (Sara Torres) | ✅ Hecho (2026-12-13): 19 tests + E2E |
 | 3 | Refactor CSS: variables, BEM, `rem` (referencia Figma canvas `8:2`) | ✅ Hecho (2026-12-13): 622 `px`→`rem`, 0 `px`, capturas antes/después idénticas por hash |
 | 4 | `AGENTS.md` | ✅ Creado en el Trozo 0; actualizar si cambia el flujo |
+| 5a | Shell SPA + router por hash (login, inicio por rol, lista y detalle PTIS) | ✅ Hecho (2026-12-13): 33 tests + E2E sin recarga |
 | 5+ | Backlog SPA del MVP (solicitudes, urgentes, check-in, horarios, rutinas) | ⏳ Pendiente |
 
 Actualiza este fichero al cerrar o desviar cada trozo.

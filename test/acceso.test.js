@@ -110,6 +110,7 @@ describe('acceso iPasen', () => {
     expect(sessionStorage.getItem('usuario')).toContain('PTIS');
     expect(sessionStorage.getItem('usuario')).not.toContain('Clave123');
     expect(localStorage.getItem('usuario')).toBeNull();
+    expect(window.location.hash).toBe('#/inicio-ptis');
   });
 
   it('con «Recordarme» guarda la sesión en localStorage', async () => {
@@ -119,6 +120,7 @@ describe('acceso iPasen', () => {
       expect(localStorage.getItem('usuario')).toContain('anaa');
     });
     expect(sessionStorage.getItem('usuario')).toBeNull();
+    expect(window.location.hash).toBe('#/');
   });
 
   it('con usuario inexistente muestra error y no crea sesión', async () => {
@@ -161,4 +163,5 @@ describe('acceso iPasen', () => {
     expect(contrasena.type).toBe('password');
     expect(boton.getAttribute('aria-pressed')).toBe('false');
   });
+
 });

@@ -20,6 +20,8 @@ const toggleContrasena = (e) => {
   ojo.setAttribute('aria-pressed', String(mostrar));
 };
 
+let toggleContrasenaInstalado = false;
+
 export const checkUsuario = async (usuario) => {
   const parametros = new URLSearchParams();
   parametros.set('match', usuario);
@@ -28,7 +30,7 @@ export const checkUsuario = async (usuario) => {
 };
 
 export const configurarAcceso = (formulario) => {
-  const mensajeError = document.querySelector('#acceso-error');
+  const mensajeError = formulario.querySelector('#acceso-error');
   const campos = [...formulario.elements].filter(esCampoValidable);
 
   const mostrarError = (mensaje) => {
@@ -113,10 +115,14 @@ export const configurarAcceso = (formulario) => {
 
     limpiar(campos);
     formulario.reset();
-    window.location.href =
-      usuarioSesion.rol === 'PTIS' ? 'inicio-ptis.html' : 'index.html';
+    window.location.hash =
+      usuarioSesion.rol === 'PTIS' ? '#/inicio-ptis' : '#/';
   });
 
   formulario.addEventListener('input', ocultarError);
-  document.addEventListener('click', toggleContrasena);
+
+  if (!toggleContrasenaInstalado) {
+    document.addEventListener('click', toggleContrasena);
+    toggleContrasenaInstalado = true;
+  }
 };

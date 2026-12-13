@@ -1,0 +1,145 @@
+import iconoAlerta from '../../assets/icons/alerta.svg';
+import iconoAsistencia from '../../assets/icons/asistencia.svg';
+import iconoHorario from '../../assets/icons/horario.svg';
+import iconoRutinas from '../../assets/icons/rutinas.svg';
+import iconoSolicitudes from '../../assets/icons/solicitudes.svg';
+import iconoUsuarios from '../../assets/icons/usuarios.svg';
+
+const crearIcono = (src) => {
+  const contenedor = document.createElement('span');
+  contenedor.className = 'acceso__icono';
+  contenedor.ariaHidden = 'true';
+
+  const imagen = document.createElement('img');
+  imagen.src = src;
+  imagen.alt = '';
+
+  contenedor.append(imagen);
+  return contenedor;
+};
+
+const crearAccesoPrincipal = ({ href, icono, titulo, texto }) => {
+  const enlace = document.createElement('a');
+  enlace.className = 'acceso acceso--principal acceso--ancho';
+  enlace.href = href;
+
+  const contenido = document.createElement('div');
+  contenido.className = 'acceso__contenido';
+
+  const parrafoTitulo = document.createElement('p');
+  parrafoTitulo.className = 'acceso__titulo';
+  parrafoTitulo.textContent = titulo;
+
+  const parrafoTexto = document.createElement('p');
+  parrafoTexto.className = 'acceso__texto';
+  parrafoTexto.textContent = texto;
+
+  contenido.append(parrafoTitulo, parrafoTexto);
+  enlace.append(crearIcono(icono), contenido);
+  return enlace;
+};
+
+const crearAccesoOpcion = ({ clase, href, icono, titulo }) => {
+  const enlace = document.createElement('a');
+  enlace.className = clase;
+  enlace.href = href;
+
+  const parrafoTitulo = document.createElement('p');
+  parrafoTitulo.className = 'acceso__titulo';
+  parrafoTitulo.textContent = titulo;
+
+  enlace.append(crearIcono(icono), parrafoTitulo);
+  return enlace;
+};
+
+export const crearVistaInicioAlumno = () => {
+  const elemento = document.createElement('div');
+  elemento.className = 'inicio';
+
+  const titulo = document.createElement('h1');
+  titulo.className = 'inicio__titulo';
+  titulo.textContent = '¿En qué podemos ayudarte hoy?';
+
+  const acciones = document.createElement('nav');
+  acciones.className = 'acciones acciones--inicio';
+  acciones.setAttribute('aria-label', 'Acciones principales');
+
+  acciones.append(
+    crearAccesoPrincipal({
+      href: '#/solicitar',
+      icono: iconoAsistencia,
+      titulo: 'Solicitar asistencia',
+      texto: 'Te acompañamos en el centro',
+    }),
+    crearAccesoOpcion({
+      clase: 'acceso acceso--consulta',
+      href: '#/ptis',
+      icono: iconoUsuarios,
+      titulo: 'Consultar PTIS',
+    }),
+    crearAccesoOpcion({
+      clase: 'acceso acceso--urgente',
+      href: '#/urgente',
+      icono: iconoAlerta,
+      titulo: 'Asistencia urgente',
+    }),
+  );
+
+  elemento.append(titulo, acciones);
+  return elemento;
+};
+
+export const crearVistaInicioPtis = () => {
+  const elemento = document.createElement('div');
+  elemento.className = 'inicio-ptis';
+
+  const titulo = document.createElement('h1');
+  titulo.className = 'inicio-ptis__titulo';
+  titulo.textContent = 'Tu día en el centro';
+
+  const acciones = document.createElement('nav');
+  acciones.className = 'acciones acciones--ptis';
+  acciones.setAttribute('aria-label', 'Acciones del PTIS');
+
+  acciones.append(
+    crearAccesoPrincipal({
+      href: '#/solicitudes',
+      icono: iconoSolicitudes,
+      titulo: 'Solicitudes recibidas',
+      texto: 'Revisa las peticiones del alumnado',
+    }),
+    crearAccesoOpcion({
+      clase: 'acceso acceso--opcion',
+      href: '#/horario',
+      icono: iconoHorario,
+      titulo: 'Horario',
+    }),
+    crearAccesoOpcion({
+      clase: 'acceso acceso--opcion',
+      href: '#/rutinas',
+      icono: iconoRutinas,
+      titulo: 'Rutinas',
+    }),
+  );
+
+  elemento.append(titulo, acciones);
+  return elemento;
+};
+
+export const crearVistaNoEncontrada = () => {
+  const elemento = document.createElement('div');
+
+  const titulo = document.createElement('h1');
+  titulo.className = 'inicio__titulo';
+  titulo.textContent = 'Página no encontrada';
+
+  const texto = document.createElement('p');
+  texto.textContent = 'Esta vista todavía no existe.';
+
+  const enlace = document.createElement('a');
+  enlace.href = '#/';
+  enlace.textContent = 'Volver al inicio';
+
+  elemento.append(titulo, texto, enlace);
+  return elemento;
+};

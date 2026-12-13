@@ -1,4 +1,6 @@
-import { obtenerUno } from './almacen.js';
+import iconoPuntoGris from '../assets/icons/punto-gris.svg';
+import iconoPuntoVerde from '../assets/icons/punto-verde.svg';
+import iconoPuntoVerdeGrande from '../assets/icons/punto-verde-grande.svg';
 
 const DIAS_SEMANA = [
   'Domingo',
@@ -78,7 +80,7 @@ export const crearVistaDetalle = (ptisItem, ahora = new Date()) => {
   const tramos = dia ? tramosDe(ptisItem.horario[dia]) : [];
   const indiceActual = indiceTramoActual(tramos, ahora);
 
-  const vista = document.createElement('main');
+  const vista = document.createElement('div');
   vista.className = 'app__main detalle-ptis';
   vista.id = 'contenido';
 
@@ -115,8 +117,8 @@ export const crearVistaDetalle = (ptisItem, ahora = new Date()) => {
 
   const iconoEstado = document.createElement('img');
   iconoEstado.src = ptisItem.disponibilidad
-    ? 'assets/icons/punto-verde.svg'
-    : 'assets/icons/punto-gris.svg';
+    ? iconoPuntoVerde
+    : iconoPuntoGris;
   iconoEstado.alt = '';
 
   estado.append(
@@ -153,7 +155,7 @@ export const crearVistaDetalle = (ptisItem, ahora = new Date()) => {
     chip.className = 'horario__chip';
 
     const iconoChip = document.createElement('img');
-    iconoChip.src = 'assets/icons/punto-verde-grande.svg';
+    iconoChip.src = iconoPuntoVerdeGrande;
     iconoChip.alt = '';
 
     chip.append(iconoChip, 'Hoy');
@@ -255,8 +257,8 @@ export const crearVistaDetalle = (ptisItem, ahora = new Date()) => {
   return vista;
 };
 
-const crearVistaError = () => {
-  const vista = document.createElement('main');
+export const crearVistaError = () => {
+  const vista = document.createElement('div');
   vista.className = 'app__main detalle-ptis';
   vista.id = 'contenido';
 
@@ -272,26 +274,3 @@ const crearVistaError = () => {
   return vista;
 };
 
-const cargarDetalle = async () => {
-  const contenedor = document.querySelector('#contenido');
-
-  if (!contenedor) {
-    return;
-  }
-
-  const id = new URLSearchParams(window.location.search).get('id');
-
-  if (!id) {
-    contenedor.replaceWith(crearVistaError());
-    return;
-  }
-
-  try {
-    const ptisItem = await obtenerUno('ptis', id);
-    contenedor.replaceWith(crearVistaDetalle(ptisItem));
-  } catch {
-    contenedor.replaceWith(crearVistaError());
-  }
-};
-
-cargarDetalle();

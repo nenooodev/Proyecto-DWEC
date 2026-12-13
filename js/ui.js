@@ -5,8 +5,8 @@ const obtenerIniciales = (nombreCompleto) => {
   return `${nombre[0]}${primerApellido[0]}`.toUpperCase();
 };
 
-const cargarResumenPTIS = (PTIS) => {
-  const resumen = document.querySelector('.centro__resumen');
+const cargarResumenPTIS = (PTIS, raiz = document) => {
+  const resumen = raiz.querySelector('.centro__resumen');
   if (PTIS.length === 0) {
     resumen.textContent = 'No hay PTIS';
   } else {
@@ -103,7 +103,7 @@ const crearFichaPtis = (ptisItem) => {
   item.className = 'ficha-ptis';
 
   const enlace = document.createElement('a');
-  enlace.href = `detalle-ptis.html?id=${ptisItem.id}`;
+  enlace.href = `#/ptis/${ptisItem.id}`;
 
   const persona = document.createElement('div');
   persona.className = 'ficha-ptis__persona';
@@ -157,8 +157,8 @@ const crearFichaPtis = (ptisItem) => {
   return item;
 };
 
-const cargarPtis = async (parametros = null) => {
-  const lista = document.querySelector('.lista-ptis');
+export const cargarPtis = async (parametros = null, raiz = document) => {
+  const lista = raiz.querySelector('.lista-ptis');
 
   if (!lista) return;
 
@@ -172,7 +172,7 @@ const cargarPtis = async (parametros = null) => {
       ? parametros
       : await obtenerTodos('ptis', parametros);
 
-    cargarResumenPTIS(listaPtis);
+    cargarResumenPTIS(listaPtis, raiz);
     lista.replaceChildren();
 
     const fragmento = document.createDocumentFragment();

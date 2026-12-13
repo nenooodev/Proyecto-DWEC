@@ -1,7 +1,7 @@
 const CLAVE_USUARIO = 'usuario';
 const PAGINA_LOGIN = 'login.html';
 
-const obtenerUsuario = () => {
+export const obtenerUsuario = () => {
   try {
     const guardado =
       sessionStorage.getItem(CLAVE_USUARIO) ??
@@ -33,7 +33,7 @@ const crearBotonSesion = () => {
   return boton;
 };
 
-const actualizarCabecera = () => {
+export const actualizarCabecera = () => {
   const cabecera = document.querySelector('.cabecera-perfil');
 
   if (!cabecera) return;
@@ -65,7 +65,16 @@ const actualizarCabecera = () => {
 };
 
 const aplicarRestriccionSesion = () => {
-  if (obtenerUsuario() || esPaginaLogin()) {
+  if (
+    obtenerUsuario() ||
+    esPaginaLogin() ||
+    window.location.hash === '#/login'
+  ) {
+    return;
+  }
+
+  if (document.querySelector('#vista')) {
+    window.location.hash = '#/login';
     return;
   }
 
