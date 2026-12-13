@@ -15,3 +15,19 @@ Ayuda de la IA: verificó la regla `.semana__dia--activo` en la CSS y fijó el c
 2026-12-13 · Trozo 3 · CSS con variables, BEM y rem
 La CSS usa tokens en `:root` (escalas `--texto-*` y `--espacio-*` además de los colores existentes), todas las medidas en `rem` (622 valores `px` convertidos, quedan 0) y hooks BEM (`estado-carga`, `aviso-error--servidor`). El rojo se mantiene en urgencias y en errores de validación.
 Ayuda de la IA: ejecutó la conversión ÷16 y verificó con capturas antes/después de hash idéntico que no hay cambio visual.
+
+2026-12-13 · Trozo 5a · Shell SPA y router por hash
+Se eligió una shell única con router por hash (`#/login`, `#/ptis`, `#/ptis/:id`) y guardas de sesión/rol en el router, migrando login, lista y detalle PTIS como primeras vistas.
+Ayuda de la IA: separó el router genérico (con limpieza de vista) de las guardas de `app.js` y lo fijó con tests en rojo.
+
+2026-12-13 · Trozo 5b · Migración de vistas y retirada de Ayuda
+Se migraron solicitudes, detalle de solicitud, contacto, mensajes y perfil a la shell, se borraron las páginas legacy y se quitó la Ayuda (sin ruta, sin enlace en el nav y sin `ayuda.txt`).
+Ayuda de la IA: verificó la alcanzabilidad ruta a ruta en el navegador y dejó el test de `#/ayuda` nula en la suite.
+
+2026-12-13 · Corrección · Contacto y Mensajes requieren sesión
+Eligió quitar el acceso público a Contacto/Mensajes: una persona sin sesión no puede hablar con soporte, así que ambas rutas exigen login como el resto de la app.
+Ayuda de la IA: detectó en el E2E que la excepción pública contradecía esa regla y la revirtió con test en rojo.
+
+2026-12-13 · Corrección · Nav diferenciada por rol
+La navegación inferior sigue el Figma (capturas 08/09): alumnado Inicio/PTIS/Contacto/Perfil y PTIS Inicio/Solicitudes/Horario/Perfil, conmutadas por rol en la shell.
+Ayuda de la IA: contrastó el diseño con capturas descargadas del canvas `8:2` y con el nav legacy del inicio PTIS.

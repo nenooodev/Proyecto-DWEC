@@ -1,5 +1,5 @@
-import iconoBuscar from '../../assets/icons/buscar.svg';
-import iconoVolver from '../../assets/icons/volver.svg';
+const iconoBuscar = new URL('../../assets/icons/buscar.svg', import.meta.url).href;
+const iconoVolver = new URL('../../assets/icons/volver.svg', import.meta.url).href;
 
 const crearBotonFiltro = (id, texto) => {
   const boton = document.createElement('button');

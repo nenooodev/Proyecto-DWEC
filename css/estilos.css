@@ -1900,27 +1900,6 @@ input:focus-visible {
   cursor: pointer;
 }
 
-.login__enlaces {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-s);
-  align-items: center;
-}
-
-.login__volver {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espacio-s);
-  color: var(--color-tinta-suave);
-  font-size: var(--texto);
-  font-weight: 700;
-  line-height: 1.5rem;
-}
-
-.login__volver:hover {
-  color: var(--color-verde-oscuro);
-}
-
 .login__recordar-texto {
   color: var(--color-tinta-suave);
   font-size: var(--texto-m);

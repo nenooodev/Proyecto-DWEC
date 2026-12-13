@@ -18,6 +18,8 @@ import { crearVistaSolicitudes } from './views/solicitudes.js';
 const contenedor = document.querySelector('#vista');
 const cabecera = document.querySelector('.cabecera-perfil');
 const pie = document.querySelector('.app__footer');
+const navAlumno = document.querySelector('#nav-alumno');
+const navPtis = document.querySelector('#nav-ptis');
 const enlacesNav = document.querySelectorAll('.nav__enlace');
 
 const marcarNav = (nombre) => {
@@ -55,19 +57,8 @@ const renderizar = async (ruta) => {
 
   const usuario = obtenerUsuario();
 
-  if (
-    !usuario &&
-    (ruta.nombre === 'contacto' || ruta.nombre === 'mensajes')
-  ) {
-    cabecera.hidden = true;
-    pie.hidden = true;
-    return {
-      elemento:
-        ruta.nombre === 'contacto'
-          ? crearVistaContacto()
-          : await crearVistaMensajes(),
-    };
-  }
+  navAlumno.hidden = usuario?.rol === 'PTIS';
+  navPtis.hidden = usuario?.rol !== 'PTIS';
 
   if (!usuario) {
     return { redireccion: '#/login' };

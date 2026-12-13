@@ -1,6 +1,6 @@
-import iconoPuntoGris from '../assets/icons/punto-gris.svg';
-import iconoPuntoVerde from '../assets/icons/punto-verde.svg';
-import iconoPuntoVerdeGrande from '../assets/icons/punto-verde-grande.svg';
+const iconoPuntoGris = new URL('../assets/icons/punto-gris.svg', import.meta.url).href;
+const iconoPuntoVerde = new URL('../assets/icons/punto-verde.svg', import.meta.url).href;
+const iconoPuntoVerdeGrande = new URL('../assets/icons/punto-verde-grande.svg', import.meta.url).href;
 
 const DIAS_SEMANA = [
   'Domingo',

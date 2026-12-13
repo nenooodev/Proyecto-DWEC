@@ -180,3 +180,13 @@ describe('vista de perfil', () => {
     expect(vista.textContent).not.toContain('Invitado');
   });
 });
+
+describe('vista de login', () => {
+  it('no enlaza a contacto: el soporte requiere sesión', async () => {
+    const { crearVistaLogin } = await import('../js/views/login.js');
+
+    const vista = crearVistaLogin();
+
+    expect(vista.querySelector('a[href="#/contacto"]')).toBeNull();
+  });
+});

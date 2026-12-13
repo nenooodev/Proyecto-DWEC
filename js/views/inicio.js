@@ -1,9 +1,9 @@
-import iconoAlerta from '../../assets/icons/alerta.svg';
-import iconoAsistencia from '../../assets/icons/asistencia.svg';
-import iconoHorario from '../../assets/icons/horario.svg';
-import iconoRutinas from '../../assets/icons/rutinas.svg';
-import iconoSolicitudes from '../../assets/icons/solicitudes.svg';
-import iconoUsuarios from '../../assets/icons/usuarios.svg';
+const iconoAlerta = new URL('../../assets/icons/alerta.svg', import.meta.url).href;
+const iconoAsistencia = new URL('../../assets/icons/asistencia.svg', import.meta.url).href;
+const iconoHorario = new URL('../../assets/icons/horario.svg', import.meta.url).href;
+const iconoRutinas = new URL('../../assets/icons/rutinas.svg', import.meta.url).href;
+const iconoSolicitudes = new URL('../../assets/icons/solicitudes.svg', import.meta.url).href;
+const iconoUsuarios = new URL('../../assets/icons/usuarios.svg', import.meta.url).href;
 
 const crearIcono = (src) => {
   const contenedor = document.createElement('span');

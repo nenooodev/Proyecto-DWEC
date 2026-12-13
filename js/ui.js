@@ -1,5 +1,5 @@
-import iconoRelojTenue from '../assets/icons/reloj-tenue.svg';
-import iconoSeparador from '../assets/icons/separador.svg';
+const iconoRelojTenue = new URL('../assets/icons/reloj-tenue.svg', import.meta.url).href;
+const iconoSeparador = new URL('../assets/icons/separador.svg', import.meta.url).href;
 import { obtenerTodos } from './almacen.js';
 const obtenerIniciales = (nombreCompleto) => {
   const [nombre, primerApellido] = nombreCompleto.trim().split(/\s+/);

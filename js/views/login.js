@@ -1,6 +1,10 @@
-import decoracionInferior from '../../assets/icons/decoracion-inferior.svg';
-import decoracionSuperior from '../../assets/icons/decoracion-superior.svg';
-import iconoOjo from '../../assets/icons/ojo-contrasena.svg';
+const decoracionInferior = new URL('../../assets/icons/decoracion-inferior.svg', import.meta.url).href;
+
+const decoracionSuperior = new URL(
+  '../../assets/icons/decoracion-superior.svg',
+  import.meta.url,
+).href;
+const iconoOjo = new URL('../../assets/icons/ojo-contrasena.svg', import.meta.url).href;
 import { configurarAcceso } from '../acceso.js';
 
 const crearParrafoError = (id) => {
@@ -166,16 +170,7 @@ export const crearVistaLogin = () => {
     botonEnviar,
   );
   tarjeta.append(tituloTarjeta, formulario);
-  const enlaces = document.createElement('div');
-  enlaces.className = 'login__enlaces';
-
-  const enlaceContacto = document.createElement('a');
-  enlaceContacto.className = 'login__volver';
-  enlaceContacto.href = '#/contacto';
-  enlaceContacto.textContent = 'Contacto con soporte';
-
-  enlaces.append(enlaceContacto);
-  elemento.append(decoracionArriba, decoracionAbajo, cabecera, tarjeta, enlaces);
+  elemento.append(decoracionArriba, decoracionAbajo, cabecera, tarjeta);
 
   configurarAcceso(formulario);
 

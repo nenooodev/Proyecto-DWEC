@@ -1,4 +1,4 @@
-import iconoVolver from '../../assets/icons/volver.svg';
+const iconoVolver = new URL('../../assets/icons/volver.svg', import.meta.url).href;
 
 export const crearVistaSolicitudes = async () => {
   const elemento = document.createElement('div');

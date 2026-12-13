@@ -1,7 +1,7 @@
-import iconoMotivo from '../../assets/icons/motivo.svg';
-import iconoReloj from '../../assets/icons/reloj.svg';
-import iconoUbicacion from '../../assets/icons/ubicacion.svg';
-import iconoVolver from '../../assets/icons/volver.svg';
+const iconoMotivo = new URL('../../assets/icons/motivo.svg', import.meta.url).href;
+const iconoReloj = new URL('../../assets/icons/reloj.svg', import.meta.url).href;
+const iconoUbicacion = new URL('../../assets/icons/ubicacion.svg', import.meta.url).href;
+const iconoVolver = new URL('../../assets/icons/volver.svg', import.meta.url).href;
 
 const obtenerIniciales = (nombre) =>
   nombre

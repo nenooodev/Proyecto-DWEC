@@ -1,6 +1,6 @@
-import iconoAsistencia from '../../assets/icons/asistencia.svg';
-import iconoSolicitudes from '../../assets/icons/solicitudes.svg';
-import iconoVolver from '../../assets/icons/volver.svg';
+const iconoAsistencia = new URL('../../assets/icons/asistencia.svg', import.meta.url).href;
+const iconoSolicitudes = new URL('../../assets/icons/solicitudes.svg', import.meta.url).href;
+const iconoVolver = new URL('../../assets/icons/volver.svg', import.meta.url).href;
 import { configurarContacto } from '../contacto.js';
 
 const crearParrafoError = (id) => {

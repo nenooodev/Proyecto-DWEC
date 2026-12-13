@@ -30,7 +30,7 @@
       </main>
 
       <footer class="app__footer">
-        <nav class="nav" aria-label="Navegación principal">
+        <nav class="nav" id="nav-alumno" aria-label="Navegación principal">
           <ul class="nav__lista">
             <li class="nav__item">
               <a class="nav__enlace" data-ruta="inicio" href="#/">
@@ -54,6 +54,48 @@
                   <img src="assets/icons/asistencia.svg" alt="" />
                 </span>
                 <span class="nav__texto">Contacto</span>
+              </a>
+            </li>
+            <li class="nav__item">
+              <a class="nav__enlace" data-ruta="perfil" href="#/perfil">
+                <span class="nav__caja-icono">
+                  <img src="assets/icons/nav-perfil.svg" alt="" />
+                </span>
+                <span class="nav__texto">Perfil</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <nav
+          class="nav"
+          id="nav-ptis"
+          aria-label="Navegación principal del PTIS"
+          hidden
+        >
+          <ul class="nav__lista">
+            <li class="nav__item">
+              <a class="nav__enlace" data-ruta="inicio-ptis" href="#/inicio-ptis">
+                <span class="nav__caja-icono">
+                  <img src="assets/icons/nav-inicio.svg" alt="" />
+                </span>
+                <span class="nav__texto">Inicio</span>
+              </a>
+            </li>
+            <li class="nav__item">
+              <a class="nav__enlace" data-ruta="solicitudes" href="#/solicitudes">
+                <span class="nav__caja-icono">
+                  <img src="assets/icons/nav-solicitudes.svg" alt="" />
+                </span>
+                <span class="nav__texto">Solicitudes</span>
+              </a>
+            </li>
+            <li class="nav__item">
+              <a class="nav__enlace" data-ruta="horario" href="#/horario">
+                <span class="nav__caja-icono">
+                  <img src="assets/icons/nav-horario.svg" alt="" />
+                </span>
+                <span class="nav__texto">Horario</span>
               </a>
             </li>
             <li class="nav__item">
