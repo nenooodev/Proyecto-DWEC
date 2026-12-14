@@ -44,7 +44,7 @@ const crearCampo = ({
   return campo;
 };
 
-export const crearVistaContacto = () => {
+export const crearVistaContacto = (usuario = null) => {
   const elemento = document.createElement('div');
   elemento.className = 'soporte';
 
@@ -249,7 +249,12 @@ export const crearVistaContacto = () => {
   iconoVolverImg.alt = '';
 
   enlaceInicio.append(iconoVolverImg, 'Volver al inicio');
-  enlaces.append(enlaceMensajes, enlaceInicio);
+
+  if (usuario?.rol === 'admin') {
+    enlaces.append(enlaceMensajes);
+  }
+
+  enlaces.append(enlaceInicio);
 
   elemento.append(cabecera, tarjeta, enlaces);
 

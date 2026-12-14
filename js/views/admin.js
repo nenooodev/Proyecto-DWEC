@@ -102,28 +102,8 @@ export const crearVistaAdmin = async (usuario) => {
 
   campoDisponibilidad.append(entradaDisponibilidad, etiquetaDisponibilidad);
 
-  const campoCrearCuenta = document.createElement('div');
-  campoCrearCuenta.className = 'campo';
-
-  const entradaCrearCuenta = document.createElement('input');
-  entradaCrearCuenta.id = 'admin-crear-cuenta';
-  entradaCrearCuenta.name = 'admin-crear-cuenta';
-  entradaCrearCuenta.type = 'checkbox';
-
-  const etiquetaCrearCuenta = document.createElement('label');
-  etiquetaCrearCuenta.className = 'campo__etiqueta';
-  etiquetaCrearCuenta.htmlFor = 'admin-crear-cuenta';
-  etiquetaCrearCuenta.textContent = 'Crear cuenta de acceso para este PTIS';
-
-  campoCrearCuenta.append(entradaCrearCuenta, etiquetaCrearCuenta);
-
   const { campo: campoCuentaUsuario, entrada: entradaCuentaUsuario } =
     crearCampoTexto('admin-cuenta-usuario', 'Usuario de la cuenta PTIS');
-  entradaCuentaUsuario.disabled = true;
-
-  entradaCrearCuenta.addEventListener('change', () => {
-    entradaCuentaUsuario.disabled = !entradaCrearCuenta.checked;
-  });
 
   const botonEnviar = document.createElement('button');
   botonEnviar.type = 'submit';
@@ -134,7 +114,6 @@ export const crearVistaAdmin = async (usuario) => {
     campoNombre,
     campoCentro,
     campoDisponibilidad,
-    campoCrearCuenta,
     campoCuentaUsuario,
     botonEnviar,
   );
@@ -214,8 +193,7 @@ export const crearVistaAdmin = async (usuario) => {
       return;
     }
 
-    const quiereCuenta =
-      editandoId === null && entradaCrearCuenta.checked;
+    const quiereCuenta = editandoId === null;
     let cuentaUsuario = '';
 
     if (quiereCuenta) {
@@ -278,11 +256,10 @@ export const crearVistaAdmin = async (usuario) => {
         mostrarError('El PTIS se creó, pero no se pudo crear su cuenta.');
         editandoId = null;
         botonEnviar.textContent = 'Añadir PTIS';
-        entradaCrearCuenta.disabled = false;
         formulario.reset();
         entradaCentro.value = centroFijo ?? '';
         entradaDisponibilidad.checked = true;
-        entradaCuentaUsuario.disabled = true;
+        entradaCuentaUsuario.disabled = false;
         await cargar();
         return;
       }
@@ -290,11 +267,10 @@ export const crearVistaAdmin = async (usuario) => {
 
     editandoId = null;
     botonEnviar.textContent = 'Añadir PTIS';
-    entradaCrearCuenta.disabled = false;
     formulario.reset();
     entradaCentro.value = centroFijo ?? '';
     entradaDisponibilidad.checked = true;
-    entradaCuentaUsuario.disabled = true;
+    entradaCuentaUsuario.disabled = false;
     await cargar();
   });
 
@@ -321,8 +297,6 @@ export const crearVistaAdmin = async (usuario) => {
       }
 
       entradaDisponibilidad.checked = ptisItem.disponibilidad === true;
-      entradaCrearCuenta.checked = false;
-      entradaCrearCuenta.disabled = true;
       entradaCuentaUsuario.value = '';
       entradaCuentaUsuario.disabled = true;
       botonEnviar.textContent = 'Guardar cambios';

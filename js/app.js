@@ -234,7 +234,7 @@ const renderizar = async (ruta) => {
   }
 
   if (ruta.nombre === 'contacto') {
-    return { elemento: crearVistaContacto() };
+    return { elemento: crearVistaContacto(usuario) };
   }
 
   if (ruta.nombre === 'mensajes') {

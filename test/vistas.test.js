@@ -187,10 +187,10 @@ describe('vista de contacto', () => {
     document.body.innerHTML = '';
   });
 
-  it('monta el formulario completo y enlaza a mensajes enviados', async () => {
+  it('monta el formulario completo sin enlace a mensajes para el resto', async () => {
     const { crearVistaContacto } = await import('../js/views/contacto.js');
 
-    const vista = crearVistaContacto();
+    const vista = crearVistaContacto({ usuario: 'alumnas123', rol: 'alumno' });
 
     for (const id of [
       'nombre',
@@ -203,6 +203,14 @@ describe('vista de contacto', () => {
     ]) {
       expect(vista.querySelector(`#${id}`), id).not.toBeNull();
     }
+
+    expect(vista.querySelector('a[href="#/mensajes"]')).toBeNull();
+  });
+
+  it('el admin global sí ve el enlace a mensajes enviados', async () => {
+    const { crearVistaContacto } = await import('../js/views/contacto.js');
+
+    const vista = crearVistaContacto({ usuario: 'admines123', rol: 'admin' });
 
     const enlace = vista.querySelector('a[href="#/mensajes"]');
     expect(enlace.textContent).toContain('Ver mensajes enviados');
@@ -1777,6 +1785,7 @@ describe('panel de registro de PTIS', () => {
     const vista = await montar(ADMIN_CENTRO);
     vista.querySelector('#admin-nombre').value = 'Nuevo Profesional';
     vista.querySelector('#admin-disponibilidad').checked = true;
+    vista.querySelector('#admin-cuenta-usuario').value = 'becario123';
     enviarFormulario(vista);
 
     await vi.waitFor(() => {
@@ -1797,6 +1806,7 @@ describe('panel de registro de PTIS', () => {
     const vista = await montar(ADMIN_GLOBAL);
     vista.querySelector('#admin-nombre').value = 'Nuevo Profesional';
     vista.querySelector('#admin-centro').value = 'IES Rafael Alberti';
+    vista.querySelector('#admin-cuenta-usuario').value = 'becario123';
     enviarFormulario(vista);
 
     await vi.waitFor(() => {
@@ -1925,7 +1935,6 @@ describe('panel de registro de PTIS', () => {
   it('al crear un PTIS con cuenta se crea el usuario PTIS enlazado a la ficha', async () => {
     const vista = await montar(ADMIN_CENTRO);
     vista.querySelector('#admin-nombre').value = 'Profesional Nuevo';
-    vista.querySelector('#admin-crear-cuenta').checked = true;
     vista.querySelector('#admin-cuenta-usuario').value = 'becario123';
     enviarFormulario(vista);
 
@@ -1950,15 +1959,18 @@ describe('panel de registro de PTIS', () => {
     });
   });
 
-  it('sin marcar la cuenta no se crea ningún usuario', async () => {
+  it('crear un PTIS sin usuario de cuenta no crea ni la ficha', async () => {
     const vista = await montar(ADMIN_CENTRO);
     vista.querySelector('#admin-nombre').value = 'Profesional Nuevo';
     enviarFormulario(vista);
 
     await vi.waitFor(() => {
-      expect(vista.querySelector('#admin-lista-ptis').textContent).toContain('Profesional Nuevo');
+      expect(vista.querySelector('#admin-error').hidden).toBe(false);
     });
-    expect(peticiones.some((p) => p.metodo === 'POST' && p.url.includes('/usuarios'))).toBe(false);
+    expect(vista.querySelector('#admin-error').textContent).toBe(
+      'El usuario debe tener 7 letras minúsculas seguidas de 3 o 4 números.',
+    );
+    expect(peticiones.some((p) => p.metodo === 'POST')).toBe(false);
   });
 
   it('cuenta duplicada al crear el PTIS: no crea ni la ficha', async () => {
@@ -1971,7 +1983,6 @@ describe('panel de registro de PTIS', () => {
     });
     const vista = await montar(ADMIN_CENTRO);
     vista.querySelector('#admin-nombre').value = 'Profesional Nuevo';
-    vista.querySelector('#admin-crear-cuenta').checked = true;
     vista.querySelector('#admin-cuenta-usuario').value = 'becario123';
     enviarFormulario(vista);
 
@@ -1986,7 +1997,6 @@ describe('panel de registro de PTIS', () => {
     fallarPostUsuarios = true;
     const vista = await montar(ADMIN_CENTRO);
     vista.querySelector('#admin-nombre').value = 'Profesional Nuevo';
-    vista.querySelector('#admin-crear-cuenta').checked = true;
     vista.querySelector('#admin-cuenta-usuario').value = 'becario123';
     enviarFormulario(vista);
 
