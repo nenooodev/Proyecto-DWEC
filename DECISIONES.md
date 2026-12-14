@@ -100,6 +100,10 @@ Ayuda de la IA: lo cazó comparando la API con el fichero durante el diagnóstic
 Eligió que las rutinas se emitan solas al llegar su día y hora mientras la app del PTIS está abierta (sondeo cada minuto en sesión PTIS), creando la solicitud asociada y guardando `ultimaEmision` para no duplicar envíos el mismo día; las visibles se marcan con insignia «Rutina» en el horario que ve el alumnado. Sin backend, no hay emisión con la app cerrada.
 Ayuda de la IA: fijó CRUD, filtros y la regla de emisión con tests en rojo, y verificó en el navegador la emisión real de una rutina creada para el minuto siguiente.
 
+2026-12-14 · Trozo 11a · Spike de la API de iPasén: viable solo vía proxy
+Tras revisar `boraita/ipasen_mcp`, la conexión real exige un proxy en servidor: login OAuth (`security/oauth/token`, scope `PASENDROID`) con reto 2FA y token rotado por cabecera `token-renew`, guardando el token solo en servidor (cookie `HttpOnly`); el navegador nunca ve credenciales ni token. El dato aprovechable es el grupo/curso por alumno (`generales/home`); no hay endpoint de aulas, y falta confirmar si las cuentas de PTIS pueden entrar por este flujo. El 11b queda bloqueado hasta disponer de una cuenta iPasén de prueba.
+Ayuda de la IA: leyó el flujo de login/token y el fake de tests del repo, y lo documentó en `docs/ipasen-spike.md` sin tocar código de la app.
+
 2026-12-14 · Corrección 10 · Rutinas visibles para el alumnado
 Eligió que las rutinas visibles del PTIS se vean también en su detalle público: una sección «Rutinas» bajo el horario con título, días/hora y alumno, además de la insignia en el tramo que coincide en hora **y** día.
 Ayuda de la IA: reprodujo que solo existía la insignia por hora, fijó la sección y la insignia consciente del día con tests en rojo y lo verificó como alumna en el navegador.

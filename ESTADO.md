@@ -69,7 +69,8 @@
 
 | Trozo | Contenido | Estado |
 |---|---|---|
-| 11 | Proxy backend hacia la API pública de Séneca/iPasén (login con credenciales y 2FA solo en servidor, token nunca en el navegador) para traer grupo/curso del alumnado; sustitución progresiva del seed `usuarios` | ⏳ Pendiente |
+| 11a | Spike iPasén: endpoints exactos, flujo de login/2FA y diseño del proxy (`docs/ipasen-spike.md`) | ✅ Hecho (2026-12-14) |
+| 11b | Proxy backend hacia la API pública de Séneca/iPasén (login con credenciales y 2FA solo en servidor, token nunca en el navegador) para traer grupo/curso del alumnado; sustitución progresiva del seed `usuarios` | ⏳ Pendiente (bloqueado hasta tener credenciales de prueba) |
 
 ## Fase 6 ⏳ — Cierre del MVP
 
