@@ -302,6 +302,9 @@ describe('vista de perfil', () => {
     expect(
       vista.querySelector('button[data-accion-sesion="cerrar"]').textContent,
     ).toBe('Cerrar sesión');
+    expect(
+      vista.querySelector('a[href="#/contacto"]').textContent,
+    ).toContain('Contacta con soporte');
   });
 
   it('el alumnado edita su ubicación usual y se refresca la sesión', async () => {

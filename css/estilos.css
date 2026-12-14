@@ -365,6 +365,25 @@ input:focus-visible {
   margin-top: var(--espacio-2xl);
 }
 
+.perfil__soporte {
+  width: 100%;
+  padding: var(--espacio-l);
+  text-align: left;
+  background: var(--color-superficie);
+  border: 0.0625rem solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.perfil__soporte-titulo {
+  margin: 0 0 var(--espacio-xs);
+  font-size: var(--texto-l);
+}
+
+.perfil__soporte-enlace {
+  color: var(--color-verde-oscuro);
+  font-weight: 700;
+}
+
 /* Pantalla de check-in del PTIS (bloque checkin) */
 .checkin {
   position: relative;

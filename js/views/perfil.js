@@ -308,7 +308,22 @@ export const crearVistaPerfil = async (usuario) => {
     elemento.append(await crearFormularioHorario(usuario));
   }
 
-  elemento.append(cerrarSesion);
+  const seccionSoporte = document.createElement('section');
+  seccionSoporte.className = 'perfil__soporte';
+  seccionSoporte.setAttribute('aria-labelledby', 'soporte-titulo');
+
+  const tituloSoporte = document.createElement('h2');
+  tituloSoporte.className = 'perfil__soporte-titulo';
+  tituloSoporte.id = 'soporte-titulo';
+  tituloSoporte.textContent = 'Soporte';
+
+  const enlaceSoporte = document.createElement('a');
+  enlaceSoporte.className = 'perfil__soporte-enlace';
+  enlaceSoporte.href = '#/contacto';
+  enlaceSoporte.textContent = 'Contacta con soporte';
+
+  seccionSoporte.append(tituloSoporte, enlaceSoporte);
+  elemento.append(seccionSoporte, cerrarSesion);
 
   return elemento;
 };

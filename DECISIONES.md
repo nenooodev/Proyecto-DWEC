@@ -68,6 +68,10 @@ Ayuda de la IA: lo fijó con tests en rojo usando un `AudioContext` falso y veri
 Eligió sondear la API cada 10 segundos mientras la bandeja o la sesión PTIS están activas, con un panel rojo persistente en la shell (conteo de urgentes pendientes, clicable a la bandeja) y un único pitido al llegar una urgencia nueva; el panel se oculta en la pantalla de check-in, coherente con no dar acceso a lo que pasa en el centro a quien está fuera. Marcar como resuelta hace `PATCH estado:'resuelta'` y la lista filtra las resueltas.
 Ayuda de la IA: fijó polling, limpieza, resolución y la guarda del panel con tests en rojo, y cazó en el E2E una carrera real (un `actualizarPanel` en vuelo repintaba el panel ya ocultado en `#/checkin`), corregida con la bandera `panelActivo`.
 
+2026-12-14 · Corrección · Contacto solo desde el perfil
+Eligió quitar «Contacto» de todas las barras de navegación (alumnado, PTIS y la reducida de check-in) y dejar el acceso a soporte como una sección propia del perfil («Soporte → Contacta con soporte»), para que la navegación principal quede en las acciones del día a día.
+Ayuda de la IA: verificó en el navegador las tres navs sin Contacto y el enlace desde el perfil hasta el formulario.
+
 2026-12-13 · Trozo 9 · Horario editable con el detalle del alumnado como lectura
 Eligió editar el mismo objeto `horario` que lee el detalle del alumnado (sin estructura nueva): la vista `#/horario` muestra los tramos del día en tarjetas como el Figma (frame 11) y el modo edición permite cambiar lugares, añadir/quitar horas del día y guardar con un solo `PATCH`; la tarjeta «Vista previa del alumnado» enlaza a su propio detalle público.
 Ayuda de la IA: reutilizó los helpers del detalle exportándolos, fijó guardar/añadir/quitar/error con tests en rojo y verificó la edición contra la API real en el navegador.

@@ -53,6 +53,7 @@
 | 7b | Horario habitual del PTIS en su perfil y recordatorio de check-in (aviso en pantalla + notificación del navegador) en ese tramo | ✅ Hecho (2026-12-13): 89 tests + E2E con notificación instrumentada |
 | 7c | Corrección: nav reducida en la pantalla de check-in (Contacto/Horario/Rutinas/Perfil, sin Solicitudes) y borrado del HTML legacy restante | ✅ Hecho (2026-12-13): E2E de conmutación de navs |
 | 8 | Bandeja PTIS en vivo: polling 10s, marcar resuelta, panel rojo persistente (oculto en `#/checkin`) y pitido al llegar una urgente nueva | ✅ Hecho (2026-12-13): 92 tests + E2E en vivo |
+| 8a | Corrección: Contacto fuera de las navs (alumnado, PTIS y check-in) y como sección «Soporte» del perfil | ✅ Hecho (2026-12-14): 97 tests + E2E de navs/perfil |
 
 ## Fase 4 🔶 en curso — Horario y rutinas
 
