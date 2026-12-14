@@ -42,7 +42,7 @@ export const crearVistaListaPtis = async (usuario = null) => {
   const nombreCentro = document.createElement('h2');
   nombreCentro.className = 'centro__nombre';
   nombreCentro.id = 'nombre-centro';
-  nombreCentro.textContent = usuario?.centro ?? 'IES Rafael Alberti';
+  nombreCentro.textContent = usuario?.centro ?? 'Centro desconocido';
 
   const resumen = document.createElement('p');
   resumen.className = 'centro__resumen';
@@ -110,7 +110,7 @@ export const crearVistaListaPtis = async (usuario = null) => {
   nombreCentro.textContent =
     usuario?.centro ??
     listaPtis?.find((ptisItem) => ptisItem.centro)?.centro ??
-    'IES Rafael Alberti';
+    'Centro desconocido';
 
   return { elemento };
 };

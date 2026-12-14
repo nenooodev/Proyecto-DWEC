@@ -328,19 +328,82 @@ export const crearServidorProxy = ({
         const unidad = inscripcion.unit ?? '';
         const grupo = unidad.startsWith(curso) && curso ? unidad : `${curso}${unidad}`;
 
+        const nombreDe = (nodo) => {
+          if (!nodo) {
+            return null;
+          }
+
+          if (nodo.fullname) {
+            return nodo.fullname;
+          }
+
+          const partes = [
+            nodo.simpleName ?? nodo.name ?? nodo.firstName,
+            nodo.surname ?? nodo.lastName,
+            nodo.secondSurname,
+          ].filter(Boolean);
+
+          return partes.join(' ').trim() || null;
+        };
+
         const hijos = home?.session?.[0]?.sons ?? [];
         const hijo =
           hijos.find((son) => son.enrollment?.[0] === inscripcion) ??
           hijos[0] ??
           null;
-        const partesNombre = hijo
-          ? [
-              hijo.simpleName ?? hijo.name ?? hijo.firstName,
-              hijo.surname ?? hijo.lastName,
-              hijo.secondSurname,
-            ].filter(Boolean)
-          : [];
-        const nombre = partesNombre.join(' ').trim() || null;
+        let nombre = nombreDe(hijo);
+
+        const clavesDe = (nodo) =>
+          nodo && typeof nodo === 'object' ? Object.keys(nodo).join(',') : '';
+        console.warn(
+          '[ipasén] home claves',
+          `raiz:${clavesDe(home)} session0:${clavesDe(home?.session?.[0])} son0:${clavesDe(hijos[0])} inscripcion:${clavesDe(inscripcion)}`,
+        );
+
+        if (!nombre) {
+          try {
+            const respuestaInfo = await fetchUpstream(
+              `${baseUrl}generales/info-session`,
+              {
+                headers: {
+                  Authorization: `Bearer ${sesion.accessToken}`,
+                  'User-Agent': USER_AGENT,
+                },
+              },
+            );
+            console.warn(
+              '[ipasén] info-session upstream',
+              respuestaInfo.status,
+            );
+            const renovadoInfo = respuestaInfo.headers.get('token-renew');
+
+            if (renovadoInfo) {
+              sesion.accessToken = renovadoInfo;
+            }
+
+            if (respuestaInfo.ok) {
+              const cuerpoInfo = await respuestaInfo.json().catch(() => ({}));
+              const datosInfo = cuerpoInfo.data ?? cuerpoInfo;
+              const hijosInfo = Array.isArray(datosInfo.sons)
+                ? datosInfo.sons
+                : [];
+              const hijoInfo =
+                hijosInfo.find(
+                  (son) =>
+                    String(son.enrollment) === String(inscripcion.enrollment),
+                ) ??
+                hijosInfo[0] ??
+                null;
+              console.warn(
+                '[ipasén] info-session claves',
+                `son0:${clavesDe(hijoInfo)}`,
+              );
+              nombre = nombreDe(hijoInfo);
+            }
+          } catch {
+            // Sin nombre de info-session, la app cae al usuario como nombre visible.
+          }
+        }
 
         enviarJson(req, res, 200, {
           curso,

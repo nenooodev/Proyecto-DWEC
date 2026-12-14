@@ -21,9 +21,11 @@ describe('proxy de iPasén', () => {
   let proxy;
   let baseProxy;
   let ultimoAuth;
+  let homeSinNombre;
 
   beforeEach(async () => {
     ultimoAuth = null;
+    homeSinNombre = false;
     upstream = createServer(async (req, res) => {
       const enviarJson = (estado, cuerpo, cabeceras = {}) => {
         res.writeHead(estado, {
@@ -67,7 +69,7 @@ describe('proxy de iPasén', () => {
                   {
                     sons: [
                       {
-                        simpleName: 'Ana',
+                        ...(homeSinNombre ? {} : { simpleName: 'Ana' }),
                         enrollment: [
                           {
                             enrollment: 'E1',
@@ -85,6 +87,23 @@ describe('proxy de iPasén', () => {
           },
           { 'token-renew': 'token-renewed-home' },
         );
+        return;
+      }
+
+      if (req.url === '/generales/info-session') {
+        enviarJson(200, {
+          data: {
+            sons: [
+              {
+                fullname: 'Ana López García',
+                simpleName: 'Ana',
+                enrollment: 'E1',
+                course: '2º',
+                unity: 'DAW',
+              },
+            ],
+          },
+        });
         return;
       }
 
@@ -164,6 +183,34 @@ describe('proxy de iPasén', () => {
       grupo: '2ºDAW',
       centro: 'IES Rafael Alberti',
       nombre: 'Ana',
+    });
+  });
+
+  it('sin nombre en home lo toma de info-session', async () => {
+    homeSinNombre = true;
+
+    const respuestaLogin = await postJson('/api/ipasen/login', {
+      usuario: 'anaa',
+      password: 'Clave123',
+    });
+    const cookieDesafio = cookieDe(respuestaLogin, 'ipasen_desafio');
+    const respuesta2fa = await postJson(
+      '/api/ipasen/login/2fa',
+      { codigo: '123456' },
+      cookieDesafio,
+    );
+    const cookieSesion = cookieDe(respuesta2fa, 'ipasen_sesion');
+
+    const respuestaGrupo = await fetch(`${baseProxy}/api/ipasen/grupo`, {
+      headers: { Cookie: cookieSesion },
+    });
+
+    await expect(respuestaGrupo.json()).resolves.toEqual({
+      curso: '2º',
+      unidad: 'DAW',
+      grupo: '2ºDAW',
+      centro: 'IES Rafael Alberti',
+      nombre: 'Ana López García',
     });
   });
 

@@ -640,7 +640,7 @@ describe('lista de PTIS con el centro', () => {
     const { elemento } = await crearVistaListaPtis({ rol: 'alumno' });
 
     expect(elemento.querySelector('.centro__nombre').textContent).toBe(
-      'IES Rafael Alberti',
+      'Centro desconocido',
     );
     expect(elemento.querySelector('.ficha-ptis__centro')).toBeNull();
   });
