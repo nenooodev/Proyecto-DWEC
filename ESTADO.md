@@ -2,15 +2,18 @@
 
 ## Fase actual
 
-**Fase 5 en curso: Integración con iPasén.** Fase 0, Fase 1, Fase 2, Fase 3 y Fase 4 están cerradas.
+**MVP cerrado: Fase 6 completa.** Fases 0 a 5 cerradas. Pendiente solo la
+verificación con credenciales reales de iPasén (bloqueo heredado, no impide el MVP).
 
-## Parada al cerrar la sesión (2026-12-13)
+## Parada al cerrar la sesión (2026-12-14)
 
-- Último trozo completado: **9 (horario editable)**, commit `0c5ad9f` en `hito4`,
-  pusheado. Suite: 97 tests en verde; lint sin errores; build OK.
-- Siguiente paso: **Trozo 10 (rutinas)**, con el plan presentado en la
-  conversación y pendiente de aprobación del estudio.
-- Pregunta de defensa del Trozo 9 pendiente de responder mañana.
+- Último trozo completado: **19 (cierre del MVP)** en `hito4`, pusheado.
+  Suite: 152 tests en verde; lint sin errores (7 warnings); build OK.
+  E2E de humo: login alumno/PTIS/admin, solicitud creada y borrada, panel admin.
+- README reescrito a la realidad del MVP (comandos, cuentas demo, arquitectura,
+  mapa de rutas, flujos, proxy iPasén, limitaciones); `js/sesion.js` sin restos
+  de la MPA (`login.html` fuera).
+- Siguiente paso: entrega del proyecto (defensa del cierre); sin trozos abiertos.
 - Árbol de trabajo limpio y sin servidores levantados al cerrar la sesión.
 
 ## Fase 0 ✅ cerrada — Refactorización de hitos previos
@@ -65,7 +68,7 @@
 | 10 | Rutinas: CRUD, visibilidad en el horario del alumnado y emisión programada | ✅ Hecho (2026-12-14): 113 tests + E2E con emisión real |
 | 10a | Corrección: sección «Rutinas» visible para el alumnado en el detalle del PTIS e insignia consciente del día | ✅ Hecho (2026-12-14): 114 tests + E2E como alumna |
 
-## Fase 5 🔶 en curso — Integración con iPasén (dentro del MVP)
+## Fase 5 ✅ cerrada — Integración con iPasén (dentro del MVP)
 
 | Trozo | Contenido | Estado |
 |---|---|---|
@@ -80,11 +83,11 @@
 | 17 | Delegación desde el panel: el admin global designa admins de centro (crea su cuenta `admin-centro`) y cualquier admin puede crear la cuenta de acceso al registrar un PTIS (usuario enlazado por `ptisId`, con validación de formato y duplicados antes de crear nada) | ✅ Hecho (2026-12-14): 151 tests + E2E completo (designar admin → crear PTIS con cuenta → login PTIS en `#/inicio-ptis`) |
 | 18 | Correcciones: la cuenta PTIS es obligatoria al registrar un PTIS (sin usuario no se crea ni la ficha) y el enlace a mensajes de soporte solo se muestra al admin global; contraseñas fuertes generadas para ambos admins (no guardadas en el repo: el login simulado no las contrasta) | ✅ Hecho (2026-12-14): 152 tests + E2E (error sin cuenta, enlace oculto para alumna y visible para el global) |
 
-## Fase 6 ⏳ — Cierre del MVP
+## Fase 6 ✅ cerrada — Cierre del MVP
 
 | Trozo | Contenido | Estado |
 |---|---|---|
-| 12 | Limpieza final (placeholders restantes, perfiles completos), README del hito, verificación completa (tests, lint, build, E2E) y revisión de accesibilidad | ⏳ Pendiente |
+| 19 (antes 12) | README del hito reescrito a la realidad, barrido de referencias muertas (`login.html`/MPA en `sesion.js`), foco-visible revisado y verificación completa (tests, lint, build, E2E de humo alumno/PTIS/admin) | ✅ Hecho (2026-12-14): 152 tests + E2E de humo sin errores de consola |
 
 Actualiza este fichero al cerrar o desviar cada trozo. Al empezar una línea de
 trabajo fuera de la fase en curso, crea su fase nueva aquí antes de planificarla.

@@ -1,5 +1,4 @@
 const CLAVE_USUARIO = 'usuario';
-const PAGINA_LOGIN = 'index.html';
 
 export const obtenerUsuario = () => {
   try {
@@ -13,25 +12,12 @@ export const obtenerUsuario = () => {
   }
 };
 
-const nombrePagina = () => window.location.pathname.split('/').pop();
-
-const esPaginaLogin = () => nombrePagina() === 'login.html';
-
 const aplicarRestriccionSesion = () => {
-  if (
-    obtenerUsuario() ||
-    esPaginaLogin() ||
-    window.location.hash === '#/login'
-  ) {
+  if (obtenerUsuario() || window.location.hash === '#/login') {
     return;
   }
 
-  if (document.querySelector('#vista')) {
-    window.location.hash = '#/login';
-    return;
-  }
-
-  window.location.href = PAGINA_LOGIN;
+  window.location.hash = '#/login';
 };
 
 document.addEventListener('click', (evento) => {
