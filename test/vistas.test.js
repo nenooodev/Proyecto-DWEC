@@ -1648,11 +1648,23 @@ describe('panel de registro de PTIS', () => {
   };
 
   let ptisRemotos;
+  let usuariosRemotos;
   let peticiones;
   let fallarPost;
+  let fallarPostUsuarios;
 
   beforeEach(() => {
     fallarPost = false;
+    fallarPostUsuarios = false;
+    usuariosRemotos = [
+      {
+        id: 5,
+        usuario: 'docente123',
+        nombre: 'Profesor Existente',
+        rol: 'admin-centro',
+        centro: 'IES Universidad Laboral',
+      },
+    ];
     ptisRemotos = [
       {
         id: 1,
@@ -1685,6 +1697,23 @@ describe('panel de registro de PTIS', () => {
       vi.fn(async (url, opciones) => {
         const cuerpo = opciones?.body ? JSON.parse(opciones.body) : null;
         peticiones.push({ url: String(url), metodo: opciones?.method ?? 'GET', cuerpo });
+
+        if (String(url).includes('/usuarios')) {
+          if (opciones?.method === 'POST') {
+            if (fallarPostUsuarios) {
+              return { ok: false, status: 500 };
+            }
+            const nuevoUsuario = { id: 50 + usuariosRemotos.length, ...cuerpo };
+            usuariosRemotos.push(nuevoUsuario);
+            return { ok: true, json: async () => nuevoUsuario };
+          }
+          if (opciones?.method === 'DELETE') {
+            const idUsuario = Number(String(url).split('/').pop());
+            usuariosRemotos = usuariosRemotos.filter((item) => item.id !== idUsuario);
+            return { ok: true, json: async () => ({}) };
+          }
+          return { ok: true, json: async () => usuariosRemotos };
+        }
 
         if (opciones?.method === 'POST') {
           if (fallarPost) {
@@ -1826,5 +1855,144 @@ describe('panel de registro de PTIS', () => {
     await vi.waitFor(() => {
       expect(vista.querySelector('#admin-lista-ptis').textContent).not.toContain('Sara Torres Navarro');
     });
+  });
+
+  it('el global designa un admin de centro y aparece en la lista', async () => {
+    const vista = await montar(ADMIN_GLOBAL);
+
+    expect(vista.querySelector('#admin-admins-lista').textContent).toContain('Profesor Existente');
+
+    vista.querySelector('#admin-centro-nombre').value = 'Profesora Nueva';
+    vista.querySelector('#admin-centro-usuario').value = 'maestro123';
+    vista.querySelector('#admin-centro-centro').value = 'IES Universidad Laboral';
+    vista
+      .querySelector('#formulario-admin-centro')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#admin-admins-lista').textContent).toContain('Profesora Nueva');
+    });
+    const alta = peticiones.find(
+      (peticion) => peticion.metodo === 'POST' && peticion.url.includes('/usuarios'),
+    );
+    expect(alta.cuerpo).toEqual({
+      usuario: 'maestro123',
+      nombre: 'Profesora Nueva',
+      rol: 'admin-centro',
+      centro: 'IES Universidad Laboral',
+    });
+  });
+
+  it('el admin de centro no ve la sección de designar admins', async () => {
+    const vista = await montar(ADMIN_CENTRO);
+
+    expect(vista.querySelector('#formulario-admin-centro')).toBeNull();
+  });
+
+  it('designar con un usuario ya existente no crea nada y avisa', async () => {
+    const vista = await montar(ADMIN_GLOBAL);
+    vista.querySelector('#admin-centro-nombre').value = 'Profesora Nueva';
+    vista.querySelector('#admin-centro-usuario').value = 'docente123';
+    vista.querySelector('#admin-centro-centro').value = 'IES Universidad Laboral';
+    vista
+      .querySelector('#formulario-admin-centro')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#admin-error').hidden).toBe(false);
+    });
+    expect(vista.querySelector('#admin-error').textContent).toContain('ya existe');
+    expect(peticiones.some((p) => p.metodo === 'POST' && p.url.includes('/usuarios'))).toBe(false);
+  });
+
+  it('designar con formato de usuario inválido no consulta la API de usuarios', async () => {
+    const vista = await montar(ADMIN_GLOBAL);
+    vista.querySelector('#admin-centro-nombre').value = 'Profesora Nueva';
+    vista.querySelector('#admin-centro-usuario').value = 'docente';
+    vista.querySelector('#admin-centro-centro').value = 'IES Universidad Laboral';
+    vista
+      .querySelector('#formulario-admin-centro')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#admin-error').textContent).toBe(
+        'El usuario debe tener 7 letras minúsculas seguidas de 3 o 4 números.',
+      );
+    });
+    expect(peticiones.some((p) => p.metodo === 'POST')).toBe(false);
+  });
+
+  it('al crear un PTIS con cuenta se crea el usuario PTIS enlazado a la ficha', async () => {
+    const vista = await montar(ADMIN_CENTRO);
+    vista.querySelector('#admin-nombre').value = 'Profesional Nuevo';
+    vista.querySelector('#admin-crear-cuenta').checked = true;
+    vista.querySelector('#admin-cuenta-usuario').value = 'becario123';
+    enviarFormulario(vista);
+
+    await vi.waitFor(() => {
+      expect(
+        peticiones.some(
+          (peticion) =>
+            peticion.metodo === 'POST' &&
+            peticion.url.includes('/usuarios') &&
+            peticion.cuerpo.usuario === 'becario123',
+        ),
+      ).toBe(true);
+    });
+    const cuenta = peticiones.find(
+      (peticion) => peticion.metodo === 'POST' && peticion.url.includes('/usuarios'),
+    );
+    expect(cuenta.cuerpo).toEqual({
+      usuario: 'becario123',
+      nombre: 'Profesional Nuevo',
+      rol: 'PTIS',
+      ptisId: 99,
+    });
+  });
+
+  it('sin marcar la cuenta no se crea ningún usuario', async () => {
+    const vista = await montar(ADMIN_CENTRO);
+    vista.querySelector('#admin-nombre').value = 'Profesional Nuevo';
+    enviarFormulario(vista);
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#admin-lista-ptis').textContent).toContain('Profesional Nuevo');
+    });
+    expect(peticiones.some((p) => p.metodo === 'POST' && p.url.includes('/usuarios'))).toBe(false);
+  });
+
+  it('cuenta duplicada al crear el PTIS: no crea ni la ficha', async () => {
+    usuariosRemotos.push({
+      id: 6,
+      usuario: 'becario123',
+      nombre: 'Ocupado',
+      rol: 'PTIS',
+      ptisId: 1,
+    });
+    const vista = await montar(ADMIN_CENTRO);
+    vista.querySelector('#admin-nombre').value = 'Profesional Nuevo';
+    vista.querySelector('#admin-crear-cuenta').checked = true;
+    vista.querySelector('#admin-cuenta-usuario').value = 'becario123';
+    enviarFormulario(vista);
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#admin-error').hidden).toBe(false);
+    });
+    expect(vista.querySelector('#admin-error').textContent).toContain('ya existe');
+    expect(peticiones.some((p) => p.metodo === 'POST')).toBe(false);
+  });
+
+  it('si la cuenta falla tras crear la ficha avisa del fallo parcial', async () => {
+    fallarPostUsuarios = true;
+    const vista = await montar(ADMIN_CENTRO);
+    vista.querySelector('#admin-nombre').value = 'Profesional Nuevo';
+    vista.querySelector('#admin-crear-cuenta').checked = true;
+    vista.querySelector('#admin-cuenta-usuario').value = 'becario123';
+    enviarFormulario(vista);
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#admin-error').hidden).toBe(false);
+    });
+    expect(vista.querySelector('#admin-error').textContent).toContain('se creó');
   });
 });

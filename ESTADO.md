@@ -77,6 +77,7 @@
 | 11f (trozo 14) | Corrección: la reserva de centro cuando no hay datos es «Centro desconocido», y el proxy busca el nombre también en `generales/info-session` (`fullname`) cuando `home` no lo trae, con log de campos sin valores | ✅ Hecho (2026-12-14): 133 tests + E2E por proxy falso |
 | 11g (trozo 14) | Corrección: en cuentas de alumno `sons` viene vacío y el nombre está en el nodo de sesión de `home` (`fullname`/`simpleName`); el proxy lo lee de ahí cuando no hay hijos, sin pisar el nombre del hijo en cuentas de familia | ✅ Hecho (2026-12-14): 134 tests + E2E con upstream en forma de alumno; confirmado con la respuesta real de Séneca del estudio |
 | 16 | Panel de registro de PTIS (`#/admin`) con dos roles: admin global (todos los centros + soporte en `#/mensajes`, solo para él) y admin de centro (solo los PTIS de su centro, centro fijo al crear/editar); saludo de cabecera solo con el nombre de pila | ✅ Hecho (2026-12-14): 143 tests + E2E (crear/borrar con centro fijo, guardas por rol, soporte solo global); cuentas demo `admines123` y `admince123` |
+| 17 | Delegación desde el panel: el admin global designa admins de centro (crea su cuenta `admin-centro`) y cualquier admin puede crear la cuenta de acceso al registrar un PTIS (usuario enlazado por `ptisId`, con validación de formato y duplicados antes de crear nada) | ✅ Hecho (2026-12-14): 151 tests + E2E completo (designar admin → crear PTIS con cuenta → login PTIS en `#/inicio-ptis`) |
 
 ## Fase 6 ⏳ — Cierre del MVP
 

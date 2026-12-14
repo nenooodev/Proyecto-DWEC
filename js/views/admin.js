@@ -1,6 +1,11 @@
 const iconoVolver = new URL('../../assets/icons/volver.svg', import.meta.url).href;
 
+import { checkUsuario } from '../acceso.js';
 import { actualizar, borrar, crear, obtenerTodos } from '../almacen.js';
+
+const FORMATO_USUARIO = /^[a-z]{7}[0-9]{3,4}$/;
+const MENSAJE_FORMATO =
+  'El usuario debe tener 7 letras minúsculas seguidas de 3 o 4 números.';
 
 export const crearVistaAdmin = async (usuario) => {
   const esGlobal = usuario.rol === 'admin';
@@ -97,12 +102,42 @@ export const crearVistaAdmin = async (usuario) => {
 
   campoDisponibilidad.append(entradaDisponibilidad, etiquetaDisponibilidad);
 
+  const campoCrearCuenta = document.createElement('div');
+  campoCrearCuenta.className = 'campo';
+
+  const entradaCrearCuenta = document.createElement('input');
+  entradaCrearCuenta.id = 'admin-crear-cuenta';
+  entradaCrearCuenta.name = 'admin-crear-cuenta';
+  entradaCrearCuenta.type = 'checkbox';
+
+  const etiquetaCrearCuenta = document.createElement('label');
+  etiquetaCrearCuenta.className = 'campo__etiqueta';
+  etiquetaCrearCuenta.htmlFor = 'admin-crear-cuenta';
+  etiquetaCrearCuenta.textContent = 'Crear cuenta de acceso para este PTIS';
+
+  campoCrearCuenta.append(entradaCrearCuenta, etiquetaCrearCuenta);
+
+  const { campo: campoCuentaUsuario, entrada: entradaCuentaUsuario } =
+    crearCampoTexto('admin-cuenta-usuario', 'Usuario de la cuenta PTIS');
+  entradaCuentaUsuario.disabled = true;
+
+  entradaCrearCuenta.addEventListener('change', () => {
+    entradaCuentaUsuario.disabled = !entradaCrearCuenta.checked;
+  });
+
   const botonEnviar = document.createElement('button');
   botonEnviar.type = 'submit';
   botonEnviar.className = 'boton boton--primario';
   botonEnviar.textContent = 'Añadir PTIS';
 
-  formulario.append(campoNombre, campoCentro, campoDisponibilidad, botonEnviar);
+  formulario.append(
+    campoNombre,
+    campoCentro,
+    campoDisponibilidad,
+    campoCrearCuenta,
+    campoCuentaUsuario,
+    botonEnviar,
+  );
 
   const tituloLista = document.createElement('h2');
   tituloLista.className = 'admin__titulo-lista';
@@ -179,15 +214,46 @@ export const crearVistaAdmin = async (usuario) => {
       return;
     }
 
+    const quiereCuenta =
+      editandoId === null && entradaCrearCuenta.checked;
+    let cuentaUsuario = '';
+
+    if (quiereCuenta) {
+      cuentaUsuario = entradaCuentaUsuario.value.trim();
+
+      if (!FORMATO_USUARIO.test(cuentaUsuario)) {
+        mostrarError(MENSAJE_FORMATO);
+        entradaCuentaUsuario.focus();
+        return;
+      }
+
+      let existentes;
+
+      try {
+        existentes = await checkUsuario(cuentaUsuario);
+      } catch {
+        mostrarError('No se pudo comprobar el usuario. Inténtalo de nuevo.');
+        return;
+      }
+
+      if (existentes.length > 0) {
+        mostrarError('Ese usuario ya existe.');
+        entradaCuentaUsuario.focus();
+        return;
+      }
+    }
+
     const datos = {
       nombre,
       centro,
       disponibilidad: entradaDisponibilidad.checked,
     };
 
+    let ptisCreado = null;
+
     try {
       if (editandoId === null) {
-        await crear('ptis', {
+        ptisCreado = await crear('ptis', {
           ...datos,
           foto: 'http://imagen.png',
           horario: {},
@@ -200,11 +266,35 @@ export const crearVistaAdmin = async (usuario) => {
       return;
     }
 
+    if (quiereCuenta) {
+      try {
+        await crear('usuarios', {
+          usuario: cuentaUsuario,
+          nombre,
+          rol: 'PTIS',
+          ptisId: ptisCreado.id,
+        });
+      } catch {
+        mostrarError('El PTIS se creó, pero no se pudo crear su cuenta.');
+        editandoId = null;
+        botonEnviar.textContent = 'Añadir PTIS';
+        entradaCrearCuenta.disabled = false;
+        formulario.reset();
+        entradaCentro.value = centroFijo ?? '';
+        entradaDisponibilidad.checked = true;
+        entradaCuentaUsuario.disabled = true;
+        await cargar();
+        return;
+      }
+    }
+
     editandoId = null;
     botonEnviar.textContent = 'Añadir PTIS';
+    entradaCrearCuenta.disabled = false;
     formulario.reset();
     entradaCentro.value = centroFijo ?? '';
     entradaDisponibilidad.checked = true;
+    entradaCuentaUsuario.disabled = true;
     await cargar();
   });
 
@@ -231,6 +321,10 @@ export const crearVistaAdmin = async (usuario) => {
       }
 
       entradaDisponibilidad.checked = ptisItem.disponibilidad === true;
+      entradaCrearCuenta.checked = false;
+      entradaCrearCuenta.disabled = true;
+      entradaCuentaUsuario.value = '';
+      entradaCuentaUsuario.disabled = true;
       botonEnviar.textContent = 'Guardar cambios';
       entradaNombre.focus();
       return;
@@ -252,7 +346,157 @@ export const crearVistaAdmin = async (usuario) => {
     }
   });
 
+  let cargarAdmins = async () => {};
+
+  if (esGlobal) {
+    const seccionAdmins = document.createElement('section');
+    seccionAdmins.className = 'admin__seccion-admins';
+
+    const tituloAdmins = document.createElement('h2');
+    tituloAdmins.className = 'admin__titulo-lista';
+    tituloAdmins.textContent = 'Admins de centro';
+
+    const formularioAdmin = document.createElement('form');
+    formularioAdmin.className = 'admin__formulario';
+    formularioAdmin.id = 'formulario-admin-centro';
+    formularioAdmin.noValidate = true;
+
+    const { campo: campoAdminNombre, entrada: entradaAdminNombre } =
+      crearCampoTexto('admin-centro-nombre', 'Nombre del profesor');
+    const { campo: campoAdminUsuario, entrada: entradaAdminUsuario } =
+      crearCampoTexto('admin-centro-usuario', 'Usuario (7 letras + 3-4 números)');
+    const { campo: campoAdminCentro, entrada: entradaAdminCentro } =
+      crearCampoTexto('admin-centro-centro', 'Centro que administra');
+
+    const botonAdmin = document.createElement('button');
+    botonAdmin.type = 'submit';
+    botonAdmin.className = 'boton boton--primario';
+    botonAdmin.textContent = 'Designar admin de centro';
+
+    formularioAdmin.append(
+      campoAdminNombre,
+      campoAdminUsuario,
+      campoAdminCentro,
+      botonAdmin,
+    );
+
+    const listaAdmins = document.createElement('ul');
+    listaAdmins.className = 'admin__lista';
+    listaAdmins.id = 'admin-admins-lista';
+
+    seccionAdmins.append(tituloAdmins, formularioAdmin, listaAdmins);
+    elemento.append(seccionAdmins);
+
+    cargarAdmins = async () => {
+      let usuarios;
+
+      try {
+        usuarios = await obtenerTodos('usuarios');
+      } catch {
+        mostrarError('No se pudieron cargar los admins de centro.');
+        return;
+      }
+
+      const adminsCentro = usuarios.filter(
+        (usuarioItem) => usuarioItem.rol === 'admin-centro',
+      );
+
+      listaAdmins.replaceChildren(
+        ...adminsCentro.map((usuarioItem) => {
+          const fila = document.createElement('li');
+          fila.className = 'admin__fila';
+
+          const datosAdmin = document.createElement('p');
+          datosAdmin.className = 'admin__datos';
+          datosAdmin.textContent = `${usuarioItem.nombre} — ${usuarioItem.centro ?? 'Centro desconocido'} — ${usuarioItem.usuario}`;
+
+          const botonBorrarAdmin = document.createElement('button');
+          botonBorrarAdmin.type = 'button';
+          botonBorrarAdmin.className = 'boton boton--secundario';
+          botonBorrarAdmin.dataset.accionAdmin = 'borrar';
+          botonBorrarAdmin.dataset.id = String(usuarioItem.id);
+          botonBorrarAdmin.textContent = 'Borrar';
+
+          fila.append(datosAdmin, botonBorrarAdmin);
+          return fila;
+        }),
+      );
+    };
+
+    formularioAdmin.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      error.hidden = true;
+
+      const nombreAdmin = entradaAdminNombre.value.trim();
+      const usuarioAdmin = entradaAdminUsuario.value.trim();
+      const centroAdmin = entradaAdminCentro.value.trim();
+
+      if (!FORMATO_USUARIO.test(usuarioAdmin)) {
+        mostrarError(MENSAJE_FORMATO);
+        entradaAdminUsuario.focus();
+        return;
+      }
+
+      if (!nombreAdmin || !centroAdmin) {
+        mostrarError('Completa el nombre y el centro del admin.');
+        return;
+      }
+
+      let existentes;
+
+      try {
+        existentes = await checkUsuario(usuarioAdmin);
+      } catch {
+        mostrarError('No se pudo comprobar el usuario. Inténtalo de nuevo.');
+        return;
+      }
+
+      if (existentes.length > 0) {
+        mostrarError('Ese usuario ya existe.');
+        entradaAdminUsuario.focus();
+        return;
+      }
+
+      try {
+        await crear('usuarios', {
+          usuario: usuarioAdmin,
+          nombre: nombreAdmin,
+          rol: 'admin-centro',
+          centro: centroAdmin,
+        });
+      } catch {
+        mostrarError('No se pudo guardar el admin de centro.');
+        return;
+      }
+
+      formularioAdmin.reset();
+      await cargarAdmins();
+    });
+
+    listaAdmins.addEventListener('click', async (evento) => {
+      const boton = evento.target.closest('[data-accion-admin="borrar"]');
+
+      if (!boton) {
+        return;
+      }
+
+      if (!window.confirm('¿Borrar este admin de centro?')) {
+        return;
+      }
+
+      try {
+        await borrar('usuarios', Number(boton.dataset.id));
+      } catch {
+        mostrarError('No se pudo borrar el admin de centro.');
+        return;
+      }
+
+      await cargarAdmins();
+    });
+  }
+
   await cargar();
+  await cargarAdmins();
 
   return elemento;
 };

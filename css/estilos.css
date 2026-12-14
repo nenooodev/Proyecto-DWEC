@@ -434,6 +434,12 @@ input:focus-visible {
   gap: var(--espacio-xs);
 }
 
+.admin__seccion-admins {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-l);
+}
+
 /* Pantalla de check-in del PTIS (bloque checkin) */
 .checkin {
   position: relative;
