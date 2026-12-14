@@ -334,7 +334,9 @@ export const crearVistaHorario = (ptisItem, rutinasVisibles = []) => {
         }
 
         const rutinaDelTramo = rutinasVisibles.find(
-          (rutina) => minutosDe(rutina.hora) === minutosDe(tramo.hora),
+          (rutina) =>
+            minutosDe(rutina.hora) === minutosDe(tramo.hora) &&
+            rutina.dias?.includes(diaSeleccionado),
         );
 
         if (rutinaDelTramo) {

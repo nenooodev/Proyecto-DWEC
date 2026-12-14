@@ -100,6 +100,10 @@ Ayuda de la IA: lo cazó comparando la API con el fichero durante el diagnóstic
 Eligió que las rutinas se emitan solas al llegar su día y hora mientras la app del PTIS está abierta (sondeo cada minuto en sesión PTIS), creando la solicitud asociada y guardando `ultimaEmision` para no duplicar envíos el mismo día; las visibles se marcan con insignia «Rutina» en el horario que ve el alumnado. Sin backend, no hay emisión con la app cerrada.
 Ayuda de la IA: fijó CRUD, filtros y la regla de emisión con tests en rojo, y verificó en el navegador la emisión real de una rutina creada para el minuto siguiente.
 
+2026-12-14 · Corrección 10 · Rutinas visibles para el alumnado
+Eligió que las rutinas visibles del PTIS se vean también en su detalle público: una sección «Rutinas» bajo el horario con título, días/hora y alumno, además de la insignia en el tramo que coincide en hora **y** día.
+Ayuda de la IA: reprodujo que solo existía la insignia por hora, fijó la sección y la insignia consciente del día con tests en rojo y lo verificó como alumna en el navegador.
+
 2026-12-14 · Corrección · Disponibilidad en fila en la lista de PTIS
 Eligió alinear las tarjetas de «Consultar PTIS» con el frame 03 de Figma: avatar, nombre y pastilla de disponibilidad en una sola fila (con «Fuera» abreviado en la pastilla), en vez de la disponibilidad debajo del nombre a la izquierda.
 Ayuda de la IA: contrastó la captura actual con la del canvas `8:2`, midió la alineación en el navegador y lo dejó en una sola fila con `flex` en el enlace de la ficha.

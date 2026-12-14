@@ -251,7 +251,9 @@ export const crearVistaDetalle = (
     }
 
     const rutinaDelTramo = rutinasVisibles.find(
-      (rutina) => minutosDe(rutina.hora) === minutosDe(tramo.hora),
+      (rutina) =>
+        minutosDe(rutina.hora) === minutosDe(tramo.hora) &&
+        rutina.dias?.includes(dia),
     );
 
     if (rutinaDelTramo) {
@@ -296,6 +298,39 @@ export const crearVistaDetalle = (
   barra.append(volver, tituloBarra);
 
   vista.append(barra, seccionPerfil, seccionHorario);
+
+  if (rutinasVisibles.length > 0) {
+    const seccionRutinas = document.createElement('section');
+    seccionRutinas.className = 'detalle-ptis__rutinas';
+    seccionRutinas.setAttribute('aria-labelledby', 'rutinas-titulo');
+
+    const tituloRutinas = document.createElement('h2');
+    tituloRutinas.className = 'detalle-ptis__rutinas-titulo';
+    tituloRutinas.id = 'rutinas-titulo';
+    tituloRutinas.textContent = 'Rutinas';
+
+    const listaRutinas = document.createElement('ul');
+    listaRutinas.className = 'detalle-ptis__rutinas-lista';
+
+    for (const rutina of rutinasVisibles) {
+      const item = document.createElement('li');
+      item.className = 'detalle-ptis__rutina';
+
+      const tituloRutina = document.createElement('p');
+      tituloRutina.className = 'detalle-ptis__rutina-titulo';
+      tituloRutina.textContent = rutina.titulo;
+
+      const metaRutina = document.createElement('p');
+      metaRutina.className = 'detalle-ptis__rutina-meta';
+      metaRutina.textContent = `${rutina.dias.join(', ')} · ${rutina.hora} · ${rutina.alumno}`;
+
+      item.append(tituloRutina, metaRutina);
+      listaRutinas.append(item);
+    }
+
+    seccionRutinas.append(tituloRutinas, listaRutinas);
+    vista.append(seccionRutinas);
+  }
 
   return vista;
 };

@@ -63,6 +63,7 @@
 |---|---|---|
 | 9 | Horario editable del PTIS (misma fuente que ve el alumnado) | ✅ Hecho (2026-12-13): 97 tests + E2E editando un tramo real |
 | 10 | Rutinas: CRUD, visibilidad en el horario del alumnado y emisión programada | ✅ Hecho (2026-12-14): 113 tests + E2E con emisión real |
+| 10a | Corrección: sección «Rutinas» visible para el alumnado en el detalle del PTIS e insignia consciente del día | ✅ Hecho (2026-12-14): 114 tests + E2E como alumna |
 
 ## Fase 5 🔶 en curso — Integración con iPasén (dentro del MVP)
 

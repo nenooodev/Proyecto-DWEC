@@ -104,7 +104,13 @@ describe('detalle de PTIS', () => {
 
   it('una rutina visible a las 10:00 se marca con su insignia en ese tramo', () => {
     const vista = crearVistaDetalle(PTIS, AHORA, [
-      { titulo: 'Subir a ATECA', hora: '10:00', visible: true },
+      {
+        titulo: 'Subir a ATECA',
+        alumno: 'Juan Pérez Lara',
+        dias: ['Martes'],
+        hora: '10:00',
+        visible: true,
+      },
     ]);
 
     const insignia = vista.querySelector('.tramo__rutina');
@@ -112,5 +118,28 @@ describe('detalle de PTIS', () => {
     expect(
       insignia.closest('.tramo').querySelector('.tramo__lugar').textContent,
     ).toContain('Aula PT');
+    expect(vista.querySelector('.detalle-ptis__rutinas').textContent).toContain(
+      'Subir a ATECA',
+    );
+    expect(vista.querySelector('.detalle-ptis__rutinas').textContent).toContain(
+      'Juan Pérez Lara',
+    );
+  });
+
+  it('una rutina visible de otro día no marca el tramo pero sí se lista', () => {
+    const vista = crearVistaDetalle(PTIS, AHORA, [
+      {
+        titulo: 'Subir a ATECA',
+        alumno: 'Juan Pérez Lara',
+        dias: ['Miércoles'],
+        hora: '10:00',
+        visible: true,
+      },
+    ]);
+
+    expect(vista.querySelector('.tramo__rutina')).toBeNull();
+    expect(vista.querySelector('.detalle-ptis__rutinas').textContent).toContain(
+      'Subir a ATECA',
+    );
   });
 });

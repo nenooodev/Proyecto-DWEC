@@ -717,6 +717,44 @@ input:focus-visible {
   font-weight: 700;
 }
 
+.detalle-ptis__rutinas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-m);
+  margin-inline: var(--espacio-2xl);
+}
+
+.detalle-ptis__rutinas-titulo {
+  margin: 0;
+  font-size: var(--texto-xl);
+}
+
+.detalle-ptis__rutinas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detalle-ptis__rutina {
+  padding: var(--espacio-l);
+  border: 0.0625rem solid var(--color-borde);
+  border-radius: 1rem;
+  background: var(--color-superficie);
+}
+
+.detalle-ptis__rutina-titulo {
+  margin: 0;
+  font-weight: 700;
+}
+
+.detalle-ptis__rutina-meta {
+  margin: 0;
+  color: var(--color-tinta-suave);
+}
+
 /* Panel rojo persistente de urgencias para el PTIS (bloque panel-urgente) */
 .panel-urgente {
   display: flex;
