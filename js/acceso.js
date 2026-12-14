@@ -24,6 +24,9 @@ let toggleContrasenaInstalado = false;
 
 const URL_PROXY_IPASEN = 'http://localhost:4000/api/ipasen';
 
+const ERROR_CONEXION_IPASEN =
+  'No se pudo contactar con el servidor de iPasén. Revisa que el proxy esté en marcha.';
+
 const intentarLoginProxy = async (usuario, contrasena) => {
   let respuestaLogin;
 
@@ -35,13 +38,13 @@ const intentarLoginProxy = async (usuario, contrasena) => {
       body: JSON.stringify({ usuario, password: contrasena }),
     });
   } catch {
-    return null;
+    return { error: ERROR_CONEXION_IPASEN };
   }
 
   const datosLogin = await respuestaLogin.json().catch(() => null);
 
-  if (!respuestaLogin.ok || !datosLogin) {
-    return null;
+  if (!datosLogin) {
+    return { error: 'El usuario o la contraseña no son correctos.' };
   }
 
   if (datosLogin.twoFactorRequired) {
@@ -50,7 +53,7 @@ const intentarLoginProxy = async (usuario, contrasena) => {
     );
 
     if (!codigo) {
-      return null;
+      return { error: 'Inicio de sesión cancelado.' };
     }
 
     let respuesta2fa;
@@ -63,16 +66,20 @@ const intentarLoginProxy = async (usuario, contrasena) => {
         body: JSON.stringify({ codigo }),
       });
     } catch {
-      return null;
+      return { error: ERROR_CONEXION_IPASEN };
     }
 
     const datos2fa = await respuesta2fa.json().catch(() => null);
 
     if (!respuesta2fa.ok || !datos2fa?.ok) {
-      return null;
+      return {
+        error: datos2fa?.error ?? 'El usuario o la contraseña no son correctos.',
+      };
     }
-  } else if (!datosLogin.ok) {
-    return null;
+  } else if (!respuestaLogin.ok || !datosLogin.ok) {
+    return {
+      error: datosLogin.error ?? 'El usuario o la contraseña no son correctos.',
+    };
   }
 
   try {
@@ -81,19 +88,21 @@ const intentarLoginProxy = async (usuario, contrasena) => {
     });
 
     if (!respuestaGrupo.ok) {
-      return null;
+      return { error: 'No se pudo leer tu grupo de iPasén.' };
     }
 
     const grupo = await respuestaGrupo.json();
 
     return {
-      usuario,
-      rol: 'alumno',
-      grupo: grupo.grupo ?? '',
-      centro: grupo.centro ?? null,
+      sesion: {
+        usuario,
+        rol: 'alumno',
+        grupo: grupo.grupo ?? '',
+        centro: grupo.centro ?? null,
+      },
     };
   } catch {
-    return null;
+    return { error: 'No se pudo leer tu grupo de iPasén.' };
   }
 };
 
@@ -161,20 +170,23 @@ export const configurarAcceso = (formulario) => {
       cargaMsg.classList = 'estado-carga';
       formulario.append(cargaMsg);
 
-      const usuarioProxy = await intentarLoginProxy(usuario, contrasena);
+      const usuarios = await checkUsuario(usuario);
 
-      if (usuarioProxy) {
-        usuarioSesion = usuarioProxy;
+      if (usuarios.length > 0) {
+        usuarioSesion = usuarios[0];
       } else {
-        const usuarios = await checkUsuario(usuario);
+        const resultadoProxy = await intentarLoginProxy(usuario, contrasena);
 
-        if (usuarios.length === 0) {
-          mostrarError('El usuario o la contraseña no son correctos.');
+        if (resultadoProxy?.sesion) {
+          usuarioSesion = resultadoProxy.sesion;
+        } else {
+          mostrarError(
+            resultadoProxy?.error ??
+              'El usuario o la contraseña no son correctos.',
+          );
           formulario.elements.usuario.focus();
           return;
         }
-
-        usuarioSesion = usuarios[0];
       }
       const almacenamiento = recordarme ? localStorage : sessionStorage;
       almacenamiento.setItem('usuario', JSON.stringify(usuarioSesion));

@@ -188,14 +188,14 @@ describe('acceso iPasen', () => {
       }),
     );
 
-    await enviar('anaa', 'Clave123');
+    await enviar('proxyuser', 'Clave123');
 
     await vi.waitFor(() => {
       const guardada = JSON.parse(sessionStorage.getItem('usuario'));
+      expect(guardada.usuario).toBe('proxyuser');
       expect(guardada.grupo).toBe('2ºDAW');
       expect(guardada.rol).toBe('alumno');
     });
-    expect(urls.some((url) => url.includes('/usuarios'))).toBe(false);
     expect(sessionStorage.getItem('usuario')).not.toContain('Clave123');
   });
 
@@ -225,7 +225,7 @@ describe('acceso iPasen', () => {
       }),
     );
 
-    await enviar('anaa', 'Clave123');
+    await enviar('proxyuser', 'Clave123');
 
     await vi.waitFor(() => {
       expect(JSON.parse(sessionStorage.getItem('usuario')).grupo).toBe(
@@ -233,5 +233,51 @@ describe('acceso iPasen', () => {
       );
     });
     expect(codigos).toEqual(['123456']);
+  });
+
+  it('si no es del seed ni el proxy lo acepta muestra su detalle', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) =>
+        String(url).includes(':4000')
+          ? {
+              ok: false,
+              status: 401,
+              json: async () => ({ error: 'Credenciales inválidas (detalle upstream)' }),
+            }
+          : { ok: true, json: async () => USUARIOS_SEED },
+      ),
+    );
+
+    const formulario = await enviar('proxyuser', 'Clave123');
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('#acceso-error').textContent).toBe(
+        'Credenciales inválidas (detalle upstream)',
+      );
+    });
+    expect(formulario.elements.usuario.value).toBe('proxyuser');
+    expect(sessionStorage.getItem('usuario')).toBeNull();
+  });
+
+  it('si no es del seed y el proxy no responde muestra el error de conexión', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => {
+        if (String(url).includes(':4000')) {
+          throw new TypeError('Failed to fetch');
+        }
+        return { ok: true, json: async () => USUARIOS_SEED };
+      }),
+    );
+
+    await enviar('proxyuser', 'Clave123');
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('#acceso-error').textContent).toBe(
+        'No se pudo contactar con el servidor de iPasén. Revisa que el proxy esté en marcha.',
+      );
+    });
+    expect(sessionStorage.getItem('usuario')).toBeNull();
   });
 });

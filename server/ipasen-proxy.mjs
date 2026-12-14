@@ -2,7 +2,16 @@
 // El token de acceso vive solo en memoria del servidor; el navegador recibe
 // una cookie HttpOnly de sesión. Ver docs/ipasen-spike.md.
 import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
+
+if (existsSync('.env')) {
+  try {
+    process.loadEnvFile('.env');
+  } catch {
+    // Sin .env se usan solo las variables del entorno.
+  }
+}
 
 const BASE_POR_DEFECTO =
   'https://seneca.juntadeandalucia.es/api/public/';
@@ -142,7 +151,14 @@ export const crearServidorProxy = ({
           return;
         }
 
-        const reto = cuerpo.data?.twoFactorAuthToken;
+        console.warn(
+          '[ipasén] login upstream',
+          respuesta.status,
+          cuerpo.errors?.[0]?.detail ?? cuerpo.message ?? '',
+        );
+
+        const reto =
+          cuerpo.data?.twoFactorAuthToken ?? cuerpo.twoFactorAuthToken;
 
         if (reto) {
           const idDesafio = randomUUID();
@@ -157,7 +173,7 @@ export const crearServidorProxy = ({
           );
           enviarJson(req, res, 200, {
             twoFactorRequired: true,
-            sentTo: cuerpo.data.sendTo ?? null,
+            sentTo: cuerpo.data?.sendTo ?? cuerpo.sendTo ?? null,
           });
           return;
         }
