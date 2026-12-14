@@ -353,6 +353,11 @@ export const crearServidorProxy = ({
           null;
         let nombre = nombreDe(hijo);
 
+        if (!nombre && hijos.length === 0) {
+          // Cuenta de alumno: sin hijos en `sons`, el nombre va en el nodo de sesión.
+          nombre = nombreDe(home?.session?.[0] ?? null);
+        }
+
         const clavesDe = (nodo) =>
           nodo && typeof nodo === 'object' ? Object.keys(nodo).join(',') : '';
         console.warn(

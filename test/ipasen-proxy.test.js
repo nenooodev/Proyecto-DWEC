@@ -22,10 +22,12 @@ describe('proxy de iPasén', () => {
   let baseProxy;
   let ultimoAuth;
   let homeSinNombre;
+  let sinSons;
 
   beforeEach(async () => {
     ultimoAuth = null;
     homeSinNombre = false;
+    sinSons = false;
     upstream = createServer(async (req, res) => {
       const enviarJson = (estado, cuerpo, cabeceras = {}) => {
         res.writeHead(estado, {
@@ -67,7 +69,23 @@ describe('proxy de iPasén', () => {
               {
                 session: [
                   {
-                    sons: [
+                    ...(sinSons
+                      ? {
+                          fullname: 'Ana López García',
+                          simpleName: 'Ana',
+                          enrollment: [
+                            {
+                              enrollment: 'E1',
+                              denomination: 'IES Rafael Alberti',
+                              course: '2º',
+                              unit: 'DAW',
+                            },
+                          ],
+                        }
+                      : {}),
+                    sons: sinSons
+                      ? []
+                      : [
                       {
                         ...(homeSinNombre ? {} : { simpleName: 'Ana' }),
                         enrollment: [
@@ -93,15 +111,17 @@ describe('proxy de iPasén', () => {
       if (req.url === '/generales/info-session') {
         enviarJson(200, {
           data: {
-            sons: [
-              {
-                fullname: 'Ana López García',
-                simpleName: 'Ana',
-                enrollment: 'E1',
-                course: '2º',
-                unity: 'DAW',
-              },
-            ],
+            sons: sinSons
+              ? []
+              : [
+                  {
+                    fullname: 'Ana López García',
+                    simpleName: 'Ana',
+                    enrollment: 'E1',
+                    course: '2º',
+                    unity: 'DAW',
+                  },
+                ],
           },
         });
         return;
@@ -188,6 +208,34 @@ describe('proxy de iPasén', () => {
 
   it('sin nombre en home lo toma de info-session', async () => {
     homeSinNombre = true;
+
+    const respuestaLogin = await postJson('/api/ipasen/login', {
+      usuario: 'anaa',
+      password: 'Clave123',
+    });
+    const cookieDesafio = cookieDe(respuestaLogin, 'ipasen_desafio');
+    const respuesta2fa = await postJson(
+      '/api/ipasen/login/2fa',
+      { codigo: '123456' },
+      cookieDesafio,
+    );
+    const cookieSesion = cookieDe(respuesta2fa, 'ipasen_sesion');
+
+    const respuestaGrupo = await fetch(`${baseProxy}/api/ipasen/grupo`, {
+      headers: { Cookie: cookieSesion },
+    });
+
+    await expect(respuestaGrupo.json()).resolves.toEqual({
+      curso: '2º',
+      unidad: 'DAW',
+      grupo: '2ºDAW',
+      centro: 'IES Rafael Alberti',
+      nombre: 'Ana López García',
+    });
+  });
+
+  it('cuenta de alumno sin sons: el nombre viene del nodo de sesión', async () => {
+    sinSons = true;
 
     const respuestaLogin = await postJson('/api/ipasen/login', {
       usuario: 'anaa',
