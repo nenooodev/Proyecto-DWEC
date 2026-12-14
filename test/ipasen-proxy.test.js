@@ -163,6 +163,7 @@ describe('proxy de iPasén', () => {
       unidad: 'DAW',
       grupo: '2ºDAW',
       centro: 'IES Rafael Alberti',
+      nombre: 'Ana',
     });
   });
 

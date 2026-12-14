@@ -92,17 +92,19 @@ const crearCabeceraPerfil = (usuario, modificador = '') => {
     ? `cabecera-perfil ${modificador}`
     : 'cabecera-perfil';
 
+  const nombreVisible = usuario.nombre ?? usuario.usuario;
+
   const avatar = document.createElement('span');
   avatar.className = 'cabecera-perfil__avatar';
   avatar.ariaHidden = 'true';
-  avatar.textContent = obtenerIniciales(usuario.usuario);
+  avatar.textContent = obtenerIniciales(nombreVisible);
 
   const info = document.createElement('div');
   info.className = 'cabecera-perfil__info';
 
   const nombre = document.createElement('p');
   nombre.className = 'cabecera-perfil__nombre';
-  nombre.textContent = `Hola, ${usuario.usuario}`;
+  nombre.textContent = `Hola, ${nombreVisible}`;
 
   const rol = document.createElement('p');
   rol.className = 'cabecera-perfil__rol';

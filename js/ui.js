@@ -143,6 +143,10 @@ const crearFichaPtis = (ptisItem) => {
   nombre.className = 'ficha-ptis__nombre';
   nombre.textContent = ptisItem.nombre;
 
+  const centro = document.createElement('p');
+  centro.className = 'ficha-ptis__centro';
+  centro.textContent = ptisItem.centro ?? '';
+
   const acciones = document.createElement('div');
   acciones.className = 'ficha-ptis__acciones';
 
@@ -173,6 +177,10 @@ const crearFichaPtis = (ptisItem) => {
   flecha.append(iconoFlecha);
   acciones.append(estado, flecha);
   datos.append(nombre);
+
+  if (ptisItem.centro) {
+    datos.append(centro);
+  }
   persona.append(avatar, datos);
   enlace.append(persona, acciones);
   item.append(enlace);
@@ -183,7 +191,11 @@ const crearFichaPtis = (ptisItem) => {
 export const cargarPtis = async (parametros = null, raiz = document) => {
   const lista = raiz.querySelector('.lista-ptis');
 
-  if (!lista) return;
+  if (!lista) {
+    return undefined;
+  }
+
+  let resultado;
 
   try {
     const cargaMsg = document.createElement('p');
@@ -204,9 +216,13 @@ export const cargarPtis = async (parametros = null, raiz = document) => {
     });
 
     lista.append(fragmento);
+
+    resultado = listaPtis;
   } finally {
     document.querySelector('.estado-carga')?.remove();
   }
+
+  return resultado;
 };
 
 cargarSolicitudes();

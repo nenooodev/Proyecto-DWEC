@@ -41,7 +41,10 @@ export const obtenerTodos = async (coleccion, parametros = null) => {
       !parametros.has('available') ||
       it.disponibilidad === (parametros.get('available') === 'true');
 
-    const coincideMatch = !parametros.has('match') || nombre === parametros.get('match');
+    const coincideMatch =
+      !parametros.has('match') ||
+      it.usuario === parametros.get('match') ||
+      nombre === parametros.get('match');
 
     return coincideTexto && coincideDisponibilidad && coincideMatch;
   });

@@ -11,7 +11,7 @@ const crearBotonFiltro = (id, texto) => {
   return boton;
 };
 
-export const crearVistaListaPtis = async () => {
+export const crearVistaListaPtis = async (usuario = null) => {
   const elemento = document.createElement('div');
   elemento.className = 'ptis';
 
@@ -42,7 +42,7 @@ export const crearVistaListaPtis = async () => {
   const nombreCentro = document.createElement('h2');
   nombreCentro.className = 'centro__nombre';
   nombreCentro.id = 'nombre-centro';
-  nombreCentro.textContent = 'IES Rafael Alberti';
+  nombreCentro.textContent = usuario?.centro ?? 'IES Rafael Alberti';
 
   const resumen = document.createElement('p');
   resumen.className = 'centro__resumen';
@@ -105,7 +105,12 @@ export const crearVistaListaPtis = async () => {
   elemento.append(barra, centro, buscador, filtros, lista);
 
   const { cargarPtis } = await import('../ui.js');
-  await cargarPtis(null, elemento);
+  const listaPtis = await cargarPtis(null, elemento);
+
+  nombreCentro.textContent =
+    usuario?.centro ??
+    listaPtis?.find((ptisItem) => ptisItem.centro)?.centro ??
+    'IES Rafael Alberti';
 
   return { elemento };
 };

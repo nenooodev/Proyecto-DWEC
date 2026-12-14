@@ -307,6 +307,22 @@ describe('vista de perfil', () => {
     ).toContain('Contacta con soporte');
   });
 
+  it('el título del perfil muestra el nombre de la sesión y no el usuario', async () => {
+    const { crearVistaPerfil } = await import('../js/views/perfil.js');
+
+    const vista = await crearVistaPerfil({
+      usuario: 'alumnas123',
+      nombre: 'Ana López García',
+      correo: 'ana@ejemplo.com',
+      rol: 'alumno',
+    });
+
+    expect(vista.querySelector('.perfil__nombre').textContent).toBe(
+      'Ana López García',
+    );
+    expect(vista.querySelector('.perfil__avatar').textContent).toBe('AL');
+  });
+
   it('el alumnado edita su ubicación usual y se refresca la sesión', async () => {
     const fetchMock = vi.fn(async () => ({
       ok: true,
@@ -488,6 +504,23 @@ describe('cabecera de bienvenida en los inicios', () => {
     expect(vista.querySelector('.inicio .cabecera-perfil')).toBeNull();
   });
 
+  it('con nombre en la sesión saluda con el nombre y usa sus iniciales', async () => {
+    const { crearVistaInicioAlumno } = await import('../js/views/inicio.js');
+
+    const vista = crearVistaInicioAlumno({
+      usuario: 'alumnas123',
+      nombre: 'Ana López García',
+      rol: 'alumno',
+    });
+
+    expect(vista.querySelector('.cabecera-perfil__nombre').textContent).toBe(
+      'Hola, Ana López García',
+    );
+    expect(vista.querySelector('.cabecera-perfil__avatar').textContent).toBe(
+      'AL',
+    );
+  });
+
   it('el inicio PTIS la lleva con su clase propia y rol PTIS', async () => {
     vi.stubGlobal(
       'fetch',
@@ -509,13 +542,14 @@ describe('cabecera de bienvenida en los inicios', () => {
     const vista = await crearVistaInicioPtis({
       id: 2,
       ptisId: 3,
-      usuario: 'javier',
+      usuario: 'javierp123',
+      nombre: 'Javier Ruiz Molina',
       rol: 'PTIS',
     });
 
     expect(vista.querySelector('.cabecera-perfil--ptis')).not.toBeNull();
     expect(vista.querySelector('.cabecera-perfil__nombre').textContent).toBe(
-      'Hola, javier',
+      'Hola, Javier Ruiz Molina',
     );
     expect(vista.querySelector('.cabecera-perfil__rol').textContent).toBe(
       'PTIS',
@@ -526,6 +560,89 @@ describe('cabecera de bienvenida en los inicios', () => {
     expect(vista.querySelector('[data-accion-sesion]')).toBeNull();
     expect(vista.querySelector('.cabecera-perfil').parentElement).toBe(vista);
     expect(vista.querySelector('.inicio-ptis .cabecera-perfil')).toBeNull();
+  });
+});
+
+describe('lista de PTIS con el centro', () => {
+  let ptisRemotos;
+
+  beforeEach(() => {
+    ptisRemotos = [
+      {
+        id: 1,
+        nombre: 'Alex Gómez Berna',
+        foto: 'http://imagen.png',
+        disponibilidad: true,
+        centro: 'IES Rafael Alberti',
+      },
+      {
+        id: 3,
+        nombre: 'Javier Ruiz Molina',
+        foto: 'http://imagen.png',
+        disponibilidad: false,
+        centro: 'IES Rafael Alberti',
+      },
+    ];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ptisRemotos,
+      })),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  it('la cabecera toma el centro de la sesión del alumno', async () => {
+    const { crearVistaListaPtis } = await import('../js/views/ptis.js');
+
+    const { elemento } = await crearVistaListaPtis({
+      usuario: 'proxius123',
+      rol: 'alumno',
+      centro: 'IES Universidad Laboral',
+    });
+
+    expect(elemento.querySelector('.centro__nombre').textContent).toBe(
+      'IES Universidad Laboral',
+    );
+  });
+
+  it('sin centro en la sesión la cabecera toma el de los PTIS', async () => {
+    const { crearVistaListaPtis } = await import('../js/views/ptis.js');
+
+    const { elemento } = await crearVistaListaPtis({
+      usuario: 'proxius123',
+      rol: 'alumno',
+    });
+
+    expect(elemento.querySelector('.centro__nombre').textContent).toBe(
+      'IES Rafael Alberti',
+    );
+  });
+
+  it('cada tarjeta muestra el centro del PTIS bajo su nombre', async () => {
+    const { crearVistaListaPtis } = await import('../js/views/ptis.js');
+
+    const { elemento } = await crearVistaListaPtis({ rol: 'alumno' });
+
+    const centroTarjeta = elemento.querySelector('.ficha-ptis__centro');
+    expect(centroTarjeta.textContent).toBe('IES Rafael Alberti');
+  });
+
+  it('sin centro en los datos la cabecera usa el de reserva y la tarjeta lo omite', async () => {
+    ptisRemotos = ptisRemotos.map(({ centro: _centro, ...resto }) => resto);
+    const { crearVistaListaPtis } = await import('../js/views/ptis.js');
+
+    const { elemento } = await crearVistaListaPtis({ rol: 'alumno' });
+
+    expect(elemento.querySelector('.centro__nombre').textContent).toBe(
+      'IES Rafael Alberti',
+    );
+    expect(elemento.querySelector('.ficha-ptis__centro')).toBeNull();
   });
 });
 
@@ -545,7 +662,8 @@ describe('vista de login', () => {
 describe('vista de solicitar asistencia', () => {
   const USUARIA = {
     id: 1,
-    usuario: 'anaa',
+    usuario: 'alumnas123',
+    nombre: 'Ana López García',
     correo: 'ana@ejemplo.com',
     rol: 'alumno',
     grupo: '2ºDAW',
@@ -631,7 +749,7 @@ describe('vista de solicitar asistencia', () => {
     expect(cuerpo.titulo).toBe('Ir al baño');
     expect(cuerpo.localizacion).toBe('Aula 2ºB');
     expect(cuerpo.alumnoId).toBe(1);
-    expect(cuerpo.alumno.nombre).toBe('anaa');
+    expect(cuerpo.alumno.nombre).toBe('Ana López García');
     expect(cuerpo.urgente).toBe(false);
     expect(cuerpo.estado).toBe('pendiente');
     expect(Number.isNaN(Date.parse(cuerpo.fecha))).toBe(false);
@@ -639,6 +757,22 @@ describe('vista de solicitar asistencia', () => {
     await vi.waitFor(() => {
       expect(vista.querySelector('#solicitud-exito').hidden).toBe(false);
     });
+  });
+
+  it('sin nombre en la sesión guarda el usuario como nombre', async () => {
+    const sinNombre = { ...USUARIA };
+    delete sinNombre.nombre;
+
+    await enviar(sinNombre, {
+      caso: 'Ir al baño',
+      ubicacion: '',
+      observacion: '',
+    });
+
+    await vi.waitFor(() => {
+      expect(enviosPost.length).toBe(1);
+    });
+    expect(enviosPost[0].alumno.nombre).toBe('alumnas123');
   });
 
   it('la ubicación elegida en el select manda sobre la usual', async () => {
@@ -1007,6 +1141,30 @@ describe('pantalla de check-in', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ disponibilidad: true }),
     });
+  });
+
+  it('con nombre en la sesión la pantalla muestra el nombre y no el usuario', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ id: 2, disponibilidad: false }),
+      })),
+    );
+    const { crearVistaCheckin } = await import('../js/views/checkin.js');
+
+    const resultado = await crearVistaCheckin({
+      ...USUARIO_PTIS,
+      usuario: 'javierp123',
+      nombre: 'Javier Ruiz Molina',
+    });
+
+    expect(resultado.elemento.querySelector('.checkin__nombre').textContent).toBe(
+      'Javier Ruiz Molina',
+    );
+    expect(resultado.elemento.querySelector('.checkin__avatar').textContent).toBe(
+      'JR',
+    );
   });
 
   it('en horario habitual y sin check-in muestra el aviso de recordatorio', async () => {

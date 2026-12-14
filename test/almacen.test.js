@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { actualizar, borrar, obtenerUno } from '../js/almacen.js';
+import { actualizar, borrar, obtenerTodos, obtenerUno } from '../js/almacen.js';
 
 describe('obtenerUno', () => {
   afterEach(() => {
@@ -26,6 +26,36 @@ describe('obtenerUno', () => {
     );
 
     await expect(obtenerUno('ptis', 999)).rejects.toThrow('404');
+  });
+});
+
+describe('obtenerTodos con match de usuario', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('encuentra al usuario por su usuario aunque el registro tenga nombre', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => [
+          {
+            id: 1,
+            usuario: 'alumnas123',
+            nombre: 'Ana López García',
+            rol: 'alumno',
+          },
+        ],
+      })),
+    );
+
+    const parametros = new URLSearchParams();
+    parametros.set('match', 'alumnas123');
+    const encontrados = await obtenerTodos('usuarios', parametros);
+
+    expect(encontrados).toHaveLength(1);
+    expect(encontrados[0].usuario).toBe('alumnas123');
   });
 });
 

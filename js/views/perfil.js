@@ -262,14 +262,16 @@ export const crearVistaPerfil = async (usuario) => {
   const elemento = document.createElement('div');
   elemento.className = 'perfil';
 
+  const nombreVisible = usuario.nombre ?? usuario.usuario;
+
   const avatar = document.createElement('span');
   avatar.className = 'perfil__avatar';
   avatar.ariaHidden = 'true';
-  avatar.textContent = obtenerIniciales(usuario.usuario);
+  avatar.textContent = obtenerIniciales(nombreVisible);
 
   const nombre = document.createElement('h1');
   nombre.className = 'perfil__nombre';
-  nombre.textContent = usuario.usuario;
+  nombre.textContent = nombreVisible;
 
   const rol = document.createElement('p');
   rol.className = 'perfil__rol';

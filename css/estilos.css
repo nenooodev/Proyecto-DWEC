@@ -1363,6 +1363,13 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.ficha-ptis__centro {
+  color: var(--color-tinta-suave);
+  font-size: var(--texto-s);
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
 .ficha-ptis__acciones {
   display: flex;
   flex-shrink: 0;

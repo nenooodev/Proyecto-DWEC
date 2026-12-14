@@ -177,7 +177,10 @@ export const crearVistaUrgente = (usuario) => {
       await crear('solicitudes', {
         titulo: 'Asistencia urgente',
         observacion: '',
-        alumno: { nombre: usuario.usuario, foto: 'http://imagen.png' },
+        alumno: {
+          nombre: usuario.nombre ?? usuario.usuario,
+          foto: 'http://imagen.png',
+        },
         alumnoId: usuario.id,
         localizacion: resolverUbicacion('', usuario),
         hora: `${dosDigitos(ahora.getHours())}:${dosDigitos(ahora.getMinutes())}`,

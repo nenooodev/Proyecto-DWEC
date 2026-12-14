@@ -328,11 +328,26 @@ export const crearServidorProxy = ({
         const unidad = inscripcion.unit ?? '';
         const grupo = unidad.startsWith(curso) && curso ? unidad : `${curso}${unidad}`;
 
+        const hijos = home?.session?.[0]?.sons ?? [];
+        const hijo =
+          hijos.find((son) => son.enrollment?.[0] === inscripcion) ??
+          hijos[0] ??
+          null;
+        const partesNombre = hijo
+          ? [
+              hijo.simpleName ?? hijo.name ?? hijo.firstName,
+              hijo.surname ?? hijo.lastName,
+              hijo.secondSurname,
+            ].filter(Boolean)
+          : [];
+        const nombre = partesNombre.join(' ').trim() || null;
+
         enviarJson(req, res, 200, {
           curso,
           unidad,
           grupo: grupo.trim(),
           centro: inscripcion.denomination ?? null,
+          nombre,
         });
         return;
       }

@@ -217,7 +217,10 @@ export const crearVistaSolicitar = async (usuario) => {
       await crear('solicitudes', {
         titulo: selectorCaso.value,
         observacion: areaObservacion.value.trim(),
-        alumno: { nombre: usuario.usuario, foto: 'http://imagen.png' },
+        alumno: {
+          nombre: usuario.nombre ?? usuario.usuario,
+          foto: 'http://imagen.png',
+        },
         alumnoId: usuario.id,
         localizacion,
         hora: `${dosDigitos(ahora.getHours())}:${dosDigitos(ahora.getMinutes())}`,

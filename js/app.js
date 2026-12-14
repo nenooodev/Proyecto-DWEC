@@ -199,7 +199,7 @@ const renderizar = async (ruta) => {
   }
 
   if (ruta.nombre === 'lista-ptis') {
-    return crearVistaListaPtis();
+    return crearVistaListaPtis(usuario);
   }
 
   if (ruta.nombre === 'solicitudes') {

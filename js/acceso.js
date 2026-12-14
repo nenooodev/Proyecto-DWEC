@@ -96,6 +96,7 @@ const intentarLoginProxy = async (usuario, contrasena) => {
     return {
       sesion: {
         usuario,
+        nombre: grupo.nombre ?? null,
         rol: 'alumno',
         grupo: grupo.grupo ?? '',
         centro: grupo.centro ?? null,

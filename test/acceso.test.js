@@ -183,6 +183,7 @@ describe('acceso iPasen', () => {
               unidad: 'DAW',
               grupo: '2ºDAW',
               centro: 'IES Rafael Alberti',
+              nombre: 'Ana López García',
             }),
           };
         }
@@ -200,6 +201,7 @@ describe('acceso iPasen', () => {
       expect(guardada.usuario).toBe('proxius123');
       expect(guardada.grupo).toBe('2ºDAW');
       expect(guardada.rol).toBe('alumno');
+      expect(guardada.nombre).toBe('Ana López García');
     });
     expect(sessionStorage.getItem('usuario')).not.toContain('Clave123');
   });

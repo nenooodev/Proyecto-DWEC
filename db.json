@@ -51,7 +51,8 @@
           "13:30": "Gimnasio",
           "14:30": "Aula 1ºB"
         }
-      }
+      },
+      "centro": "IES Rafael Alberti"
     },
     {
       "id": 2,
@@ -104,7 +105,8 @@
           "13:30": "Aula PT",
           "14:30": "Aula 1ºA"
         }
-      }
+      },
+      "centro": "IES Rafael Alberti"
     },
     {
       "id": 3,
@@ -169,7 +171,8 @@
         "desde": "08:00",
         "hasta": "14:30"
       },
-      "recordatorioActivo": true
+      "recordatorioActivo": true,
+      "centro": "IES Rafael Alberti"
     },
     {
       "id": 4,
@@ -222,7 +225,8 @@
           "13:30": "Aula 1ºA",
           "14:30": "Aula 1ºB"
         }
-      }
+      },
+      "centro": "IES Rafael Alberti"
     },
     {
       "id": 5,
@@ -275,7 +279,8 @@
           "13:30": "Aula 2ºB",
           "14:30": "Gimnasio"
         }
-      }
+      },
+      "centro": "IES Rafael Alberti"
     },
     {
       "id": 6,
@@ -316,7 +321,8 @@
           "10:00": "Aula 2ºDAW",
           "12:30": "Aula PT"
         }
-      }
+      },
+      "centro": "IES Rafael Alberti"
     }
   ],
   "solicitudes": [
@@ -406,7 +412,8 @@
       "condiciones": true,
       "rol": "alumno",
       "ubicacionUsual": "Aula 2ºDAW",
-      "grupo": "2ºDAW"
+      "grupo": "2ºDAW",
+      "nombre": "Ana López García"
     },
     {
       "id": 2,
@@ -415,7 +422,8 @@
       "fechaNacimiento": "1999-05-23",
       "condiciones": true,
       "rol": "PTIS",
-      "ptisId": 3
+      "ptisId": 3,
+      "nombre": "Javier Ruiz Molina"
     }
   ],
   "mensajes": [

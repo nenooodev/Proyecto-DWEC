@@ -36,14 +36,16 @@ export const crearVistaCheckin = async (usuario) => {
   fecha.className = 'checkin__fecha';
   fecha.textContent = fechaTexto[0].toUpperCase() + fechaTexto.slice(1);
 
+  const nombreVisible = usuario.nombre ?? usuario.usuario;
+
   const avatar = document.createElement('span');
   avatar.className = 'checkin__avatar';
   avatar.ariaHidden = 'true';
-  avatar.textContent = obtenerIniciales(usuario.usuario);
+  avatar.textContent = obtenerIniciales(nombreVisible);
 
   const nombre = document.createElement('h1');
   nombre.className = 'checkin__nombre';
-  nombre.textContent = usuario.usuario;
+  nombre.textContent = nombreVisible;
 
   const rol = document.createElement('p');
   rol.className = 'checkin__rol';
