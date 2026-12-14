@@ -273,9 +273,18 @@ export const crearVistaPerfil = async (usuario) => {
   nombre.className = 'perfil__nombre';
   nombre.textContent = nombreVisible;
 
+  const textoRol =
+    usuario.rol === 'PTIS'
+      ? 'PTIS'
+      : usuario.rol === 'admin'
+        ? 'Administrador'
+        : usuario.rol === 'admin-centro'
+          ? 'Admin del centro'
+          : 'Alumno';
+
   const rol = document.createElement('p');
   rol.className = 'perfil__rol';
-  rol.textContent = usuario.rol === 'PTIS' ? 'PTIS' : 'Alumno';
+  rol.textContent = textoRol;
 
   const lista = document.createElement('dl');
   lista.className = 'perfil__datos';
@@ -283,7 +292,7 @@ export const crearVistaPerfil = async (usuario) => {
   const filas = [
     ['Usuario', usuario.usuario],
     ['Correo', usuario.correo ?? 'Sin correo'],
-    ['Rol', usuario.rol === 'PTIS' ? 'PTIS' : 'Alumno'],
+    ['Rol', textoRol],
   ];
 
   for (const [etiqueta, valor] of filas) {
@@ -325,7 +334,29 @@ export const crearVistaPerfil = async (usuario) => {
   enlaceSoporte.textContent = 'Contacta con soporte';
 
   seccionSoporte.append(tituloSoporte, enlaceSoporte);
-  elemento.append(seccionSoporte, cerrarSesion);
+  elemento.append(seccionSoporte);
+
+  if (usuario.rol === 'admin' || usuario.rol === 'admin-centro') {
+    const seccionAdmin = document.createElement('section');
+    seccionAdmin.className = 'perfil__soporte';
+    seccionAdmin.setAttribute('aria-labelledby', 'admin-titulo');
+
+    const tituloAdmin = document.createElement('h2');
+    tituloAdmin.className = 'perfil__soporte-titulo';
+    tituloAdmin.id = 'admin-titulo';
+    tituloAdmin.textContent = 'Administración';
+
+    const enlaceAdmin = document.createElement('a');
+    enlaceAdmin.className = 'perfil__soporte-enlace';
+    enlaceAdmin.href = '#/admin';
+    enlaceAdmin.setAttribute('aria-describedby', 'admin-titulo');
+    enlaceAdmin.textContent = 'Registro de PTIS';
+
+    seccionAdmin.append(tituloAdmin, enlaceAdmin);
+    elemento.append(seccionAdmin);
+  }
+
+  elemento.append(cerrarSesion);
 
   return elemento;
 };

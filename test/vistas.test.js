@@ -323,6 +323,32 @@ describe('vista de perfil', () => {
     expect(vista.querySelector('.perfil__avatar').textContent).toBe('AL');
   });
 
+  it('los roles admin ven el enlace al registro de PTIS y el alumnado no', async () => {
+    const { crearVistaPerfil } = await import('../js/views/perfil.js');
+
+    const vistaAdmin = await crearVistaPerfil({
+      usuario: 'admines123',
+      nombre: 'Administración',
+      rol: 'admin',
+    });
+    expect(vistaAdmin.querySelector('a[href="#/admin"]')).not.toBeNull();
+
+    const vistaCentro = await crearVistaPerfil({
+      usuario: 'admince123',
+      nombre: 'Admin IES Rafael Alberti',
+      rol: 'admin-centro',
+      centro: 'IES Rafael Alberti',
+    });
+    expect(vistaCentro.querySelector('a[href="#/admin"]')).not.toBeNull();
+
+    const vistaAlumna = await crearVistaPerfil({
+      usuario: 'alumnas123',
+      nombre: 'Ana López García',
+      rol: 'alumno',
+    });
+    expect(vistaAlumna.querySelector('a[href="#/admin"]')).toBeNull();
+  });
+
   it('el alumnado edita su ubicación usual y se refresca la sesión', async () => {
     const fetchMock = vi.fn(async () => ({
       ok: true,
@@ -514,7 +540,7 @@ describe('cabecera de bienvenida en los inicios', () => {
     });
 
     expect(vista.querySelector('.cabecera-perfil__nombre').textContent).toBe(
-      'Hola, Ana López García',
+      'Hola, Ana',
     );
     expect(vista.querySelector('.cabecera-perfil__avatar').textContent).toBe(
       'AL',
@@ -549,7 +575,7 @@ describe('cabecera de bienvenida en los inicios', () => {
 
     expect(vista.querySelector('.cabecera-perfil--ptis')).not.toBeNull();
     expect(vista.querySelector('.cabecera-perfil__nombre').textContent).toBe(
-      'Hola, Javier Ruiz Molina',
+      'Hola, Javier',
     );
     expect(vista.querySelector('.cabecera-perfil__rol').textContent).toBe(
       'PTIS',
@@ -1609,5 +1635,196 @@ describe('vista de rutinas', () => {
           peticion.url === 'http://localhost:3000/rutinas/5',
       ),
     ).toBe(true);
+  });
+});
+
+describe('panel de registro de PTIS', () => {
+  const ADMIN_GLOBAL = { usuario: 'admines123', nombre: 'Administración', rol: 'admin' };
+  const ADMIN_CENTRO = {
+    usuario: 'admince123',
+    nombre: 'Admin IES Rafael Alberti',
+    rol: 'admin-centro',
+    centro: 'IES Rafael Alberti',
+  };
+
+  let ptisRemotos;
+  let peticiones;
+  let fallarPost;
+
+  beforeEach(() => {
+    fallarPost = false;
+    ptisRemotos = [
+      {
+        id: 1,
+        nombre: 'Alex Gómez Berna',
+        centro: 'IES Rafael Alberti',
+        disponibilidad: true,
+        foto: 'http://imagen.png',
+        horario: {},
+      },
+      {
+        id: 2,
+        nombre: 'María López Serrano',
+        centro: 'IES Rafael Alberti',
+        disponibilidad: false,
+        foto: 'http://imagen.png',
+        horario: {},
+      },
+      {
+        id: 3,
+        nombre: 'Sara Torres Navarro',
+        centro: 'IES Universidad Laboral',
+        disponibilidad: true,
+        foto: 'http://imagen.png',
+        horario: {},
+      },
+    ];
+    peticiones = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        const cuerpo = opciones?.body ? JSON.parse(opciones.body) : null;
+        peticiones.push({ url: String(url), metodo: opciones?.method ?? 'GET', cuerpo });
+
+        if (opciones?.method === 'POST') {
+          if (fallarPost) {
+            return { ok: false, status: 500 };
+          }
+          const nuevo = { id: 99, foto: 'http://imagen.png', horario: {}, ...cuerpo };
+          ptisRemotos.push(nuevo);
+          return { ok: true, json: async () => nuevo };
+        }
+        if (opciones?.method === 'PATCH') {
+          const id = Number(String(url).split('/').pop());
+          Object.assign(ptisRemotos.find((item) => item.id === id), cuerpo);
+          return { ok: true, json: async () => ({}) };
+        }
+        if (opciones?.method === 'DELETE') {
+          const id = Number(String(url).split('/').pop());
+          ptisRemotos = ptisRemotos.filter((item) => item.id !== id);
+          return { ok: true, json: async () => ({}) };
+        }
+        return { ok: true, json: async () => ptisRemotos };
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  const montar = async (usuario) => {
+    const { crearVistaAdmin } = await import('../js/views/admin.js');
+    const vista = await crearVistaAdmin(usuario);
+    document.body.append(vista);
+    return vista;
+  };
+
+  const enviarFormulario = (vista) => {
+    vista
+      .querySelector('#formulario-admin-ptis')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  };
+
+  it('el admin global ve los PTIS de todos los centros y puede elegir centro', async () => {
+    const vista = await montar(ADMIN_GLOBAL);
+
+    expect(vista.querySelector('#admin-lista-ptis').textContent).toContain('Alex Gómez Berna');
+    expect(vista.querySelector('#admin-lista-ptis').textContent).toContain('Sara Torres Navarro');
+    expect(vista.querySelector('#admin-centro').disabled).toBe(false);
+  });
+
+  it('el admin de centro solo ve los de su centro y el centro va fijo', async () => {
+    const vista = await montar(ADMIN_CENTRO);
+
+    expect(vista.querySelector('#admin-lista-ptis').textContent).toContain('Alex Gómez Berna');
+    expect(vista.querySelector('#admin-lista-ptis').textContent).not.toContain('Sara Torres Navarro');
+    expect(vista.querySelector('#admin-centro').value).toBe('IES Rafael Alberti');
+    expect(vista.querySelector('#admin-centro').disabled).toBe(true);
+  });
+
+  it('crear un PTIS como admin de centro lo guarda con su centro', async () => {
+    const vista = await montar(ADMIN_CENTRO);
+    vista.querySelector('#admin-nombre').value = 'Nuevo Profesional';
+    vista.querySelector('#admin-disponibilidad').checked = true;
+    enviarFormulario(vista);
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#admin-lista-ptis').textContent).toContain('Nuevo Profesional');
+    });
+    const alta = peticiones.find((peticion) => peticion.metodo === 'POST');
+    expect(alta.cuerpo).toEqual({
+      nombre: 'Nuevo Profesional',
+      centro: 'IES Rafael Alberti',
+      disponibilidad: true,
+      foto: 'http://imagen.png',
+      horario: {},
+    });
+  });
+
+  it('si la API falla al crear muestra el error y no añade el PTIS', async () => {
+    fallarPost = true;
+    const vista = await montar(ADMIN_GLOBAL);
+    vista.querySelector('#admin-nombre').value = 'Nuevo Profesional';
+    vista.querySelector('#admin-centro').value = 'IES Rafael Alberti';
+    enviarFormulario(vista);
+
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#admin-error').hidden).toBe(false);
+    });
+    expect(vista.querySelector('#admin-error').textContent).toContain('No se pudo guardar');
+    expect(vista.querySelector('#admin-lista-ptis').textContent).not.toContain('Nuevo Profesional');
+  });
+
+  it('editar rellena el formulario y guarda con PATCH', async () => {
+    const vista = await montar(ADMIN_CENTRO);
+    vista.querySelector('[data-accion="editar"][data-id="1"]').click();
+    vista.querySelector('#admin-nombre').value = 'Alex Gómez Bernal';
+    enviarFormulario(vista);
+
+    await vi.waitFor(() => {
+      expect(
+        peticiones.some(
+          (peticion) =>
+            peticion.metodo === 'PATCH' &&
+            peticion.url === 'http://localhost:3000/ptis/1' &&
+            peticion.cuerpo.nombre === 'Alex Gómez Bernal',
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it('cancelar el borrado no llama a la API', async () => {
+    vi.stubGlobal('confirm', () => false);
+    const vista = await montar(ADMIN_GLOBAL);
+
+    vista.querySelector('[data-accion="borrar"][data-id="3"]').click();
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+
+    expect(peticiones.some((peticion) => peticion.metodo === 'DELETE')).toBe(false);
+    expect(vista.querySelector('#admin-lista-ptis').textContent).toContain('Sara Torres Navarro');
+  });
+
+  it('confirmar el borrado hace DELETE con el id', async () => {
+    vi.stubGlobal('confirm', () => true);
+    const vista = await montar(ADMIN_GLOBAL);
+
+    vista.querySelector('[data-accion="borrar"][data-id="3"]').click();
+
+    await vi.waitFor(() => {
+      expect(
+        peticiones.some(
+          (peticion) =>
+            peticion.metodo === 'DELETE' &&
+            peticion.url === 'http://localhost:3000/ptis/3',
+        ),
+      ).toBe(true);
+    });
+    await vi.waitFor(() => {
+      expect(vista.querySelector('#admin-lista-ptis').textContent).not.toContain('Sara Torres Navarro');
+    });
   });
 });

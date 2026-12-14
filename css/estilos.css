@@ -384,6 +384,56 @@ input:focus-visible {
   font-weight: 700;
 }
 
+/* Panel de registro de PTIS (bloque admin) */
+.admin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-l);
+  padding: var(--espacio-l);
+}
+
+.admin__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-m);
+  padding: var(--espacio-l);
+  background: var(--color-superficie);
+  border: 0.0625rem solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.admin__titulo-lista {
+  font-size: var(--texto-xl);
+  font-weight: 700;
+}
+
+.admin__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-m);
+}
+
+.admin__fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-m);
+  padding: var(--espacio-m);
+  background: var(--color-superficie);
+  border: 0.0625rem solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+}
+
+.admin__datos {
+  overflow-wrap: anywhere;
+}
+
+.admin__acciones {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--espacio-xs);
+}
+
 /* Pantalla de check-in del PTIS (bloque checkin) */
 .checkin {
   position: relative;

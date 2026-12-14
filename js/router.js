@@ -55,6 +55,10 @@ export const resolverRuta = (hash = '') => {
     return { nombre: 'rutinas', params: {} };
   }
 
+  if (segmentos.length === 1 && segmentos[0] === 'admin') {
+    return { nombre: 'admin', params: {} };
+  }
+
   if (segmentos.length === 2 && segmentos[0] === 'solicitudes') {
     return {
       nombre: 'detalle-solicitud',

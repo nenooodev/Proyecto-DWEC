@@ -9,6 +9,7 @@ import {
   crearVistaInicioPtis,
   crearVistaNoEncontrada,
 } from './views/inicio.js';
+import { crearVistaAdmin } from './views/admin.js';
 import { crearVistaCheckin } from './views/checkin.js';
 import { crearVistaContacto } from './views/contacto.js';
 import { crearVistaDetalleSolicitud } from './views/detalle-solicitud.js';
@@ -178,6 +179,17 @@ const renderizar = async (ruta) => {
     return { redireccion: '#/' };
   }
 
+  const esAdmin =
+    usuario.rol === 'admin' || usuario.rol === 'admin-centro';
+
+  if (ruta.nombre === 'admin' && !esAdmin) {
+    return { redireccion: '#/' };
+  }
+
+  if (ruta.nombre === 'mensajes' && usuario.rol !== 'admin') {
+    return { redireccion: '#/' };
+  }
+
   if (ruta.nombre === 'horario' && usuario.rol !== 'PTIS') {
     return { redireccion: '#/' };
   }
@@ -227,6 +239,10 @@ const renderizar = async (ruta) => {
 
   if (ruta.nombre === 'mensajes') {
     return { elemento: await crearVistaMensajes() };
+  }
+
+  if (ruta.nombre === 'admin') {
+    return { elemento: await crearVistaAdmin(usuario) };
   }
 
   if (ruta.nombre === 'perfil') {

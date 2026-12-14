@@ -104,7 +104,7 @@ const crearCabeceraPerfil = (usuario, modificador = '') => {
 
   const nombre = document.createElement('p');
   nombre.className = 'cabecera-perfil__nombre';
-  nombre.textContent = `Hola, ${nombreVisible}`;
+  nombre.textContent = `Hola, ${nombreVisible.trim().split(/\s+/)[0]}`;
 
   const rol = document.createElement('p');
   rol.className = 'cabecera-perfil__rol';

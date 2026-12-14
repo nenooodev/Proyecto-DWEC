@@ -424,6 +424,21 @@
       "rol": "PTIS",
       "ptisId": 3,
       "nombre": "Javier Ruiz Molina"
+    },
+    {
+      "id": 3,
+      "usuario": "admines123",
+      "nombre": "Administración",
+      "correo": "admin@ejemplo.com",
+      "rol": "admin"
+    },
+    {
+      "id": 4,
+      "usuario": "admince123",
+      "nombre": "Admin IES Rafael Alberti",
+      "correo": "centro@ejemplo.com",
+      "rol": "admin-centro",
+      "centro": "IES Rafael Alberti"
     }
   ],
   "mensajes": [

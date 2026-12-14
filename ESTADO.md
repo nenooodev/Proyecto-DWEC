@@ -76,6 +76,7 @@
 | 11e (trozo 13) | Tu nombre en la cabecera (saludo, avatar, perfil, check-in) y en la solicitud guardada, y el nombre del centro en la lista de PTIS (cabecera desde la sesión o los datos, y en cada tarjeta) | ✅ Hecho (2026-12-14): 132 tests + E2E (saludo «Hola, Ana López García», centro `IES Rafael Alberti`, solicitud con nombre real); el proxy extrae el nombre de `generales/home` si viene, con fallback al usuario |
 | 11f (trozo 14) | Corrección: la reserva de centro cuando no hay datos es «Centro desconocido», y el proxy busca el nombre también en `generales/info-session` (`fullname`) cuando `home` no lo trae, con log de campos sin valores | ✅ Hecho (2026-12-14): 133 tests + E2E por proxy falso |
 | 11g (trozo 14) | Corrección: en cuentas de alumno `sons` viene vacío y el nombre está en el nodo de sesión de `home` (`fullname`/`simpleName`); el proxy lo lee de ahí cuando no hay hijos, sin pisar el nombre del hijo en cuentas de familia | ✅ Hecho (2026-12-14): 134 tests + E2E con upstream en forma de alumno; confirmado con la respuesta real de Séneca del estudio |
+| 16 | Panel de registro de PTIS (`#/admin`) con dos roles: admin global (todos los centros + soporte en `#/mensajes`, solo para él) y admin de centro (solo los PTIS de su centro, centro fijo al crear/editar); saludo de cabecera solo con el nombre de pila | ✅ Hecho (2026-12-14): 143 tests + E2E (crear/borrar con centro fijo, guardas por rol, soporte solo global); cuentas demo `admines123` y `admince123` |
 
 ## Fase 6 ⏳ — Cierre del MVP
 
