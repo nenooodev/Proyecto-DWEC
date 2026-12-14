@@ -159,7 +159,7 @@ const crearFichaPtis = (ptisItem) => {
 
   estado.append(
     iconoEstado,
-    ptisItem.disponibilidad ? 'En el centro' : 'Fuera del centro',
+    ptisItem.disponibilidad ? 'En el centro' : 'Fuera',
   );
 
   const flecha = document.createElement('span');

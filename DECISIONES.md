@@ -96,6 +96,10 @@ Ayuda de la IA: auditó las referencias a los HTML legacy antes de borrarlos y v
 El seed tenía al usuario `javier` con id 2 y al PTIS Javier Ruiz Molina con id 3 (la 2 es María López Serrano), así que el check-in, el horario habitual y el editor operaban sobre la ficha equivocada. Se eligió enlazarlos con un `ptisId` explícito en el usuario (3) y leer/escribir siempre por ese enlace, con el horario habitual migrado a la ficha correcta.
 Ayuda de la IA: lo cazó comparando la API con el fichero durante el diagnóstico del detalle del alumnado, lo fijó con tests en rojo (modelo, `ptisId`, duración y contador) y verificó en el navegador que el check-in de Javier ya no toca a María.
 
+2026-12-14 · Corrección · Disponibilidad en fila en la lista de PTIS
+Eligió alinear las tarjetas de «Consultar PTIS» con el frame 03 de Figma: avatar, nombre y pastilla de disponibilidad en una sola fila (con «Fuera» abreviado en la pastilla), en vez de la disponibilidad debajo del nombre a la izquierda.
+Ayuda de la IA: contrastó la captura actual con la del canvas `8:2`, midió la alineación en el navegador y lo dejó en una sola fila con `flex` en el enlace de la ficha.
+
 2026-12-13 · Plan · Integración con iPasén como fase del MVP
 Eligió reflejar en `ESTADO.md` la integración real con iPasén como fase propia dentro del MVP, antes del cierre: la API pública de Séneca exige credenciales y 2FA reales, así que cualquier conexión pasa por un proxy backend que guarde el token en servidor y exponga solo los datos necesarios (p. ej. grupo/curso del alumno), sin credenciales en el navegador.
 Ayuda de la IA: comprobó en el repo `boraita/ipasen_mcp` que no hay endpoint de aulas y que `school_info` sí expone curso y grupo por alumno.
