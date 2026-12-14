@@ -10,6 +10,11 @@ skills-lock.json
 /.opencode/skills/*
 !/.opencode/skills/metodo-dawfs/
 !/.opencode/skills/metodo-dawfs/**
+
+# Secretos locales (credenciales del proxy de iPasén; ver .env.example)
+.env
+.env.*
+!.env.example
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
 .mgwrc
