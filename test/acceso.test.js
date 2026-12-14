@@ -164,4 +164,74 @@ describe('acceso iPasen', () => {
     expect(boton.getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('con el proxy de iPasén crea la sesión del grupo sin tocar el seed', async () => {
+    const urls = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => {
+        urls.push(String(url));
+        if (String(url).includes('/api/ipasen/grupo')) {
+          return {
+            ok: true,
+            json: async () => ({
+              curso: '2º',
+              unidad: 'DAW',
+              grupo: '2ºDAW',
+              centro: 'IES Rafael Alberti',
+            }),
+          };
+        }
+        if (String(url).includes('/api/ipasen/login')) {
+          return { ok: true, json: async () => ({ ok: true }) };
+        }
+        return { ok: true, json: async () => USUARIOS_SEED };
+      }),
+    );
+
+    await enviar('anaa', 'Clave123');
+
+    await vi.waitFor(() => {
+      const guardada = JSON.parse(sessionStorage.getItem('usuario'));
+      expect(guardada.grupo).toBe('2ºDAW');
+      expect(guardada.rol).toBe('alumno');
+    });
+    expect(urls.some((url) => url.includes('/usuarios'))).toBe(false);
+    expect(sessionStorage.getItem('usuario')).not.toContain('Clave123');
+  });
+
+  it('con reto 2FA del proxy pide el código y completa el acceso', async () => {
+    vi.stubGlobal('prompt', () => '123456');
+    const codigos = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        if (String(url).includes('/api/ipasen/login/2fa')) {
+          codigos.push(JSON.parse(opciones.body).codigo);
+          return { ok: true, json: async () => ({ ok: true }) };
+        }
+        if (String(url).includes('/api/ipasen/login')) {
+          return {
+            ok: true,
+            json: async () => ({ twoFactorRequired: true, sentTo: 'móvil' }),
+          };
+        }
+        if (String(url).includes('/api/ipasen/grupo')) {
+          return {
+            ok: true,
+            json: async () => ({ curso: '2º', unidad: 'DAW', grupo: '2ºDAW' }),
+          };
+        }
+        return { ok: true, json: async () => USUARIOS_SEED };
+      }),
+    );
+
+    await enviar('anaa', 'Clave123');
+
+    await vi.waitFor(() => {
+      expect(JSON.parse(sessionStorage.getItem('usuario')).grupo).toBe(
+        '2ºDAW',
+      );
+    });
+    expect(codigos).toEqual(['123456']);
+  });
 });

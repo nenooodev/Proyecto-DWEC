@@ -1,0 +1,295 @@
+// Proxy local entre el navegador y la API pública de Séneca/iPasén.
+// El token de acceso vive solo en memoria del servidor; el navegador recibe
+// una cookie HttpOnly de sesión. Ver docs/ipasen-spike.md.
+import { randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
+
+const BASE_POR_DEFECTO =
+  'https://seneca.juntadeandalucia.es/api/public/';
+const USER_AGENT =
+  'iPasen/12.10.1(Google Pixel 7;ANDROID 14;Scale/2.625)';
+
+const leerCookies = (req) => {
+  const cookies = {};
+
+  for (const parte of (req.headers.cookie ?? '').split(';')) {
+    const [nombre, ...resto] = parte.trim().split('=');
+
+    if (nombre) {
+      cookies[nombre] = resto.join('=');
+    }
+  }
+
+  return cookies;
+};
+
+const cookieSesion = (nombre, valor, req, maxAge) => {
+  const seguro =
+    req.socket.encrypted || req.headers['x-forwarded-proto'] === 'https'
+      ? '; Secure'
+      : '';
+  const caducidad = maxAge !== undefined ? `; Max-Age=${maxAge}` : '';
+
+  return `${nombre}=${valor}; HttpOnly; SameSite=Lax; Path=/${seguro}${caducidad}`;
+};
+
+const leerJson = async (req) => {
+  let texto = '';
+
+  for await (const chunk of req) {
+    texto += chunk;
+  }
+
+  try {
+    return texto ? JSON.parse(texto) : {};
+  } catch {
+    return {};
+  }
+};
+
+export const crearServidorProxy = ({
+  baseUrl = BASE_POR_DEFECTO,
+  fetchUpstream = fetch,
+  sesiones = new Map(),
+  desafios = new Map(),
+} = {}) => {
+  const cabecerasCors = (req) => {
+    const origen = req.headers.origin ?? '';
+    return /^https?:\/\/localhost(:\d+)?$/.test(origen)
+      ? {
+          'Access-Control-Allow-Origin': origen,
+          'Access-Control-Allow-Credentials': 'true',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          Vary: 'Origin',
+        }
+      : {};
+  };
+
+  const enviarJson = (req, res, estado, cuerpo, cabeceras = {}) => {
+    res.writeHead(estado, {
+      'Content-Type': 'application/json',
+      ...cabecerasCors(req),
+      ...cabeceras,
+    });
+    res.end(JSON.stringify(cuerpo));
+  };
+
+  const tokenDeRespuesta = (respuesta, cuerpo) =>
+    respuesta.headers.get('token-renew') ?? cuerpo.access_token;
+
+  const formularioToken = (datos) =>
+    new URLSearchParams({
+      grant_type: 'password',
+      scope: 'PASENDROID',
+      client_id: 'ipasen',
+      ...datos,
+    });
+
+  const pedirToken = async (formulario) => {
+    const respuesta = await fetchUpstream(`${baseUrl}security/oauth/token`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'User-Agent': USER_AGENT,
+      },
+      body: formulario,
+    });
+    const cuerpo = await respuesta.json().catch(() => ({}));
+
+    return { respuesta, cuerpo };
+  };
+
+  const crearSesion = (res, req, sesion) => {
+    const id = randomUUID();
+    sesiones.set(id, sesion);
+    res.setHeader('Set-Cookie', cookieSesion('ipasen_sesion', id, req));
+    return id;
+  };
+
+  const servidor = createServer(async (req, res) => {
+    const ruta = new URL(req.url, 'http://localhost').pathname;
+
+    try {
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, cabecerasCors(req));
+        res.end();
+        return;
+      }
+
+      if (req.method === 'POST' && ruta === '/api/ipasen/login') {
+        const datos = await leerJson(req);
+        const usuario = datos.usuario ?? process.env.IPASEN_USER ?? '';
+        const password = datos.password ?? process.env.IPASEN_PASSWORD ?? '';
+
+        if (!usuario || !password) {
+          enviarJson(req, res, 400, { error: 'Faltan credenciales' });
+          return;
+        }
+
+        const { respuesta, cuerpo } = await pedirToken(
+          formularioToken({ username: usuario, password }),
+        );
+
+        if (respuesta.ok && cuerpo.access_token) {
+          crearSesion(res, req, {
+            usuario,
+            password,
+            accessToken: tokenDeRespuesta(respuesta, cuerpo),
+            trustedTwoFactorToken: cuerpo.twoFactorAuthToken ?? null,
+          });
+          enviarJson(req, res, 200, { ok: true });
+          return;
+        }
+
+        const reto = cuerpo.data?.twoFactorAuthToken;
+
+        if (reto) {
+          const idDesafio = randomUUID();
+          desafios.set(idDesafio, {
+            usuario,
+            password,
+            twoFactorAuthToken: reto,
+          });
+          res.setHeader(
+            'Set-Cookie',
+            cookieSesion('ipasen_desafio', idDesafio, req),
+          );
+          enviarJson(req, res, 200, {
+            twoFactorRequired: true,
+            sentTo: cuerpo.data.sendTo ?? null,
+          });
+          return;
+        }
+
+        enviarJson(req, res, 401, {
+          error: cuerpo.errors?.[0]?.detail ?? 'Login rechazado',
+        });
+        return;
+      }
+
+      if (req.method === 'POST' && ruta === '/api/ipasen/login/2fa') {
+        const datos = await leerJson(req);
+        const idDesafio = leerCookies(req).ipasen_desafio;
+        const desafio = desafios.get(idDesafio);
+
+        if (!desafio) {
+          enviarJson(req, res, 401, { error: 'Sin reto 2FA pendiente' });
+          return;
+        }
+
+        const { respuesta, cuerpo } = await pedirToken(
+          formularioToken({
+            username: desafio.usuario,
+            password: desafio.password,
+            '2FactorAuthToken': desafio.twoFactorAuthToken,
+            '2FactorAuthCode': String(datos.codigo ?? ''),
+            trustDevice: 'true',
+          }),
+        );
+
+        if (respuesta.ok && cuerpo.access_token) {
+          desafios.delete(idDesafio);
+          const idSesion = crearSesion(res, req, {
+            usuario: desafio.usuario,
+            password: desafio.password,
+            accessToken: tokenDeRespuesta(respuesta, cuerpo),
+            trustedTwoFactorToken:
+              cuerpo.twoFactorAuthToken ?? desafio.twoFactorAuthToken,
+          });
+          res.setHeader('Set-Cookie', [
+            cookieSesion('ipasen_sesion', idSesion, req),
+            cookieSesion('ipasen_desafio', '', req, 0),
+          ]);
+          enviarJson(req, res, 200, { ok: true });
+          return;
+        }
+
+        enviarJson(req, res, 401, {
+          error: cuerpo.errors?.[0]?.detail ?? 'Código incorrecto',
+        });
+        return;
+      }
+
+      if (req.method === 'GET' && ruta === '/api/ipasen/grupo') {
+        const idSesion = leerCookies(req).ipasen_sesion;
+        const sesion = sesiones.get(idSesion);
+
+        if (!sesion) {
+          enviarJson(req, res, 401, { error: 'Sin sesión' });
+          return;
+        }
+
+        const respuesta = await fetchUpstream(
+          `${baseUrl}generales/home`,
+          {
+            headers: {
+              Authorization: `Bearer ${sesion.accessToken}`,
+              'User-Agent': USER_AGENT,
+            },
+          },
+        );
+        const renovado = respuesta.headers.get('token-renew');
+
+        if (renovado) {
+          sesion.accessToken = renovado;
+        }
+
+        if (!respuesta.ok) {
+          enviarJson(req, res, respuesta.status, {
+            error: 'No se pudo leer el grupo',
+          });
+          return;
+        }
+
+        const cuerpo = await respuesta.json().catch(() => ({}));
+        const envoltura = cuerpo.data ?? cuerpo;
+        const home = Array.isArray(envoltura) ? envoltura[0] : envoltura;
+        const inscripcion =
+          home?.session?.[0]?.sons?.[0]?.enrollment?.[0];
+
+        if (!inscripcion) {
+          enviarJson(req, res, 502, { error: 'Sin datos de grupo' });
+          return;
+        }
+
+        const curso = inscripcion.course ?? '';
+        const unidad = inscripcion.unit ?? '';
+        const grupo = unidad.startsWith(curso) && curso ? unidad : `${curso}${unidad}`;
+
+        enviarJson(req, res, 200, {
+          curso,
+          unidad,
+          grupo: grupo.trim(),
+          centro: inscripcion.denomination ?? null,
+        });
+        return;
+      }
+
+      if (req.method === 'POST' && ruta === '/api/ipasen/logout') {
+        sesiones.delete(leerCookies(req).ipasen_sesion);
+        res.setHeader(
+          'Set-Cookie',
+          cookieSesion('ipasen_sesion', '', req, 0),
+        );
+        enviarJson(req, res, 200, { ok: true });
+        return;
+      }
+
+      enviarJson(req, res, 404, { error: 'Ruta no encontrada' });
+    } catch {
+      enviarJson(req, res, 502, { error: 'Error en el proxy de iPasén' });
+    }
+  });
+
+  return servidor;
+};
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const puerto = Number(process.env.IPASEN_PROXY_PORT || 4000);
+  crearServidorProxy({
+    baseUrl: process.env.IPASEN_API_BASE_URL || BASE_POR_DEFECTO,
+  }).listen(puerto, () => {
+    console.log(`Proxy de iPasén en http://localhost:${puerto}`);
+  });
+}

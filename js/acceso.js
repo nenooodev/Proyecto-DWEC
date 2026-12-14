@@ -22,6 +22,81 @@ const toggleContrasena = (e) => {
 
 let toggleContrasenaInstalado = false;
 
+const URL_PROXY_IPASEN = 'http://localhost:4000/api/ipasen';
+
+const intentarLoginProxy = async (usuario, contrasena) => {
+  let respuestaLogin;
+
+  try {
+    respuestaLogin = await fetch(`${URL_PROXY_IPASEN}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ usuario, password: contrasena }),
+    });
+  } catch {
+    return null;
+  }
+
+  const datosLogin = await respuestaLogin.json().catch(() => null);
+
+  if (!respuestaLogin.ok || !datosLogin) {
+    return null;
+  }
+
+  if (datosLogin.twoFactorRequired) {
+    const codigo = window.prompt(
+      'Introduce el código de verificación de iPasén:',
+    );
+
+    if (!codigo) {
+      return null;
+    }
+
+    let respuesta2fa;
+
+    try {
+      respuesta2fa = await fetch(`${URL_PROXY_IPASEN}/login/2fa`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ codigo }),
+      });
+    } catch {
+      return null;
+    }
+
+    const datos2fa = await respuesta2fa.json().catch(() => null);
+
+    if (!respuesta2fa.ok || !datos2fa?.ok) {
+      return null;
+    }
+  } else if (!datosLogin.ok) {
+    return null;
+  }
+
+  try {
+    const respuestaGrupo = await fetch(`${URL_PROXY_IPASEN}/grupo`, {
+      credentials: 'include',
+    });
+
+    if (!respuestaGrupo.ok) {
+      return null;
+    }
+
+    const grupo = await respuestaGrupo.json();
+
+    return {
+      usuario,
+      rol: 'alumno',
+      grupo: grupo.grupo ?? '',
+      centro: grupo.centro ?? null,
+    };
+  } catch {
+    return null;
+  }
+};
+
 export const checkUsuario = async (usuario) => {
   const parametros = new URLSearchParams();
   parametros.set('match', usuario);
@@ -75,6 +150,7 @@ export const configurarAcceso = (formulario) => {
 
     const datos = new FormData(formulario);
     const usuario = datos.get('usuario').trim();
+    const contrasena = datos.get('contrasena');
     const recordarme = datos.get('recordarme') === 'on';
 
     let usuarioSesion = null;
@@ -85,15 +161,21 @@ export const configurarAcceso = (formulario) => {
       cargaMsg.classList = 'estado-carga';
       formulario.append(cargaMsg);
 
-      const usuarios = await checkUsuario(usuario);
+      const usuarioProxy = await intentarLoginProxy(usuario, contrasena);
 
-      if (usuarios.length === 0) {
-        mostrarError('El usuario o la contraseña no son correctos.');
-        formulario.elements.usuario.focus();
-        return;
+      if (usuarioProxy) {
+        usuarioSesion = usuarioProxy;
+      } else {
+        const usuarios = await checkUsuario(usuario);
+
+        if (usuarios.length === 0) {
+          mostrarError('El usuario o la contraseña no son correctos.');
+          formulario.elements.usuario.focus();
+          return;
+        }
+
+        usuarioSesion = usuarios[0];
       }
-
-      usuarioSesion = usuarios[0];
       const almacenamiento = recordarme ? localStorage : sessionStorage;
       almacenamiento.setItem('usuario', JSON.stringify(usuarioSesion));
     } catch (error) {

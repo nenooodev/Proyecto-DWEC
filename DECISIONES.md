@@ -104,6 +104,10 @@ Ayuda de la IA: fijó CRUD, filtros y la regla de emisión con tests en rojo, y 
 Tras revisar `boraita/ipasen_mcp`, la conexión real exige un proxy en servidor: login OAuth (`security/oauth/token`, scope `PASENDROID`) con reto 2FA y token rotado por cabecera `token-renew`, guardando el token solo en servidor (cookie `HttpOnly`); el navegador nunca ve credenciales ni token. El dato aprovechable es el grupo/curso por alumno (`generales/home`); no hay endpoint de aulas, y falta confirmar si las cuentas de PTIS pueden entrar por este flujo. El 11b queda bloqueado hasta disponer de una cuenta iPasén de prueba.
 Ayuda de la IA: leyó el flujo de login/token y el fake de tests del repo, y lo documentó en `docs/ipasen-spike.md` sin tocar código de la app.
 
+2026-12-14 · Trozo 11b · Proxy de iPasén con fallback al login simulado
+Eligió que el login intente primero el proxy (`POST /api/ipasen/login` en `:4000`, con reto 2FA por `prompt` y sesión por cookie `HttpOnly` del proxy): si el proxy responde, la sesión lleva el grupo real (`curso+unit`); si no está levantado o rechaza, se cae al login simulado del seed sin romper el modo demo. El token de Séneca vive solo en la memoria del proxy y rota con cada `token-renew`.
+Ayuda de la IA: fijó el contrato con tests de integración contra un upstream falso estilo Séneca y cazó en el navegador dos fallos que el unit no veía: el arranque ignoraba `IPASEN_API_BASE_URL` (pegaba a la API real) y faltaban las cabeceras CORS para el preflight desde `:1234`.
+
 2026-12-14 · Corrección 10 · Rutinas visibles para el alumnado
 Eligió que las rutinas visibles del PTIS se vean también en su detalle público: una sección «Rutinas» bajo el horario con título, días/hora y alumno, además de la insignia en el tramo que coincide en hora **y** día.
 Ayuda de la IA: reprodujo que solo existía la insignia por hora, fijó la sección y la insignia consciente del día con tests en rojo y lo verificó como alumna en el navegador.

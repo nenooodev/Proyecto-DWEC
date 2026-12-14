@@ -3,6 +3,7 @@
   "packageManager": "pnpm@12.29.0",
   "scripts": {
     "api": "json-server --watch db.json",
+    "api:ipasen": "node server/ipasen-proxy.mjs",
     "start": "parcel",
     "build": "parcel build",
     "test": "vitest run",
