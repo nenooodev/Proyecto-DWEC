@@ -157,7 +157,7 @@ describe('proxy de iPasén', () => {
       headers: { Cookie: cookieSesion },
     });
 
-    expect(ultimoAuth).toBe('Bearer token-2');
+    expect(ultimoAuth).toBe('Bearer token-1');
     await expect(respuestaGrupo.json()).resolves.toEqual({
       curso: '2º',
       unidad: 'DAW',

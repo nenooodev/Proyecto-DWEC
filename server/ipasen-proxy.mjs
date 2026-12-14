@@ -84,9 +84,6 @@ export const crearServidorProxy = ({
     res.end(JSON.stringify(cuerpo));
   };
 
-  const tokenDeRespuesta = (respuesta, cuerpo) =>
-    respuesta.headers.get('token-renew') ?? cuerpo.access_token;
-
   const formularioToken = (datos) =>
     new URLSearchParams({
       grant_type: 'password',
@@ -144,7 +141,7 @@ export const crearServidorProxy = ({
           crearSesion(res, req, {
             usuario,
             password,
-            accessToken: tokenDeRespuesta(respuesta, cuerpo),
+            accessToken: cuerpo.access_token,
             trustedTwoFactorToken: cuerpo.twoFactorAuthToken ?? null,
           });
           enviarJson(req, res, 200, { ok: true });
@@ -209,7 +206,7 @@ export const crearServidorProxy = ({
           const idSesion = crearSesion(res, req, {
             usuario: desafio.usuario,
             password: desafio.password,
-            accessToken: tokenDeRespuesta(respuesta, cuerpo),
+            accessToken: cuerpo.access_token,
             trustedTwoFactorToken:
               cuerpo.twoFactorAuthToken ?? desafio.twoFactorAuthToken,
           });
@@ -236,19 +233,50 @@ export const crearServidorProxy = ({
           return;
         }
 
-        const respuesta = await fetchUpstream(
-          `${baseUrl}generales/home`,
-          {
-            headers: {
-              Authorization: `Bearer ${sesion.accessToken}`,
-              'User-Agent': USER_AGENT,
+        const pedirHome = async () => {
+          const respuestaHome = await fetchUpstream(
+            `${baseUrl}generales/home`,
+            {
+              headers: {
+                Authorization: `Bearer ${sesion.accessToken}`,
+                'User-Agent': USER_AGENT,
+              },
             },
-          },
-        );
-        const renovado = respuesta.headers.get('token-renew');
+          );
+          const renovado = respuestaHome.headers.get('token-renew');
 
-        if (renovado) {
-          sesion.accessToken = renovado;
+          if (renovado) {
+            sesion.accessToken = renovado;
+          }
+
+          return respuestaHome;
+        };
+
+        let respuesta = await pedirHome();
+        console.warn('[ipasén] grupo upstream', respuesta.status);
+
+        if (respuesta.status === 401 && sesion.trustedTwoFactorToken) {
+          const { respuesta: respuestaLogin, cuerpo: cuerpoLogin } =
+            await pedirToken(
+              formularioToken({
+                username: sesion.usuario,
+                password: sesion.password,
+                '2FactorAuthToken': sesion.trustedTwoFactorToken,
+              }),
+            );
+
+          if (respuestaLogin.ok && cuerpoLogin.access_token) {
+            sesion.accessToken = cuerpoLogin.access_token;
+            if (cuerpoLogin.twoFactorAuthToken) {
+              sesion.trustedTwoFactorToken =
+                cuerpoLogin.twoFactorAuthToken;
+            }
+            respuesta = await pedirHome();
+            console.warn(
+              '[ipasén] grupo upstream tras relogin',
+              respuesta.status,
+            );
+          }
         }
 
         if (!respuesta.ok) {
@@ -261,8 +289,35 @@ export const crearServidorProxy = ({
         const cuerpo = await respuesta.json().catch(() => ({}));
         const envoltura = cuerpo.data ?? cuerpo;
         const home = Array.isArray(envoltura) ? envoltura[0] : envoltura;
+
+        const buscarInscripcion = (nodo) => {
+          if (!nodo || typeof nodo !== 'object') {
+            return null;
+          }
+
+          if (
+            !Array.isArray(nodo) &&
+            nodo.course !== undefined &&
+            nodo.unit !== undefined &&
+            nodo.enrollment !== undefined
+          ) {
+            return nodo;
+          }
+
+          for (const valor of Object.values(nodo)) {
+            const encontrada = buscarInscripcion(valor);
+
+            if (encontrada) {
+              return encontrada;
+            }
+          }
+
+          return null;
+        };
+
         const inscripcion =
-          home?.session?.[0]?.sons?.[0]?.enrollment?.[0];
+          home?.session?.[0]?.sons?.[0]?.enrollment?.[0] ??
+          buscarInscripcion(home);
 
         if (!inscripcion) {
           enviarJson(req, res, 502, { error: 'Sin datos de grupo' });

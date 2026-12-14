@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const USUARIOS_SEED = [
   {
     id: 1,
-    usuario: 'anaa',
+    usuario: 'alumnas123',
     correo: 'ana@ejemplo.com',
     fechaNacimiento: '2004-03-12',
     condiciones: true,
@@ -12,7 +12,7 @@ const USUARIOS_SEED = [
   },
   {
     id: 2,
-    usuario: 'javier',
+    usuario: 'javierp123',
     correo: 'javier@ejemplo.com',
     fechaNacimiento: '1999-05-23',
     condiciones: true,
@@ -30,6 +30,7 @@ const montarFormulario = () => {
           id="usuario"
           name="usuario"
           type="text"
+          pattern="[a-z]{7}[0-9]{3,4}"
           minlength="4"
           maxlength="30"
           required
@@ -102,7 +103,7 @@ describe('acceso iPasen', () => {
   };
 
   it('con usuario PTIS válido crea sesión sin guardar la contraseña', async () => {
-    await enviar('javier', 'Clave123');
+    await enviar('javierp123', 'Clave123');
 
     await vi.waitFor(() => {
       expect(sessionStorage.getItem('usuario')).toContain('javier');
@@ -114,30 +115,42 @@ describe('acceso iPasen', () => {
   });
 
   it('con «Recordarme» guarda la sesión en localStorage', async () => {
-    await enviar('anaa', 'Clave123', true);
+    await enviar('alumnas123', 'Clave123', true);
 
     await vi.waitFor(() => {
-      expect(localStorage.getItem('usuario')).toContain('anaa');
+      expect(localStorage.getItem('usuario')).toContain('alumnas123');
     });
     expect(sessionStorage.getItem('usuario')).toBeNull();
     expect(window.location.hash).toBe('#/');
   });
 
   it('con usuario inexistente muestra error y no crea sesión', async () => {
-    const formulario = await enviar('nadie1', 'Clave123');
+    const formulario = await enviar('nadiezz123', 'Clave123');
 
     await vi.waitFor(() => {
       expect(document.querySelector('#acceso-error').textContent).toBe(
         'El usuario o la contraseña no son correctos.',
       );
     });
-    expect(formulario.elements.usuario.value).toBe('nadie1');
+    expect(formulario.elements.usuario.value).toBe('nadiezz123');
     expect(sessionStorage.getItem('usuario')).toBeNull();
     expect(localStorage.getItem('usuario')).toBeNull();
   });
 
+  it('un usuario fuera del formato 7 letras + 3-4 números se rechaza sin consultar', async () => {
+    await enviar('anaa', 'Clave123');
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('#error-usuario').textContent).toBe(
+        'El usuario debe tener 7 letras minúsculas seguidas de 3 o 4 números.',
+      );
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('usuario')).toBeNull();
+  });
+
   it('una contraseña corta de una cuenta existente también entra', async () => {
-    await enviar('javier', 'abc');
+    await enviar('javierp123', 'abc');
 
     await vi.waitFor(() => {
       expect(sessionStorage.getItem('usuario')).toContain('javier');
@@ -145,7 +158,7 @@ describe('acceso iPasen', () => {
   });
 
   it('la contraseña vacía marca su campo y no consulta nada', async () => {
-    await enviar('javier', '');
+    await enviar('javierp123', '');
 
     await vi.waitFor(() => {
       expect(document.querySelector('#error-contrasena').textContent).toBe(
@@ -180,11 +193,11 @@ describe('acceso iPasen', () => {
       }),
     );
 
-    await enviar('proxyuser', 'Clave123');
+    await enviar('proxius123', 'Clave123');
 
     await vi.waitFor(() => {
       const guardada = JSON.parse(sessionStorage.getItem('usuario'));
-      expect(guardada.usuario).toBe('proxyuser');
+      expect(guardada.usuario).toBe('proxius123');
       expect(guardada.grupo).toBe('2ºDAW');
       expect(guardada.rol).toBe('alumno');
     });
@@ -217,7 +230,7 @@ describe('acceso iPasen', () => {
       }),
     );
 
-    await enviar('proxyuser', 'Clave123');
+    await enviar('proxius123', 'Clave123');
 
     await vi.waitFor(() => {
       expect(JSON.parse(sessionStorage.getItem('usuario')).grupo).toBe(
@@ -241,14 +254,14 @@ describe('acceso iPasen', () => {
       ),
     );
 
-    const formulario = await enviar('proxyuser', 'Clave123');
+    const formulario = await enviar('proxius123', 'Clave123');
 
     await vi.waitFor(() => {
       expect(document.querySelector('#acceso-error').textContent).toBe(
         'Credenciales inválidas (detalle upstream)',
       );
     });
-    expect(formulario.elements.usuario.value).toBe('proxyuser');
+    expect(formulario.elements.usuario.value).toBe('proxius123');
     expect(sessionStorage.getItem('usuario')).toBeNull();
   });
 
@@ -263,7 +276,7 @@ describe('acceso iPasen', () => {
       }),
     );
 
-    await enviar('proxyuser', 'Clave123');
+    await enviar('proxius123', 'Clave123');
 
     await vi.waitFor(() => {
       expect(document.querySelector('#acceso-error').textContent).toBe(

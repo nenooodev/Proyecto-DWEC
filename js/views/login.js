@@ -81,8 +81,9 @@ export const crearVistaLogin = () => {
   entradaUsuario.id = 'usuario';
   entradaUsuario.name = 'usuario';
   entradaUsuario.type = 'text';
-  entradaUsuario.placeholder = 'marta.sanchez';
+  entradaUsuario.placeholder = 'usuario123';
   entradaUsuario.autocomplete = 'username';
+  entradaUsuario.pattern = '[a-z]{7}[0-9]{3,4}';
   entradaUsuario.autocapitalize = 'none';
   entradaUsuario.spellcheck = false;
   entradaUsuario.enterKeyHint = 'next';

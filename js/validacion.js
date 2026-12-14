@@ -7,11 +7,15 @@ const valorDe = (campo) => {
 };
 
 export const validarUsuario = (campo) => {
+  const valor = valorDe(campo);
+
+  if (campo.pattern && valor && !new RegExp(`^(?:${campo.pattern})$`).test(valor)) {
+    return 'El usuario debe tener 7 letras minúsculas seguidas de 3 o 4 números.';
+  }
+
   if (campo.minLength <= 0) {
     return null;
   }
-
-  const valor = valorDe(campo);
 
   return valor.length >= campo.minLength
     ? null

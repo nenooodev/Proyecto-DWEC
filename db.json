@@ -400,7 +400,7 @@
   "usuarios": [
     {
       "id": 1,
-      "usuario": "anaa",
+      "usuario": "alumnas123",
       "correo": "ana@ejemplo.com",
       "fechaNacimiento": "2004-03-12",
       "condiciones": true,
@@ -410,7 +410,7 @@
     },
     {
       "id": 2,
-      "usuario": "javier",
+      "usuario": "javierp123",
       "correo": "javier@ejemplo.com",
       "fechaNacimiento": "1999-05-23",
       "condiciones": true,

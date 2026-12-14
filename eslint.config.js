@@ -90,5 +90,19 @@ export default [
     },
   },
 
+  {
+    files: ['server/**/*.mjs'],
+
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+        ...globals.es2025,
+        fetch: 'readonly',
+      },
+    },
+  },
+
   prettier,
 ];
