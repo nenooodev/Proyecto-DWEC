@@ -1,5 +1,4 @@
 import {
-  validarContrasena,
   validarEmail,
   validarTelefono,
   validarUsuario,
@@ -22,7 +21,6 @@ const SELECTOR_CAMPOS = 'input, textarea, select';
 
 const VALIDADORES = {
   usuario: validarUsuario,
-  contrasena: validarContrasena,
   correo: validarEmail,
   telefono: validarTelefono,
 };

@@ -112,6 +112,10 @@ Ayuda de la IA: fijó el contrato con tests de integración contra un upstream f
 Eligió que el inicio de sesión contraste primero los usuarios demo del seed y, si no están, pregunte al proxy de iPasén mostrando su error concreto (credenciales rechazadas, proxy apagado) en vez de caer en silencio al genérico. El proxy carga el `.env` local al arrancar y loguea solo el status/detalle upstream, sin secretos.
 Ayuda de la IA: diagnosticó las tres capas (proxy apagado en `:4000`, `.env` no cargado por el proceso y fallback silencioso) y lo fijó con tests en rojo de ambos errores.
 
+2026-12-14 · Corrección 11b · Sin validar el formato de la contraseña de acceso
+Eligió eliminar la regla de formato heredada del registro (mínimo 8, mayúscula y número) en el login: las cuentas de iPasén ya existen con sus propias contraseñas y lo que toca es contrastarlas, no juzgarlas; en el formulario solo se exige que no esté vacía. El validador `validarContrasena` se retira por muerto.
+Ayuda de la IA: fijó el comportamiento con tests en rojo (contraseña corta aceptada, vacía con su error de campo) y lo verificó en el navegador.
+
 2026-12-14 · Corrección 10 · Rutinas visibles para el alumnado
 Eligió que las rutinas visibles del PTIS se vean también en su detalle público: una sección «Rutinas» bajo el horario con título, días/hora y alumno, además de la insignia en el tramo que coincide en hora **y** día.
 Ayuda de la IA: reprodujo que solo existía la insignia por hora, fijó la sección y la insignia consciente del día con tests en rojo y lo verificó como alumna en el navegador.

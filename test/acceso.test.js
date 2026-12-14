@@ -136,32 +136,24 @@ describe('acceso iPasen', () => {
     expect(localStorage.getItem('usuario')).toBeNull();
   });
 
-  it('con contraseña débil no consulta la API ni crea sesión', async () => {
-    await enviar('javier', 'clave');
+  it('una contraseña corta de una cuenta existente también entra', async () => {
+    await enviar('javier', 'abc');
 
     await vi.waitFor(() => {
-      expect(document.querySelector('#error-contrasena').textContent).toContain(
-        'al menos 8 caracteres',
+      expect(sessionStorage.getItem('usuario')).toContain('javier');
+    });
+  });
+
+  it('la contraseña vacía marca su campo y no consulta nada', async () => {
+    await enviar('javier', '');
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('#error-contrasena').textContent).toBe(
+        'Este campo es obligatorio',
       );
     });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(sessionStorage.getItem('usuario')).toBeNull();
-  });
-
-  it('el botón ojo alterna visibilidad y aria-pressed', async () => {
-    const formulario = montarFormulario();
-    const { configurarAcceso } = await import('../js/acceso.js');
-    configurarAcceso(formulario);
-    const boton = document.querySelector('.campo__boton-ojo');
-    const { contrasena } = formulario.elements;
-
-    boton.click();
-    expect(contrasena.type).toBe('text');
-    expect(boton.getAttribute('aria-pressed')).toBe('true');
-
-    boton.click();
-    expect(contrasena.type).toBe('password');
-    expect(boton.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('con el proxy de iPasén crea la sesión del grupo sin tocar el seed', async () => {

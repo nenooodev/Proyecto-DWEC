@@ -115,7 +115,9 @@ export const checkUsuario = async (usuario) => {
 
 export const configurarAcceso = (formulario) => {
   const mensajeError = formulario.querySelector('#acceso-error');
-  const campos = [...formulario.elements].filter(esCampoValidable);
+  const campos = [...formulario.elements].filter(
+    (campo) => esCampoValidable(campo) && campo.name !== 'contrasena',
+  );
 
   const mostrarError = (mensaje) => {
     mensajeError.textContent = mensaje;
@@ -147,6 +149,14 @@ export const configurarAcceso = (formulario) => {
     evento.preventDefault();
     ocultarError();
 
+    const datos = new FormData(formulario);
+    const contrasena = datos.get('contrasena');
+
+    const errorContrasena = formulario.querySelector('#error-contrasena');
+    if (errorContrasena) {
+      errorContrasena.hidden = true;
+    }
+
     const errores = campos.filter((campo) => {
       campo.dataset.tocado = 'true';
       return validarYMostrar(campo) !== null;
@@ -157,9 +167,16 @@ export const configurarAcceso = (formulario) => {
       return;
     }
 
-    const datos = new FormData(formulario);
+    if (!contrasena) {
+      if (errorContrasena) {
+        errorContrasena.textContent = 'Este campo es obligatorio';
+        errorContrasena.hidden = false;
+      }
+      formulario.elements.contrasena.setAttribute('aria-invalid', 'true');
+      formulario.elements.contrasena.focus();
+      return;
+    }
     const usuario = datos.get('usuario').trim();
-    const contrasena = datos.get('contrasena');
     const recordarme = datos.get('recordarme') === 'on';
 
     let usuarioSesion = null;

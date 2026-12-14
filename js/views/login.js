@@ -117,8 +117,6 @@ export const crearVistaLogin = () => {
   entradaContrasena.placeholder = '••••••••';
   entradaContrasena.autocomplete = 'current-password';
   entradaContrasena.enterKeyHint = 'done';
-  entradaContrasena.minLength = 8;
-  entradaContrasena.maxLength = 64;
   entradaContrasena.setAttribute('aria-describedby', 'error-contrasena');
   entradaContrasena.setAttribute('aria-invalid', 'false');
   entradaContrasena.required = true;
