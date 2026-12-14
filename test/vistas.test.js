@@ -1271,3 +1271,185 @@ describe('editor de horario del PTIS', () => {
     expect(vista.querySelector('[data-hora="8:00"]').value).toBe('Aula PT');
   });
 });
+
+describe('vista de rutinas', () => {
+  const USUARIO_PTIS = {
+    id: 2,
+    ptisId: 3,
+    usuario: 'javier',
+    rol: 'PTIS',
+    grupo: '2ºDAW',
+  };
+
+  const RUTINA_1 = {
+    id: 5,
+    ptisId: 3,
+    titulo: 'Subir a ATECA',
+    descripcion: 'Acompañar a Juan Pérez Lara en el ascensor',
+    alumno: 'Juan Pérez Lara',
+    dias: ['Miércoles'],
+    hora: '11:30',
+    visible: true,
+    activa: true,
+    ultimaEmision: null,
+  };
+
+  const RUTINA_2 = {
+    id: 6,
+    ptisId: 3,
+    titulo: 'Baño asistido',
+    descripcion: 'Acompañar al baño adaptado',
+    alumno: 'Juan Pérez Lara',
+    dias: ['Lunes', 'Jueves'],
+    hora: '12:30',
+    visible: false,
+    activa: true,
+    ultimaEmision: null,
+  };
+
+  let rutinas;
+  let peticiones;
+
+  beforeEach(() => {
+    rutinas = [
+      { ...RUTINA_1 },
+      { ...RUTINA_2 },
+      { ...RUTINA_1, id: 9, ptisId: 1, titulo: 'Rutina ajena' },
+    ];
+    peticiones = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url, opciones) => {
+        const textoUrl = String(url);
+        peticiones.push({ url: textoUrl, opciones });
+
+        if (opciones?.method === 'POST') {
+          const cuerpo = JSON.parse(opciones.body);
+          rutinas.push({ ...cuerpo, id: 7 });
+          return { ok: true, json: async () => ({ id: 7, ...cuerpo }) };
+        }
+
+        if (opciones?.method === 'PATCH') {
+          const id = Number(textoUrl.split('/').pop());
+          const cuerpo = JSON.parse(opciones.body);
+          rutinas = rutinas.map((rutina) =>
+            rutina.id === id ? { ...rutina, ...cuerpo } : rutina,
+          );
+          return { ok: true, json: async () => ({ id, ...cuerpo }) };
+        }
+
+        if (opciones?.method === 'DELETE') {
+          const id = Number(textoUrl.split('/').pop());
+          rutinas = rutinas.filter((rutina) => rutina.id !== id);
+          return { ok: true, json: async () => ({}) };
+        }
+
+        return { ok: true, json: async () => JSON.parse(JSON.stringify(rutinas)) };
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
+  });
+
+  it('lista solo las rutinas propias con su resumen y filtra ocultas', async () => {
+    const { crearVistaRutinas } = await import('../js/views/rutinas.js');
+
+    const vista = await crearVistaRutinas(USUARIO_PTIS);
+    document.body.append(vista);
+
+    expect(vista.querySelectorAll('.rutina-ficha').length).toBe(2);
+    expect(vista.querySelector('#rutinas-resumen').textContent).toBe(
+      '2 rutinas · 2 activas',
+    );
+    expect(vista.textContent).toContain('Visible');
+    expect(vista.textContent).toContain('Oculta');
+    expect(vista.textContent).not.toContain('Rutina ajena');
+
+    vista.querySelector('[data-filtro="ocultas"]').click();
+
+    expect(vista.querySelectorAll('.rutina-ficha').length).toBe(1);
+    expect(vista.textContent).toContain('Baño asistido');
+  });
+
+  it('crear una rutina hace POST con ptisId y la lista la muestra', async () => {
+    const { crearVistaRutinas } = await import('../js/views/rutinas.js');
+    const vista = await crearVistaRutinas(USUARIO_PTIS);
+    document.body.append(vista);
+
+    vista.querySelector('#rutinas-crear').click();
+    vista.querySelector('#rutina-titulo').value = 'Cambio tras EF';
+    vista.querySelector('#rutina-alumno').value = 'Hugo Díaz';
+    vista.querySelector('#dia-viernes').checked = true;
+    vista.querySelector('#rutina-hora').value = '12:30';
+    vista
+      .querySelector('#formulario-rutina')
+      .dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true }),
+      );
+
+    await vi.waitFor(() => {
+      expect(vista.textContent).toContain('Cambio tras EF');
+    });
+    const post = peticiones.find(
+      (peticion) => peticion.opciones?.method === 'POST',
+    );
+    expect(post.url).toBe('http://localhost:3000/rutinas');
+    expect(JSON.parse(post.opciones.body)).toMatchObject({
+      ptisId: 3,
+      titulo: 'Cambio tras EF',
+      alumno: 'Hugo Díaz',
+      dias: ['Viernes'],
+      hora: '12:30',
+    });
+  });
+
+  it('editar una rutina hace PATCH a su id con el título nuevo', async () => {
+    const { crearVistaRutinas } = await import('../js/views/rutinas.js');
+    const vista = await crearVistaRutinas(USUARIO_PTIS);
+    document.body.append(vista);
+
+    vista.querySelector('[data-editar="5"]').click();
+    expect(vista.querySelector('#rutina-titulo').value).toBe('Subir a ATECA');
+
+    vista.querySelector('#rutina-titulo').value = 'Subir a ATECA (turno tarde)';
+    vista
+      .querySelector('#formulario-rutina')
+      .dispatchEvent(
+        new Event('submit', { bubbles: true, cancelable: true }),
+      );
+
+    await vi.waitFor(() => {
+      expect(vista.textContent).toContain('Subir a ATECA (turno tarde)');
+    });
+    expect(
+      peticiones.some(
+        (peticion) =>
+          peticion.opciones?.method === 'PATCH' &&
+          peticion.url === 'http://localhost:3000/rutinas/5',
+      ),
+    ).toBe(true);
+  });
+
+  it('borrar una rutina pide confirmación y hace DELETE con su id', async () => {
+    vi.stubGlobal('confirm', () => true);
+    const { crearVistaRutinas } = await import('../js/views/rutinas.js');
+    const vista = await crearVistaRutinas(USUARIO_PTIS);
+    document.body.append(vista);
+
+    vista.querySelector('[data-eliminar="5"]').click();
+
+    await vi.waitFor(() => {
+      expect(vista.querySelectorAll('.rutina-ficha').length).toBe(1);
+    });
+    expect(
+      peticiones.some(
+        (peticion) =>
+          peticion.opciones?.method === 'DELETE' &&
+          peticion.url === 'http://localhost:3000/rutinas/5',
+      ),
+    ).toBe(true);
+  });
+});

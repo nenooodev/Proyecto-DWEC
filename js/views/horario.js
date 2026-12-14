@@ -22,7 +22,7 @@ const normalizarHora = (hora) => {
   return `${Number(horas)}:${minutos}`;
 };
 
-export const crearVistaHorario = (ptisItem) => {
+export const crearVistaHorario = (ptisItem, rutinasVisibles = []) => {
   const elemento = document.createElement('div');
   elemento.className = 'horario-editor';
 
@@ -331,6 +331,17 @@ export const crearVistaHorario = (ptisItem) => {
           ahoraSpan.className = 'tramo__ahora';
           ahoraSpan.textContent = 'Ahora';
           lugar.append(ahoraSpan);
+        }
+
+        const rutinaDelTramo = rutinasVisibles.find(
+          (rutina) => minutosDe(rutina.hora) === minutosDe(tramo.hora),
+        );
+
+        if (rutinaDelTramo) {
+          const insigniaRutina = document.createElement('span');
+          insigniaRutina.className = 'tramo__rutina';
+          insigniaRutina.textContent = 'Rutina';
+          lugar.append(insigniaRutina);
         }
 
         actividad.append(lugar);

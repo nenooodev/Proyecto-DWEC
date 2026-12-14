@@ -110,7 +110,7 @@
       "id": 3,
       "nombre": "Javier Ruiz Molina",
       "foto": "http://imagen.png",
-      "disponibilidad": false,
+      "disponibilidad": true,
       "horario": {
         "Lunes": {
           "8:00": "Gimnasio",
@@ -438,6 +438,37 @@
       "tipoMotivo": "Propuesta de mejora",
       "motivo": "Sería útil que el centro pudiera avisar por voz cuando un PTIS está en el centro.",
       "fecha": "2026-11-21T12:05:00.000Z"
+    }
+  ],
+  "rutinas": [
+    {
+      "id": 1,
+      "ptisId": 3,
+      "titulo": "Subir a ATECA",
+      "descripcion": "Acompañar a Juan Pérez Lara en el ascensor",
+      "alumno": "Juan Pérez Lara",
+      "dias": [
+        "Miércoles"
+      ],
+      "hora": "11:30",
+      "visible": true,
+      "activa": true,
+      "ultimaEmision": null
+    },
+    {
+      "id": 2,
+      "ptisId": 3,
+      "titulo": "Baño asistido",
+      "descripcion": "Acompañar al baño adaptado",
+      "alumno": "Juan Pérez Lara",
+      "dias": [
+        "Lunes",
+        "Jueves"
+      ],
+      "hora": "11:30",
+      "visible": false,
+      "activa": true,
+      "ultimaEmision": null
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 ## Fase actual
 
-**Fase 4 en curso: Horario y rutinas.** Fase 0, Fase 1, Fase 2 y Fase 3 están cerradas.
+**Fase 5 en curso: Integración con iPasén.** Fase 0, Fase 1, Fase 2, Fase 3 y Fase 4 están cerradas.
 
 ## Parada al cerrar la sesión (2026-12-13)
 
@@ -57,14 +57,14 @@
 | 8b | Corrección: identidad PTIS por `ptisId` (el check-in/horario tocaba a María), duración en tarjetas del detalle y contador + banner en la tarjeta de Solicitudes | ✅ Hecho (2026-12-14): 99 tests + E2E de identidad |
 | 8c | Corrección: disponibilidad «en fila» en las tarjetas de la lista PTIS (Figma 03), como en el diseño | ✅ Hecho (2026-12-14): E2E con medición de fila |
 
-## Fase 4 🔶 en curso — Horario y rutinas
+## Fase 4 ✅ cerrada — Horario y rutinas
 
 | Trozo | Contenido | Estado |
 |---|---|---|
 | 9 | Horario editable del PTIS (misma fuente que ve el alumnado) | ✅ Hecho (2026-12-13): 97 tests + E2E editando un tramo real |
-| 10 | Rutinas: CRUD, visibilidad en el horario del alumnado y emisión programada | ⏳ Pendiente |
+| 10 | Rutinas: CRUD, visibilidad en el horario del alumnado y emisión programada | ✅ Hecho (2026-12-14): 113 tests + E2E con emisión real |
 
-## Fase 5 ⏳ — Integración con iPasén (dentro del MVP)
+## Fase 5 🔶 en curso — Integración con iPasén (dentro del MVP)
 
 | Trozo | Contenido | Estado |
 |---|---|---|

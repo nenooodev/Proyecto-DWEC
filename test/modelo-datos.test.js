@@ -5,7 +5,13 @@ const db = JSON.parse(readFileSync(new URL('../db.json', import.meta.url), 'utf8
 
 describe('modelo de datos del seed', () => {
   it('expone las colecciones de la API', () => {
-    for (const coleccion of ['ptis', 'solicitudes', 'usuarios', 'mensajes']) {
+    for (const coleccion of [
+      'ptis',
+      'solicitudes',
+      'usuarios',
+      'mensajes',
+      'rutinas',
+    ]) {
       expect(Array.isArray(db[coleccion]), coleccion).toBe(true);
       expect(db[coleccion].length).toBeGreaterThan(0);
     }
@@ -39,6 +45,22 @@ describe('modelo de datos del seed', () => {
       expect(
         db.ptis.some((ptis) => ptis.id === usuario.ptisId),
         `ptisId de ${usuario.usuario}`,
+      ).toBe(true);
+    }
+  });
+
+  it('cada rutina trae los campos del CRUD y enlaza a un PTIS real', () => {
+    for (const rutina of db.rutinas) {
+      expect(rutina.titulo, `titulo #${rutina.id}`).toBeTruthy();
+      expect(rutina.alumno, `alumno #${rutina.id}`).toBeTruthy();
+      expect(Array.isArray(rutina.dias), `dias #${rutina.id}`).toBe(true);
+      expect(rutina.dias.length).toBeGreaterThan(0);
+      expect(rutina.hora, `hora #${rutina.id}`).toMatch(/^\d{1,2}:\d{2}$/);
+      expect(typeof rutina.visible, `visible #${rutina.id}`).toBe('boolean');
+      expect(typeof rutina.activa, `activa #${rutina.id}`).toBe('boolean');
+      expect(
+        db.ptis.some((ptis) => ptis.id === rutina.ptisId),
+        `ptisId #${rutina.id}`,
       ).toBe(true);
     }
   });

@@ -101,4 +101,16 @@ describe('detalle de PTIS', () => {
       'Fuera del centro',
     );
   });
+
+  it('una rutina visible a las 10:00 se marca con su insignia en ese tramo', () => {
+    const vista = crearVistaDetalle(PTIS, AHORA, [
+      { titulo: 'Subir a ATECA', hora: '10:00', visible: true },
+    ]);
+
+    const insignia = vista.querySelector('.tramo__rutina');
+    expect(insignia.textContent).toBe('Rutina');
+    expect(
+      insignia.closest('.tramo').querySelector('.tramo__lugar').textContent,
+    ).toContain('Aula PT');
+  });
 });

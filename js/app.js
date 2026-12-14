@@ -1,5 +1,6 @@
 import { obtenerTodos, obtenerUno } from './almacen.js';
 import { emitirPitido } from './aviso-sonoro.js';
+import { comprobarYEmitirRutinas } from './emision-rutinas.js';
 import { crearVistaDetalle, crearVistaError } from './detalle-ptis.js';
 import { crearRouter } from './router.js';
 import { obtenerUsuario } from './sesion.js';
@@ -16,6 +17,7 @@ import { crearVistaLogin } from './views/login.js';
 import { crearVistaMensajes } from './views/mensajes.js';
 import { crearVistaPerfil } from './views/perfil.js';
 import { crearVistaListaPtis } from './views/ptis.js';
+import { crearVistaRutinas } from './views/rutinas.js';
 import { crearVistaSolicitar } from './views/solicitar.js';
 import { crearVistaUrgente } from './views/urgente.js';
 import { crearVistaSolicitudes } from './views/solicitudes.js';
@@ -31,6 +33,7 @@ const textoPanelUrgente = panelUrgente.querySelector(
 );
 
 let intervaloPanel = null;
+let intervaloRutinas = null;
 let urgentesConocidas = null;
 let panelActivo = false;
 
@@ -74,6 +77,10 @@ const sincronizarPanel = (usuario, ruta) => {
       clearInterval(intervaloPanel);
       intervaloPanel = null;
     }
+    if (intervaloRutinas !== null) {
+      clearInterval(intervaloRutinas);
+      intervaloRutinas = null;
+    }
     urgentesConocidas = null;
     panelUrgente.hidden = true;
     return;
@@ -84,6 +91,10 @@ const sincronizarPanel = (usuario, ruta) => {
   if (intervaloPanel === null) {
     actualizarPanel();
     intervaloPanel = setInterval(actualizarPanel, 10000);
+    comprobarYEmitirRutinas(new Date(), usuario);
+    intervaloRutinas = setInterval(() => {
+      comprobarYEmitirRutinas(new Date(), usuario);
+    }, 60000);
   }
 };
 
@@ -171,6 +182,10 @@ const renderizar = async (ruta) => {
     return { redireccion: '#/' };
   }
 
+  if (ruta.nombre === 'rutinas' && usuario.rol !== 'PTIS') {
+    return { redireccion: '#/' };
+  }
+
   if (ruta.nombre === 'inicio') {
     return { elemento: crearVistaInicioAlumno(usuario) };
   }
@@ -226,13 +241,28 @@ const renderizar = async (ruta) => {
     return crearVistaUrgente(usuario);
   }
 
+  if (ruta.nombre === 'rutinas') {
+    return { elemento: await crearVistaRutinas(usuario) };
+  }
+
   if (ruta.nombre === 'horario') {
     try {
       const ptisItem = await obtenerUno(
         'ptis',
         usuario.ptisId ?? usuario.id,
       );
-      return { elemento: crearVistaHorario(ptisItem) };
+      let rutinasVisibles = [];
+
+      try {
+        const todas = await obtenerTodos('rutinas');
+        rutinasVisibles = todas.filter(
+          (rutina) => rutina.ptisId === ptisItem.id && rutina.visible,
+        );
+      } catch {
+        rutinasVisibles = [];
+      }
+
+      return { elemento: crearVistaHorario(ptisItem, rutinasVisibles) };
     } catch {
       return {
         elemento: crearVistaError(
@@ -246,7 +276,18 @@ const renderizar = async (ruta) => {
 
   try {
     const ptisItem = await obtenerUno('ptis', ruta.params.id);
-    return { elemento: crearVistaDetalle(ptisItem) };
+    let rutinasVisibles = [];
+
+    try {
+      const todas = await obtenerTodos('rutinas');
+      rutinasVisibles = todas.filter(
+        (rutina) => rutina.ptisId === ptisItem.id && rutina.visible,
+      );
+    } catch {
+      rutinasVisibles = [];
+    }
+
+    return { elemento: crearVistaDetalle(ptisItem, new Date(), rutinasVisibles) };
   } catch {
     return { elemento: crearVistaError() };
   }

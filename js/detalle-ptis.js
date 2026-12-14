@@ -76,7 +76,11 @@ const jornadaDe = (horario) => {
   return `${dias[0][0]}–${dias[dias.length - 1][0]} · ${horas[0]} – ${horas[horas.length - 1]}`;
 };
 
-export const crearVistaDetalle = (ptisItem, ahora = new Date()) => {
+export const crearVistaDetalle = (
+  ptisItem,
+  ahora = new Date(),
+  rutinasVisibles = [],
+) => {
   const { dia, fecha, esHoy } = diaVisible(ptisItem.horario, ahora);
   const tramos = dia ? tramosDe(ptisItem.horario[dia]) : [];
   const indiceActual = indiceTramoActual(tramos, ahora);
@@ -244,6 +248,17 @@ export const crearVistaDetalle = (ptisItem, ahora = new Date()) => {
       ahoraSpan.className = 'tramo__ahora';
       ahoraSpan.textContent = 'Ahora';
       lugar.append(ahoraSpan);
+    }
+
+    const rutinaDelTramo = rutinasVisibles.find(
+      (rutina) => minutosDe(rutina.hora) === minutosDe(tramo.hora),
+    );
+
+    if (rutinaDelTramo) {
+      const insigniaRutina = document.createElement('span');
+      insigniaRutina.className = 'tramo__rutina';
+      insigniaRutina.textContent = 'Rutina';
+      lugar.append(insigniaRutina);
     }
 
     actividad.append(lugar);

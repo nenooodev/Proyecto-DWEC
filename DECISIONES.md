@@ -96,6 +96,10 @@ Ayuda de la IA: auditó las referencias a los HTML legacy antes de borrarlos y v
 El seed tenía al usuario `javier` con id 2 y al PTIS Javier Ruiz Molina con id 3 (la 2 es María López Serrano), así que el check-in, el horario habitual y el editor operaban sobre la ficha equivocada. Se eligió enlazarlos con un `ptisId` explícito en el usuario (3) y leer/escribir siempre por ese enlace, con el horario habitual migrado a la ficha correcta.
 Ayuda de la IA: lo cazó comparando la API con el fichero durante el diagnóstico del detalle del alumnado, lo fijó con tests en rojo (modelo, `ptisId`, duración y contador) y verificó en el navegador que el check-in de Javier ya no toca a María.
 
+2026-12-14 · Trozo 10 · Rutinas con emisión programada con la app abierta
+Eligió que las rutinas se emitan solas al llegar su día y hora mientras la app del PTIS está abierta (sondeo cada minuto en sesión PTIS), creando la solicitud asociada y guardando `ultimaEmision` para no duplicar envíos el mismo día; las visibles se marcan con insignia «Rutina» en el horario que ve el alumnado. Sin backend, no hay emisión con la app cerrada.
+Ayuda de la IA: fijó CRUD, filtros y la regla de emisión con tests en rojo, y verificó en el navegador la emisión real de una rutina creada para el minuto siguiente.
+
 2026-12-14 · Corrección · Disponibilidad en fila en la lista de PTIS
 Eligió alinear las tarjetas de «Consultar PTIS» con el frame 03 de Figma: avatar, nombre y pastilla de disponibilidad en una sola fila (con «Fuera» abreviado en la pastilla), en vez de la disponibilidad debajo del nombre a la izquierda.
 Ayuda de la IA: contrastó la captura actual con la del canvas `8:2`, midió la alineación en el navegador y lo dejó en una sola fila con `flex` en el enlace de la ficha.
