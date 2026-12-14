@@ -74,7 +74,7 @@ cp .env.example .env   # IPASEN_USER / IPASEN_PASSWORD de una cuenta de prueba (
 pnpm run api:ipasen
 ```
 
-Flujo: el login prueba primero el seed local y, si el usuario no está, pide al proxy el login OAuth de Séneca (`security/oauth/token`); si exige 2FA, la app pide el código y se reenvía al proxy. El token vive solo en servidor (sesiones en memoria, cookie `HttpOnly`) y el proxy expone grupo/curso, centro y nombre (`GET /api/ipasen/grupo` desde `generales/home`, con reintento tras 401 y caída a `generales/info-session` o al nodo de sesión según el tipo de cuenta). Detalle del spike en [`docs/ipasen-spike.md`](docs/ipasen-spike.md). El login real pendiente de probar con credenciales de prueba en `.env`.
+Flujo: el login prueba primero el seed local y, si el usuario no está, pide al proxy el login OAuth de Séneca (`security/oauth/token`); si exige 2FA, la app pide el código y se reenvía al proxy. El token vive solo en servidor (sesiones en memoria, cookie `HttpOnly`) y el proxy expone grupo/curso, centro y nombre (`GET /api/ipasen/grupo` desde `generales/home`, con reintento tras 401 y caída a `generales/info-session` o al nodo de sesión según el tipo de cuenta). Detalle del spike en [`docs/ipasen-spike.md`](docs/ipasen-spike.md). El flujo completo (login, 2FA, grupo, centro y nombre en la cabecera y en la lista de PTIS) está verificado con credenciales reales en `.env`.
 
 ## Limitaciones conocidas
 

@@ -2,8 +2,9 @@
 
 ## Fase actual
 
-**MVP cerrado: Fase 6 completa.** Fases 0 a 5 cerradas. Pendiente solo la
-verificación con credenciales reales de iPasén (bloqueo heredado, no impide el MVP).
+**MVP cerrado: Fase 6 completa.** Fases 0 a 5 cerradas, sin bloqueos abiertos.
+El login iPasén real está verificado de extremo a extremo (login, 2FA, grupo,
+centro y nombre).
 
 ## Parada al cerrar la sesión (2026-12-14)
 
@@ -73,7 +74,7 @@ verificación con credenciales reales de iPasén (bloqueo heredado, no impide el
 | Trozo | Contenido | Estado |
 |---|---|---|
 | 11a | Spike iPasén: endpoints exactos, flujo de login/2FA y diseño del proxy (`docs/ipasen-spike.md`) | ✅ Hecho (2026-12-14) |
-| 11b | Proxy backend hacia la API pública de Séneca/iPasén (login con credenciales y 2FA solo en servidor, token nunca en el navegador) para traer grupo/curso del alumnado; sustitución progresiva del seed `usuarios` | ✅ Hecho (2026-12-14): 121 tests + E2E contra upstream falso; el login contrasta primero el seed demo y después el proxy, mostrando su error si no hay ninguno de los dos; login real pendiente de `.env` con credenciales de prueba |
+| 11b | Proxy backend hacia la API pública de Séneca/iPasén (login con credenciales y 2FA solo en servidor, token nunca en el navegador) para traer grupo/curso del alumnado; sustitución progresiva del seed `usuarios` | ✅ Hecho (2026-12-14): 121 tests + E2E contra upstream falso; el login contrasta primero el seed demo y después el proxy, mostrando su error si no hay ninguno de los dos; login real verificado con credenciales reales (login + 2FA + grupo/centro/nombre) |
 | 11c | Corrección: la contraseña de acceso ya no exige formato (8+ mayúscula y número), solo no estar vacía — las cuentas iPasén son preexistentes | ✅ Hecho (2026-12-14): 122 tests + E2E con contraseña corta |
 | 11d | Corrección: el usuario de acceso se valida en cliente con regex (7 letras minúsculas + 3-4 números) y el proxy lee el grupo con el `access_token` del login, con reintento tras 401 usando el token 2FA de confianza | ✅ Hecho (2026-12-14): 123 tests + E2E (rechazo sin consultar y login con grupo `2ºDAW`); seed renombrado a ese formato (`alumnas123`, `javierp123`) |
 | 11e (trozo 13) | Tu nombre en la cabecera (saludo, avatar, perfil, check-in) y en la solicitud guardada, y el nombre del centro en la lista de PTIS (cabecera desde la sesión o los datos, y en cada tarjeta) | ✅ Hecho (2026-12-14): 132 tests + E2E (saludo «Hola, Ana López García», centro `IES Rafael Alberti`, solicitud con nombre real); el proxy extrae el nombre de `generales/home` si viene, con fallback al usuario |
