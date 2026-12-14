@@ -1,4 +1,4 @@
-import { actualizar, obtenerUno } from '../almacen.js';
+import { actualizar, obtenerTodos, obtenerUno } from '../almacen.js';
 
 const iconoAlerta = new URL('../../assets/icons/alerta.svg', import.meta.url).href;
 const iconoAsistencia = new URL('../../assets/icons/asistencia.svg', import.meta.url).href;
@@ -28,9 +28,16 @@ const crearIcono = (src) => {
   return contenedor;
 };
 
-const crearAccesoPrincipal = ({ href, icono, titulo, texto }) => {
+const crearAccesoPrincipal = ({
+  href,
+  icono,
+  titulo,
+  texto,
+  contador = null,
+  claseExtra = '',
+}) => {
   const enlace = document.createElement('a');
-  enlace.className = 'acceso acceso--principal acceso--ancho';
+  enlace.className = `acceso acceso--principal acceso--ancho${claseExtra}`;
   enlace.href = href;
 
   const contenido = document.createElement('div');
@@ -46,6 +53,14 @@ const crearAccesoPrincipal = ({ href, icono, titulo, texto }) => {
 
   contenido.append(parrafoTitulo, parrafoTexto);
   enlace.append(crearIcono(icono), contenido);
+
+  if (contador !== null) {
+    const insignia = document.createElement('span');
+    insignia.className = 'acceso__contador';
+    insignia.textContent = String(contador);
+    enlace.append(insignia);
+  }
+
   return enlace;
 };
 
@@ -148,13 +163,24 @@ export const crearVistaInicioPtis = async (usuario) => {
   let ptisItem = null;
 
   try {
-    ptisItem = await obtenerUno('ptis', usuario.id);
+    ptisItem = await obtenerUno('ptis', usuario.ptisId ?? usuario.id);
   } catch {
     ptisItem = null;
   }
 
   if (ptisItem && !ptisItem.disponibilidad) {
     return { redireccion: '#/checkin' };
+  }
+
+  let contadorSolicitudes;
+
+  try {
+    const todas = await obtenerTodos('solicitudes');
+    contadorSolicitudes = todas.filter(
+      (solicitud) => solicitud.estado !== 'resuelta',
+    ).length;
+  } catch {
+    contadorSolicitudes = null;
   }
 
   const errorCheckin = document.createElement('p');
@@ -240,6 +266,8 @@ export const crearVistaInicioPtis = async (usuario) => {
       icono: iconoSolicitudes,
       titulo: 'Solicitudes recibidas',
       texto: 'Revisa las peticiones del alumnado',
+      contador: contadorSolicitudes,
+      claseExtra: ' acceso--banner',
     }),
     crearAccesoOpcion({
       clase: 'acceso acceso--opcion',

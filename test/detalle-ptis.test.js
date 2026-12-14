@@ -31,6 +31,9 @@ describe('detalle de PTIS', () => {
     expect(vista.querySelector('.detalle-ptis__jornada').textContent).toBe(
       'L–V · 8:00 – 14:30',
     );
+    expect(vista.querySelector('.tramo__duracion').textContent).toBe(
+      '120 min',
+    );
   });
 
   it('lista los tramos de hoy y marca el día y el tramo actuales', () => {

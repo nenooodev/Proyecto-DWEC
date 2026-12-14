@@ -14,7 +14,7 @@ export const crearVistaCheckin = async (usuario) => {
   let ptisItem = null;
 
   try {
-    ptisItem = await obtenerUno('ptis', usuario.id);
+    ptisItem = await obtenerUno('ptis', usuario.ptisId ?? usuario.id);
   } catch {
     ptisItem = null;
   }

@@ -491,15 +491,24 @@ describe('cabecera de bienvenida en los inicios', () => {
   it('el inicio PTIS la lleva con su clase propia y rol PTIS', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => ({
-        ok: true,
-        json: async () => ({ id: 2, disponibilidad: true }),
-      })),
+      vi.fn(async (url) =>
+        String(url).includes('/solicitudes')
+          ? {
+              ok: true,
+              json: async () => [
+                { id: 1, estado: 'pendiente' },
+                { id: 2, estado: 'pendiente' },
+                { id: 3, estado: 'resuelta' },
+              ],
+            }
+          : { ok: true, json: async () => ({ id: 3, disponibilidad: true }) },
+      ),
     );
     const { crearVistaInicioPtis } = await import('../js/views/inicio.js');
 
     const vista = await crearVistaInicioPtis({
       id: 2,
+      ptisId: 3,
       usuario: 'javier',
       rol: 'PTIS',
     });
@@ -510,6 +519,9 @@ describe('cabecera de bienvenida en los inicios', () => {
     );
     expect(vista.querySelector('.cabecera-perfil__rol').textContent).toBe(
       'PTIS',
+    );
+    expect(vista.querySelector('.acceso__contador').textContent).toContain(
+      '2',
     );
     expect(vista.querySelector('[data-accion-sesion]')).toBeNull();
     expect(vista.querySelector('.cabecera-perfil').parentElement).toBe(vista);
@@ -1087,6 +1099,30 @@ describe('pantalla de check-in', () => {
     expect(creadas.length).toBe(0);
     resultado.desmontar();
     vi.setSystemTime(new Date());
+  });
+
+  it('carga la ficha por ptisId aunque el id de usuario no coincida', async () => {
+    const urls = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => {
+        urls.push(String(url));
+        return {
+          ok: true,
+          json: async () => ({ id: 3, disponibilidad: false }),
+        };
+      }),
+    );
+    const { crearVistaCheckin } = await import('../js/views/checkin.js');
+
+    await crearVistaCheckin({
+      id: 2,
+      ptisId: 3,
+      usuario: 'javier',
+      rol: 'PTIS',
+    });
+
+    expect(urls[0]).toBe('http://localhost:3000/ptis/3');
   });
 
   it('ya con check-in redirige al inicio sin mostrar la pantalla', async () => {

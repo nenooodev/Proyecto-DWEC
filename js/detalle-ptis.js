@@ -223,7 +223,14 @@ export const crearVistaDetalle = (ptisItem, ahora = new Date()) => {
     tiempoTramo.dateTime = `${dosDigitos(horas)}:${dosDigitos(minutos)}`;
     tiempoTramo.textContent = tramo.hora;
 
-    hora.append(tiempoTramo);
+    const siguiente = tramos[indice + 1];
+    const duracionSpan = document.createElement('span');
+    duracionSpan.className = 'tramo__duracion';
+    duracionSpan.textContent = `${
+      siguiente ? minutosDe(siguiente.hora) - minutosDe(tramo.hora) : 60
+    } min`;
+
+    hora.append(tiempoTramo, duracionSpan);
 
     const actividad = document.createElement('div');
     actividad.className = 'tramo__actividad';

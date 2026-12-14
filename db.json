@@ -104,19 +104,7 @@
           "13:30": "Aula PT",
           "14:30": "Aula 1ºA"
         }
-      },
-      "horarioHabitual": {
-        "dias": [
-          "Lunes",
-          "Martes",
-          "Miércoles",
-          "Jueves",
-          "Viernes"
-        ],
-        "desde": "08:00",
-        "hasta": "14:30"
-      },
-      "recordatorioActivo": true
+      }
     },
     {
       "id": 3,
@@ -169,7 +157,19 @@
           "13:30": "Taller",
           "14:30": "Aula 3ºA"
         }
-      }
+      },
+      "horarioHabitual": {
+        "dias": [
+          "Lunes",
+          "Martes",
+          "Miércoles",
+          "Jueves",
+          "Viernes"
+        ],
+        "desde": "08:00",
+        "hasta": "14:30"
+      },
+      "recordatorioActivo": true
     },
     {
       "id": 4,
@@ -414,7 +414,8 @@
       "correo": "javier@ejemplo.com",
       "fechaNacimiento": "1999-05-23",
       "condiciones": true,
-      "rol": "PTIS"
+      "rol": "PTIS",
+      "ptisId": 3
     }
   ],
   "mensajes": [

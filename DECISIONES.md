@@ -92,6 +92,10 @@ Ayuda de la IA: fijó el helper puro, el permiso y la notificación única con t
 Eligió que la pantalla de check-in muestre solo Contacto, Horario, Rutinas y Perfil en el footer: el PTIS sin check-in puede ajustar su horario/recordatorio desde el perfil sin llegar a la bandeja de solicitudes, que queda para cuando está dentro.
 Ayuda de la IA: auditó las referencias a los HTML legacy antes de borrarlos y verificó en el navegador la conmutación de navs en ambos estados.
 
+2026-12-14 · Corrección · Identidad del PTIS por `ptisId` explícito
+El seed tenía al usuario `javier` con id 2 y al PTIS Javier Ruiz Molina con id 3 (la 2 es María López Serrano), así que el check-in, el horario habitual y el editor operaban sobre la ficha equivocada. Se eligió enlazarlos con un `ptisId` explícito en el usuario (3) y leer/escribir siempre por ese enlace, con el horario habitual migrado a la ficha correcta.
+Ayuda de la IA: lo cazó comparando la API con el fichero durante el diagnóstico del detalle del alumnado, lo fijó con tests en rojo (modelo, `ptisId`, duración y contador) y verificó en el navegador que el check-in de Javier ya no toca a María.
+
 2026-12-13 · Plan · Integración con iPasén como fase del MVP
 Eligió reflejar en `ESTADO.md` la integración real con iPasén como fase propia dentro del MVP, antes del cierre: la API pública de Séneca exige credenciales y 2FA reales, así que cualquier conexión pasa por un proxy backend que guarde el token en servidor y exponga solo los datos necesarios (p. ej. grupo/curso del alumno), sin credenciales en el navegador.
 Ayuda de la IA: comprobó en el repo `boraita/ipasen_mcp` que no hay endpoint de aulas y que `school_info` sí expone curso y grupo por alumno.

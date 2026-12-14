@@ -950,6 +950,12 @@ input:focus-visible {
   color: var(--color-blanco);
 }
 
+/* Banner ancho y bajo (tarjeta principal del inicio PTIS) */
+.acceso--banner {
+  min-height: 0;
+  padding: var(--espacio-l);
+}
+
 .acceso--principal .acceso__icono {
   width: 2.625rem;
   height: 2.625rem;

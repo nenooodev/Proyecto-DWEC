@@ -228,7 +228,10 @@ const renderizar = async (ruta) => {
 
   if (ruta.nombre === 'horario') {
     try {
-      const ptisItem = await obtenerUno('ptis', usuario.id);
+      const ptisItem = await obtenerUno(
+        'ptis',
+        usuario.ptisId ?? usuario.id,
+      );
       return { elemento: crearVistaHorario(ptisItem) };
     } catch {
       return {

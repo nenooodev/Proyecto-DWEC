@@ -31,6 +31,18 @@ describe('modelo de datos del seed', () => {
     }
   });
 
+  it('cada usuario PTIS enlaza a su ficha PTIS con ptisId', () => {
+    const conPtisId = db.usuarios.filter((usuario) => usuario.rol === 'PTIS');
+    expect(conPtisId.length).toBeGreaterThan(0);
+
+    for (const usuario of conPtisId) {
+      expect(
+        db.ptis.some((ptis) => ptis.id === usuario.ptisId),
+        `ptisId de ${usuario.usuario}`,
+      ).toBe(true);
+    }
+  });
+
   it('el seed marca al menos una solicitud urgente y ninguna resuelta', () => {
     expect(db.solicitudes.some((solicitud) => solicitud.urgente)).toBe(true);
     expect(

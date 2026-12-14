@@ -98,7 +98,7 @@ const crearFormularioUbicacion = async (usuario) => {
 const crearFormularioHorario = async (usuario) => {
   let ptisItem;
   try {
-    ptisItem = await obtenerUno('ptis', usuario.id);
+    ptisItem = await obtenerUno('ptis', usuario.ptisId ?? usuario.id);
   } catch {
     ptisItem = null;
   }
@@ -229,7 +229,7 @@ const crearFormularioHorario = async (usuario) => {
     ].map((casilla) => casilla.value);
 
     try {
-      await actualizar('ptis', usuario.id, {
+      await actualizar('ptis', ptisItem?.id ?? usuario.ptisId ?? usuario.id, {
         horarioHabitual: {
           dias,
           desde: formulario.elements.desde.value,
